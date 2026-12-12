@@ -1,6 +1,7 @@
 // Halaman "Pendanaan & PIMNAS": posisi PT kita di pengumuman Kemdiktisaintek dan daftar tim PT kita.
 import { ambil, setelKodePT } from '../state.js';
-import { hasilAkhir, rincian } from '../core/agregasi.js';
+import { hasilAkhir, rincianHasil, TIDAK_DIKENAL } from '../core/agregasi.js';
+import { departemenDariNrp } from '../core/rujukan.js';
 import { peringkatPT } from '../core/peringkat.js';
 import { BIDANG } from '../core/bidang.js';
 import { el, kartu, tabel, grafik, ajakan, isi } from './komponen.js';
@@ -12,7 +13,7 @@ const SUMBER = [
   { kunci: 'insentif', pdf: 'insentif', label: 'Skema insentif', status: 'Insentif' },
   { kunci: 'pimnas', pdf: 'pimnas', label: 'Peserta PIMNAS', status: 'PIMNAS' },
 ];
-const CARA = { nim: 'NIM ketua', 'judul+bidang': 'Judul + bidang', judul: 'Judul', 'ketua+bidang': 'Ketua + bidang' };
+const CARA = { nim: 'NIM ketua', 'nim-anggota': 'NIM anggota (ketua berganti)', 'judul+bidang': 'Judul + bidang', judul: 'Judul', 'ketua+bidang': 'Ketua + bidang' };
 const rp = (n) => `Rp${n.toLocaleString('id-ID')}`;
 
 function opsiTeratas(teratas, kodePT) {
@@ -60,19 +61,21 @@ export function render(wadah) {
     const c = cocok[x.kunci];
     if (!c) {
       return s[x.pdf].judulKita.map((j) => ({ status: x.status, bidang: NAMA_BIDANG[j.bidang] || '', judul: j.judul, ketua: j.ketua,
-        departemen: '—', cara: 'Data Tim belum diunggah' }));
+        departemen: departemenDariNrp(j.nim)?.departemen ?? TIDAK_DIKENAL, cara: 'Data Tim belum diunggah' }));
     }
     return [
       ...c.cocok.map((m) => ({ status: x.status, bidang: NAMA_BIDANG[m.item.bidang] || '', judul: m.item.judul, ketua: m.item.ketua,
-        departemen: perId.get(m.tim.id)?.departemen ?? '—', cara: CARA[m.cara] })),
+        departemen: departemenDariNrp(m.item.nim)?.departemen ?? perId.get(m.tim.id)?.departemen ?? TIDAK_DIKENAL, cara: CARA[m.cara] })),
       ...c.takCocok.map((j) => ({ status: x.status, bidang: NAMA_BIDANG[j.bidang] || '', judul: j.judul, ketua: j.ketua,
-        departemen: '—', cara: 'Tidak cocok dengan tim Liga' })),
+        departemen: departemenDariNrp(j.nim)?.departemen ?? TIDAK_DIKENAL, cara: 'Tidak cocok dengan tim Liga' })),
     ];
   });
   const takCocok = barisTim.filter((r) => r.cara === 'Tidak cocok dengan tim Liga').length;
 
   // --- rincian per departemen / fakultas
-  const rinci = (k) => rincian(tim, k).filter((r) => r.didanai || r.insentif || r.pimnas);
+  // per departemen/fakultas ketua saat pengumuman (dari NIM di PDF), termasuk judul yang tidak cocok dengan tim Liga
+  const hasilSemua = Object.fromEntries(ada.map((x) => [x.kunci, cocok[x.kunci] || { cocok: [], takCocok: s[x.pdf].judulKita }]));
+  const rinci = (k) => rincianHasil(hasilSemua, perId, k);
   const KOLOM_RINCI = (label) => [{ kunci: 'nama', label }, { kunci: 'didanai', label: 'Didanai' }, { kunci: 'insentif', label: 'Insentif' }, { kunci: 'pimnas', label: 'PIMNAS' }];
 
   isi(wadah,
@@ -101,10 +104,10 @@ export function render(wadah) {
       { kunci: 'status', label: 'Status' }, { kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' },
       { kunci: 'ketua', label: 'Ketua' }, { kunci: 'departemen', label: 'Departemen' }, { kunci: 'cara', label: 'Dicocokkan lewat' },
     ], barisTim, { namaUnduh: 'tim-pt-kita-pendanaan-pimnas', namaLembar: 'Tim PT kita' })),
-    tim.length ? [
-      el('h3', {}, 'Per departemen (departemen ketua)'),
+    [
+      el('h3', {}, 'Per departemen (ketua saat pengumuman)'),
       tabel(KOLOM_RINCI('Departemen'), rinci('departemen'), { namaUnduh: 'hasil-per-departemen', namaLembar: 'Per departemen' }),
       el('h3', {}, 'Per fakultas'),
       tabel(KOLOM_RINCI('Fakultas'), rinci('fakultas'), { namaUnduh: 'hasil-per-fakultas', namaLembar: 'Per fakultas' }),
-    ] : el('p', { class: 'catatan' }, 'Unggah Data Tim dan Laporan Review untuk rincian per departemen dan fakultas.'));
+    ]);
 }

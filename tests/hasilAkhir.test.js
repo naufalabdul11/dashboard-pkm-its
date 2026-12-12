@@ -53,3 +53,15 @@ test('turunan: judul PT kita ditandai di tim Liga dan dihitung di rincian', () =
   sama([kc.didanai, kc.insentif, kc.pimnas], [1, 0, 1]);
   kosongkan();
 });
+import { rincianHasil } from '../js/core/agregasi.js';
+test('rincianHasil: departemen dari NIM ketua di PDF, cadangan dari tim Liga, sisanya Tidak dikenal', () => {
+  const perId = new Map([['a', { departemen: 'Dept Liga', fakultas: 'Fak Liga' }]]);
+  const hasil = {
+    didanai: { cocok: [{ item: { nim: '5009221001' }, tim: { id: 'a' } }, { item: { nim: '5052221001' }, tim: { id: 'a' } }], takCocok: [{ nim: '' }] },
+    insentif: { cocok: [], takCocok: [{ nim: '5009231002' }] },
+    pimnas: null,
+  };
+  const r = rincianHasil(hasil, perId, 'departemen');
+  sama(r.map((x) => [x.nama, x.didanai, x.insentif, x.pimnas]), [['Teknik Fisika', 1, 1, 0], ['Dept Liga', 1, 0, 0], ['Tidak dikenal', 1, 0, 0]]);
+  sama(rincianHasil(hasil, perId, 'fakultas').find((x) => x.nama === 'INDSYS').didanai, 1);
+});

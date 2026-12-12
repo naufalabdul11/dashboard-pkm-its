@@ -36,3 +36,9 @@ test('cocokkanKeTim: tanpa NRP, cara NIM dilewati', () => {
   sama(m.cocok.map((x) => [x.tim.id, x.cara]), [['t1', 'ketua+bidang']]);
   benar(m.cocok[0].item.nim === '5001');
 });
+test('cocokkanKeTim: NIM ketua PDF = NRP anggota tim Liga (ketua berganti)', () => {
+  const t1 = { id: 't1', judul: 'Judul Lama', bidang: 'KC', ketua: 'Lama' };
+  const m = cocokkanKeTim([{ judul: 'Judul Baru', bidang: 'RE', ketua: 'BARU', nim: '5002' }], [t1],
+    { nrpKetua: new Map(), nrpAnggota: new Map([['5002', t1]]) });
+  sama(m.cocok.map((x) => [x.tim.id, x.cara]), [['t1', 'nim-anggota']]);
+});

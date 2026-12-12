@@ -65,7 +65,7 @@ Semua file dikenali otomatis dari tanda kolomnya, bukan dari nama file.
 | **Perangkingan / Berkas** (ekspor SIM Puspresnas) | Ditentukan setelah melihat contoh ekspornya | Cadangan/pelengkap. Belum ada contoh mentah di `_spreadsheets`. |
 | **Pengumuman calon akun Simbelmawa** (ITS) | Header `Bidang PKM, Judul PKM, Nama Ketua, Departemen Ketua` | Tahap "calon akun" (426 pada 2025). Angka akun final (311) diambil dari teks tempelan Simbelmawa di tahap 4. Lihat `docs/aturan-2025.md` (f). |
 | **PDF pengumuman pendanaan** (Kemdiktisaintek) | PDF teks (bukan scan). Lampiran 1 = rekap per PT (`No, LLDikti/PTN, kelas, Kode PT, Perguruan Tinggi, K, KC, KI, PI, PM, RE, RSH, VGK, Judul, Pendanaan`); Lampiran 2 = daftar judul (`…, Bidang, Judul, NIM, Nama Ketua, Pendanaan`) | Posisi ITS dan daftar tim ITS yang didanai. Dibaca dengan pdf.js berdasarkan posisi x/y teks. Baris subtotal ("… Total") dibuang. |
-| **PDF/Excel insentif dan PIMNAS** | Ditentukan setelah melihat contoh | Tahap insentif dan PIMNAS. Belum ada contoh PDF daftar finalis PIMNAS. |
+| **PDF pengumuman insentif dan peserta PIMNAS** (Kemdiktisaintek) | Insentif: Lampiran 1 rekap per PT (AI, GFT) + Lampiran 2 daftar judul. PIMNAS: Lampiran-3 rekap per PT per bidang + Lampiran-4 daftar judul | Hasil akhir insentif dan PIMNAS. Lihat `docs/aturan-2025.md` (g). |
 | **Teks tempel Simbelmawa** | Kolom `No., Pengusul, Judul, Isian identitas, Bidang, Status Submit, Validasi dosen, Validasi pimpinan, Aksi` | Progres unggah per tahap. Bentuk teks tempelan yang persis dicek bersama pemilik di Chrome saat tahap 4. |
 | **Nilai juri nasional** | Ditentukan setelah sumbernya dipastikan (nilai 1.100–1.300 pada 2025) | Medali per skema. |
 | **Tabel rujukan** (bawaan, bisa diedit dan diunduh/diunggah sebagai Excel) | — | Kode NRP → prodi → departemen → fakultas → HMD, jumlah mahasiswa aktif per HMD, dan isian Terprogresif per HMD. |
@@ -91,7 +91,7 @@ Hasil yang harus direproduksi: 2.244 → 2.223 → **2.182**.
 | **Liga** | Jumlah per bidang, departemen, dan fakultas; sebaran nilai; persentase ≥300; ranking per bidang. |
 | **Review** | Progres per dosen (ditugaskan / sudah / belum / %), daftar proposal belum dinilai, dan peringatan selisih nilai antar-reviewer (batas awal 100, bisa diubah). |
 | **Simbelmawa** | Progres per bidang per tahap (isian identitas → submit → validasi dosen → validasi pimpinan), hitung mundur ke tenggat, dan daftar tim yang tertinggal. |
-| **Pendanaan & PIMNAS** | Peringkat ITS di antara semua PT (total dan per bidang), perbandingan dengan PT teratas, dan tim ITS per departemen/fakultas. |
+| **Pendanaan & PIMNAS** | Kode PT (awal 002002), kartu Didanai/Insentif/PIMNAS/peringkat, peringkat per bidang, 10 besar PT per pengumuman, tabel tim PT kita (dicocokkan ke tim Liga), rincian per departemen/fakultas ketua saat pengumuman. *(Dibangun di tahap 3.)* |
 | **Penghargaan Liga** | Semua kategori pada §8, dengan langkah hitung yang bisa dibuka per HMD. |
 | **Tentang & Panduan** | Atribusi, pernyataan privasi, dan panduan pemakaian langkah demi langkah. |
 

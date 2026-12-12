@@ -219,6 +219,8 @@ def acuan_pdf():
         "peringkatPerBidang": {b: peringkat({k: v["perBidang"][b] for k, v in pt.items()}, KODE_KITA) for b in BID},
         "nimIts": sorted(norm_teks(r[hi.index("NIM")]).split(".")[0] for r in rows_its),
         "deptIts": dict(collections.Counter(norm_teks(r[hi.index("Departemen")]) for r in rows_its)),
+        # NIM -> departemen menurut olahan manual (hanya di local/acuan.json, tidak di-commit)
+        "deptPerNim": {norm_teks(r[hi.index("NIM")]).split(".")[0]: norm_teks(r[hi.index("Departemen")]) for r in rows_its},
     }
     # --- insentif
     wb = openpyxl.load_workbook(FASE2 / "Rekap Insentif.xlsx", read_only=True, data_only=True)

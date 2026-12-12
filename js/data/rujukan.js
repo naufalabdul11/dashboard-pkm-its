@@ -25,7 +25,9 @@ export const RUJUKAN = [
     "departemen": "Kimia",
     "fakultas": "SCIENTICS",
     "hmd": "HIMKA",
-    "alias": []
+    "alias": [
+      "S1 Sains Analitik dan Instrumentasi Kimia"
+    ]
   },
   {
     "departemen": "Biologi",
@@ -159,7 +161,9 @@ export const RUJUKAN = [
     "departemen": "Teknik Sistem dan Industri",
     "fakultas": "INDSYS",
     "hmd": "HMTI",
-    "alias": []
+    "alias": [
+      "S1 Teknik Industri"
+    ]
   },
   {
     "departemen": "Teknik Material dan Metalurgi",
@@ -222,7 +226,9 @@ export const RUJUKAN = [
     "fakultas": "VOCATION",
     "hmd": "HMDS",
     "alias": [
-      "S.Tr. Teknik Sipil"
+      "S.Tr. Teknik Sipil",
+      "S.Tr. Teknologi Rekayasa Pengelolaan dan Pemeliharaan Bangunan Sipil",
+      "S.Tr. Teknologi Rekayasa Kontruksi Bangunan Air"
     ]
   },
   {
@@ -235,14 +241,18 @@ export const RUJUKAN = [
     "departemen": "Teknik Mesin Industri",
     "fakultas": "VOCATION",
     "hmd": "HMDM",
-    "alias": []
+    "alias": [
+      "S.Tr. Teknik Rekayasa Manufaktur",
+      "S.Tr. Teknik Rekayasa Konversi Energi"
+    ]
   },
   {
     "departemen": "Teknik Elektro Otomasi",
     "fakultas": "VOCATION",
     "hmd": "HIMADETEKTRO",
     "alias": [
-      "Teknologi Rekayasa Otomasi"
+      "Teknologi Rekayasa Otomasi",
+      "S.Tr. Teknik Rekayasa Otomasi"
     ]
   },
   {
@@ -250,7 +260,8 @@ export const RUJUKAN = [
     "fakultas": "VOCATION",
     "hmd": "HMTKI",
     "alias": [
-      "Teknologi Rekayasa Kimia Industri"
+      "Teknologi Rekayasa Kimia Industri",
+      "S.Tr. Teknik Rekayasa Kimia Industri"
     ]
   },
   {
@@ -258,7 +269,8 @@ export const RUJUKAN = [
     "fakultas": "VOCATION",
     "hmd": "HIMATEKINS",
     "alias": [
-      "Teknologi Rekayasa Instrumentasi"
+      "Teknologi Rekayasa Instrumentasi",
+      "S.Tr. Teknik Rekayasa Instrumentasi"
     ]
   },
   {

@@ -81,3 +81,32 @@ cakupan yang berbeda — semua tim, hanya dua reviewer pertama.)
 - Angka akun final (311 pada 2025) datang dari teks tempelan Simbelmawa (tahap 4).
 
 2025: **426** calon; 415 cocok lewat judul + bidang, 10 lewat ketua + bidang, 1 tidak cocok.
+
+## (g) PDF pengumuman Kemdiktisaintek (pendanaan, insentif, PIMNAS)
+
+- **Jenis PDF** dikenali dari teksnya: "Daftar Rekap Perguruan Tinggi" + "Skema Pendanaan" / "Skema Insentif",
+  atau "Daftar Perguruan Tinggi Peserta PIMNAS". PDF lain (mis. "Hasil Penilaian") ditolak dengan pesan.
+- **Membaca tabel**: teks PDF dikelompokkan per baris; isi sel yang terbungkus di atas/bawah baris bernomor
+  diberikan ke baris bernomor terdekat; baris "… Total" (subtotal) dipisah dan tidak masuk data. Batas kolom =
+  posisi kata header + geseran per jenis lampiran (angka rata kanan, sel PIMNAS rata tengah).
+- **Data pribadi**: dari daftar judul hanya baris milik PT kita (awal: kode 002002, ITS) yang disimpan.
+- **Peringkat**: jumlah judul menurun; nilai sama = peringkat sama (1, 2, 2, 4); total dan per bidang,
+  per bidang hanya di antara PT yang punya judul di bidang itu.
+- **Pencocokan judul PT kita ke tim Liga**, berurutan (tiap cara untuk semua judul dulu, satu tim sekali):
+  NIM ketua di PDF = NRP ketua Liga → NIM ketua di PDF = NRP anggota Liga (ketua berganti) → judul + bidang →
+  judul → nama ketua + bidang.
+- **Departemen untuk Didanai/Insentif/PIMNAS** = departemen **ketua saat pengumuman**, dari 4 digit awal NIM
+  ketua di PDF lewat tabel kode prodi (`js/data/kodeNrp.js`); bila tak bisa, departemen ketua tim Liga yang cocok;
+  selain itu "Tidak dikenal". (SIM Puspresnas 2025 mencatat 2 ketua prodi Teknologi Kedokteran sebagai
+  "Teknik Biomedik"; kode NRP-nya 5049 = Teknologi Kedokteran.) Prodi baru yang induk departemennya belum
+  diketahui (mis. Sains Data, Bisnis Digital) dibiarkan "Tidak dikenal" sampai diisi di `js/data/rujukan.js`.
+
+2025 (cocok dengan olahan manual):
+
+| PDF | PT di rekap | ITS | Peringkat ITS | Cocok ke tim Liga |
+|---|---|---|---|---|
+| Skema pendanaan | 357 (1.590 judul, Rp11.195.000.000) | 44 judul, Rp320.060.000 | 3 dari 357 | 42 (NIM 39, NIM anggota 3) |
+| Skema insentif | 162 | 13 (AI 8, GFT 5), Rp19.500.000 | 2 dari 162 | 11 |
+| Peserta PIMNAS 38 | 170 | 12 | — | 12 (NIM 10, NIM anggota 2) |
+
+Satu baris insentif ITS di PDF resmi tidak mencantumkan NIM ketua.

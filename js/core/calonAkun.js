@@ -36,12 +36,13 @@ const kunciKetua = (s) => normTeks(s).toLowerCase();
 
 /**
  * Cocokkan daftar (calon akun / judul pengumuman) ke tim bersih, berurutan:
- * (0) NIM ketua = NRP ketua di Laporan Review (bila opsi.nrpKetua diberikan), (1) judul + bidang, (2) judul,
+ * (0) NIM ketua = NRP ketua di Laporan Review (bila opsi.nrpKetua diberikan), (0b) NIM ketua = NRP anggota
+ * (bila opsi.nrpAnggota diberikan), (1) judul + bidang, (2) judul,
  * (3) ketua + bidang (ketua tidak kosong). Tiap cara dijalankan untuk semua item dulu. Satu tim dipakai sekali.
  * @param {{judul: string, bidang: string|null, ketua: string, nim?: string}[]} daftar
  * @param {object[]} bersih
- * @param {{nrpKetua?: Map<string, object>|null}} opsi
- * @returns {{cocok: {item: object, tim: object, cara: 'nim'|'judul+bidang'|'judul'|'ketua+bidang'}[], takCocok: object[]}}
+ * @param {{nrpKetua?: Map<string, object>|null, nrpAnggota?: Map<string, object>|null}} opsi
+ * @returns {{cocok: {item: object, tim: object, cara: 'nim'|'nim-anggota'|'judul+bidang'|'judul'|'ketua+bidang'}[], takCocok: object[]}}
  */
 export function cocokkanKeTim(daftar, bersih, opsi = {}) {
   const indeks = (fn) => {
@@ -57,6 +58,11 @@ export function cocokkanKeTim(daftar, bersih, opsi = {}) {
   if (opsi.nrpKetua) {
     const m = new Map([...opsi.nrpKetua].map(([nrp, t]) => [normTeks(nrp), [t]]));
     cara.push(['nim', m, (c) => (normTeks(c.nim) ? normTeks(c.nim) : null)]);
+  }
+  if (opsi.nrpAnggota) {
+    // ketua di pengumuman bisa berbeda dari ketua saat Liga; cari NIM-nya di antara anggota tim Liga
+    const m = new Map([...opsi.nrpAnggota].map(([nrp, t]) => [normTeks(nrp), [t]]));
+    cara.push(['nim-anggota', m, (c) => (normTeks(c.nim) ? normTeks(c.nim) : null)]);
   }
   cara.push(
     ['judul+bidang', indeks((t) => `${normJudul(t.judul)}|${t.bidang}`), (c) => `${normJudul(c.judul)}|${c.bidang}`],

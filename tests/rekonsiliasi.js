@@ -5,8 +5,12 @@ import { parseDataTim } from '../js/core/dataTim.js';
 import { bersihkan } from '../js/core/bersih.js';
 import { parseReview, progresDosen, selisihNilai, belumDinilai } from '../js/core/review.js';
 import { rankingPerBidang } from '../js/core/ranking.js';
-import { parseCalonAkun, cocokkanCalon } from '../js/core/calonAkun.js';
-import { hitungFunnel, gabungTim, rincian, TIDAK_DIKENAL } from '../js/core/agregasi.js';
+import { parseCalonAkun, cocokkanCalon, cocokkanKeTim } from '../js/core/calonAkun.js';
+import { bacaPdf } from '../js/io/bacaPdf.js';
+import { deteksiPdf, parsePengumuman } from '../js/core/pengumuman.js';
+import { peringkatPT } from '../js/core/peringkat.js';
+import { cariDepartemen } from '../js/core/rujukan.js';
+import { hitungFunnel, gabungTim, rincian, rincianHasil, TIDAK_DIKENAL } from '../js/core/agregasi.js';
 
 const el = document.getElementById('hasil');
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -35,7 +39,10 @@ async function main() {
   const f = Object.fromEntries(hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: rv.tim }).map((x) => [x.kunci, x.nilai]));
 
   const baris = [];
-  const cek = (kunci, dash, manual) => baris.push({ kunci, dash, manual, ok: JSON.stringify(dash) === JSON.stringify(manual) });
+  const info = [];
+  // perbandingan tidak peka urutan kunci objek
+  const kanonJson = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
+  const cek = (kunci, dash, manual) => baris.push({ kunci, dash, manual, ok: kanonJson(dash) === kanonJson(manual) });
   cek('sheet Data Tim terdeteksi', dD.sheet, 'Data Tim');
   cek('sheet Review terdeteksi', dR.sheet, 'Data Review PKM');
   cek('pendaftar', f.pendaftar, acuan.pendaftar);
@@ -87,6 +94,52 @@ async function main() {
   cek('calonCocok per cara', per, acuan.calonCocok);
   cek('calonTakCocok', m.takCocok.length, acuan.calonTakCocok);
 
+  // --- tahap 3: PDF pengumuman (acuan dari olahan manual, sumber independen dari parser PDF)
+  const KODE = '002002';
+  const perIdBersih = new Map(b.bersih.map((t) => [t.id, t]));
+  const rvBersih = rv.tim.filter((r) => perIdBersih.has(r.id));
+  const nrpKetua = new Map(rvBersih.filter((r) => r.ketua?.nrp).map((r) => [r.ketua.nrp, perIdBersih.get(r.id)]));
+  const nrpAnggota = new Map(rvBersih.flatMap((r) => r.anggota.slice(1).filter((x) => x.nrp).map((x) => [x.nrp, perIdBersih.get(r.id)])));
+  const timGabung = new Map(gabungTim(b.bersih, rv.tim).map((t) => [t.id, t]));
+  const hitungBidang = (daftar) => daftar.reduce((m, j) => ((m[j.bidang] = (m[j.bidang] || 0) + 1), m), {});
+  const kanon = (d) => cariDepartemen(d)?.departemen ?? `?${d}`;
+  for (const k of ['pendanaan', 'insentif', 'pimnas']) {
+    const a = acuan.pdf[k];
+    const h = await bacaPdf(await (await fetch(`/_asli_pdf/${k}`)).arrayBuffer());
+    cek(`${k}: jenis PDF terdeteksi`, deteksiPdf(h.halaman), k);
+    const p = parsePengumuman(k, h.halaman, KODE);
+    const its = p.rekap.find((r) => r.kodePT === KODE);
+    if (k !== 'pimnas') {
+      cek(`${k}: jumlah PT di rekap`, p.rekap.length, a.jumlahPT);
+      cek(`${k}: kode PT unik`, new Set(p.rekap.map((r) => r.kodePT)).size, p.rekap.length);
+      cek(`${k}: ITS total`, its?.total, a.its.total);
+      cek(`${k}: ITS dana`, its?.dana, a.its.dana);
+      for (const [bd, n] of Object.entries(k === 'pendanaan' ? a.its.perBidang : { AI: a.its.AI, GFT: a.its.GFT })) cek(`${k}: ITS ${bd}`, its?.perBidang[bd], n);
+      const pr = peringkatPT(p.rekap, KODE);
+      cek(`${k}: peringkat total ITS`, pr.total, a.peringkatTotal);
+      for (const [bd, v] of Object.entries(a.peringkatPerBidang)) cek(`${k}: peringkat ${bd}`, pr.perBidang[bd], v);
+      const nimPdf = p.judulKita.map((j) => j.nim).filter(Boolean);
+      cek(`${k}: NIM ketua ITS di PDF semuanya ada di olahan manual`, nimPdf.filter((n) => !a.nimIts.includes(n)), []);
+      cek(`${k}: NIM olahan manual yang tidak tercantum di PDF = baris PDF tanpa NIM`, a.nimIts.filter((n) => !nimPdf.includes(n)).length, p.judulKita.filter((j) => !j.nim).length);
+    }
+    cek(`${k}: jumlah judul ITS`, p.judulKita.length, k === 'pimnas' ? a.jumlahJudulIts : a.its.total);
+    cek(`${k}: judul ITS per bidang`, hitungBidang(p.judulKita), k === 'pimnas' ? a.perBidangIts
+      : k === 'pendanaan' ? Object.fromEntries(Object.entries(a.its.perBidang).filter(([, n]) => n)) : { AI: a.its.AI, GFT: a.its.GFT });
+    if (p.grandTotal.judul !== null) cek(`${k}: grand total judul = jumlah rekap`, p.grandTotal.judul, p.rekap.reduce((n, r) => n + r.total, 0));
+    const m = cocokkanKeTim(p.judulKita, b.bersih, { nrpKetua, nrpAnggota });
+    info.push(`${k}: ${m.cocok.length}/${p.judulKita.length} judul ITS cocok dengan tim Liga (` +
+      Object.entries(m.cocok.reduce((c, x) => ((c[x.cara] = (c[x.cara] || 0) + 1), c), {})).map(([c, n]) => `${c} ${n}`).join(', ') + `); tidak cocok ${m.takCocok.length}`);
+    if (k === 'pendanaan') {
+      // departemen ketua tim didanai (aturan (g): dari NIM ketua di PDF) vs kolom Departemen olahan manual
+      const deptDash = Object.fromEntries(rincianHasil({ didanai: m, insentif: null, pimnas: null }, timGabung, 'departemen').map((r) => [r.nama, r.didanai]));
+      const deptManual = {};
+      for (const [d, n] of Object.entries(a.deptIts)) deptManual[kanon(d)] = (deptManual[kanon(d)] || 0) + n;
+      const semua = [...new Set([...Object.keys(deptDash), ...Object.keys(deptManual)])].sort();
+      const beda = semua.filter((d) => (deptDash[d] || 0) !== (deptManual[d] || 0)).map((d) => `${d}: ${deptDash[d] || 0} vs ${deptManual[d] || 0}`);
+      cek('pendanaan: departemen tim didanai (selisih)', beda, []);
+    }
+  }
+
   const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
   cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);
 
@@ -94,7 +147,7 @@ async function main() {
   const fmt = (v) => esc(Array.isArray(v) ? `${v.length} ID` : v);
   el.innerHTML = `<table><tr><th>Kunci</th><th>Dashboard</th><th>Acuan</th><th>Status</th></tr>${baris.map((x) =>
     `<tr><td>${esc(x.kunci)}</td><td>${fmt(x.dash)}</td><td>${fmt(x.manual)}</td><td class="${x.ok ? 'ok' : 'gagal'}">${x.ok ? 'cocok' : '✘ TIDAK COCOK'}</td></tr>`).join('')}</table>
-    <p class="info">Olahan manual 2025: ${acuan.manual2025.setelahUjiCoba} setelah uji coba, ${acuan.manual2025.setelahDuplikat} setelah duplikat
+    <p class="info">${info.map(esc).join('<br>')}</p><p class="info">Olahan manual 2025: ${acuan.manual2025.setelahUjiCoba} setelah uji coba, ${acuan.manual2025.setelahDuplikat} setelah duplikat
     (selisih dijelaskan di docs/aturan-2025.md).</p>
     <pre id="hasil-akhir" data-lulus="${baris.length - gagal}" data-gagal="${gagal}">TIDAK COCOK: ${gagal}\nLULUS: ${baris.length - gagal}\nGAGAL: ${gagal}</pre>`;
   for (const x of baris.filter((y) => !y.ok)) {

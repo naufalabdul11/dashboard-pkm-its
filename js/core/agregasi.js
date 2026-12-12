@@ -1,6 +1,6 @@
 // Funnel tahap 1–4 dan rincian per bidang / departemen / fakultas.
 import { bernilai, lulus300 } from './review.js';
-import { cariDepartemen } from './rujukan.js';
+import { cariDepartemen, departemenDariNrp } from './rujukan.js';
 import { BIDANG } from './bidang.js';
 import { RUJUKAN } from '../data/rujukan.js';
 
@@ -99,4 +99,31 @@ export function hasilAkhir(s) {
     const r = dari(pdf);
     return { kunci, label, nilai: r ? r.total : null, dana: r && kunci !== 'pimnas' ? (r.dana ?? null) : null };
   });
+}
+
+/**
+ * Rincian Didanai/Insentif/PIMNAS per departemen atau fakultas KETUA SAAT PENGUMUMAN (docs/aturan-2025.md (g)):
+ * departemen dari 4 digit awal NIM ketua di PDF; bila tidak bisa, dari ketua tim Liga yang cocok; selain itu "Tidak dikenal".
+ * @param {{didanai: object|null, insentif: object|null, pimnas: object|null}} hasil keluaran cocokkanKeTim per jenis
+ * @param {Map<string, {departemen: string, fakultas: string}>} perId TimGabung per ID
+ * @param {'departemen'|'fakultas'} kunci
+ */
+export function rincianHasil(hasil, perId, kunci) {
+  const m = new Map();
+  const tambah = (nama, jenis) => {
+    if (!m.has(nama)) m.set(nama, { nama, didanai: 0, insentif: 0, pimnas: 0 });
+    m.get(nama)[jenis]++;
+  };
+  for (const jenis of ['didanai', 'insentif', 'pimnas']) {
+    const h = hasil[jenis];
+    if (!h) continue;
+    const semua = [...h.cocok.map((x) => ({ item: x.item, tim: perId.get(x.tim.id) })), ...h.takCocok.map((item) => ({ item, tim: null }))];
+    for (const { item, tim } of semua) {
+      const d = departemenDariNrp(item.nim);
+      tambah((d ? d[kunci] : tim?.[kunci]) || TIDAK_DIKENAL, jenis);
+    }
+  }
+  const total = (r) => r.didanai + r.insentif + r.pimnas;
+  return [...m.values()].sort((a, b) =>
+    (a.nama === TIDAK_DIKENAL) - (b.nama === TIDAK_DIKENAL) || total(b) - total(a) || a.nama.localeCompare(b.nama, 'id'));
 }

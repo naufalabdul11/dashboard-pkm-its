@@ -13,14 +13,17 @@ export function turunan(s) {
   const ids = cocok ? new Set(cocok.cocok.map((x) => x.tim.id)) : null;
   // NRP ketua (Laporan Review) -> tim bersih, untuk mencocokkan NIM di PDF pengumuman
   let nrpKetua = null;
+  let nrpAnggota = null;
   if (bersih && s.review) {
     const perId = new Map(bersih.map((t) => [t.id, t]));
-    nrpKetua = new Map(s.review.tim.filter((r) => r.ketua?.nrp && perId.has(r.id)).map((r) => [r.ketua.nrp, perId.get(r.id)]));
+    const rv = s.review.tim.filter((r) => perId.has(r.id));
+    nrpKetua = new Map(rv.filter((r) => r.ketua?.nrp).map((r) => [r.ketua.nrp, perId.get(r.id)]));
+    nrpAnggota = new Map(rv.flatMap((r) => r.anggota.slice(1).filter((a) => a.nrp).map((a) => [a.nrp, perId.get(r.id)])));
   }
   const hasilPdf = {};
   for (const k of ['didanai', 'insentif', 'pimnas']) {
     const pdf = s[k === 'didanai' ? 'pendanaan' : k];
-    hasilPdf[k] = pdf && bersih ? cocokkanKeTim(pdf.judulKita, bersih, { nrpKetua }) : null;
+    hasilPdf[k] = pdf && bersih ? cocokkanKeTim(pdf.judulKita, bersih, { nrpKetua, nrpAnggota }) : null;
   }
   const tandai = Object.fromEntries(Object.entries(hasilPdf).map(([k, h]) => [k, new Set(h ? h.cocok.map((x) => x.tim.id) : [])]));
   const tim = bersih
