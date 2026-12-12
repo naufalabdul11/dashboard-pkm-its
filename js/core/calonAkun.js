@@ -35,11 +35,15 @@ export function parseCalonAkun(baris) {
 const kunciKetua = (s) => normTeks(s).toLowerCase();
 
 /**
- * Cocokkan calon ke tim bersih: (1) judul + bidang, (2) judul, (3) ketua + bidang (ketua tidak kosong),
- * tiap tahap untuk semua calon dulu. Satu tim dipakai sekali.
- * @returns {{cocok: {calon: object, tim: object, cara: 'judul+bidang'|'judul'|'ketua+bidang'}[], takCocok: object[]}}
+ * Cocokkan daftar (calon akun / judul pengumuman) ke tim bersih, berurutan:
+ * (0) NIM ketua = NRP ketua di Laporan Review (bila opsi.nrpKetua diberikan), (1) judul + bidang, (2) judul,
+ * (3) ketua + bidang (ketua tidak kosong). Tiap cara dijalankan untuk semua item dulu. Satu tim dipakai sekali.
+ * @param {{judul: string, bidang: string|null, ketua: string, nim?: string}[]} daftar
+ * @param {object[]} bersih
+ * @param {{nrpKetua?: Map<string, object>|null}} opsi
+ * @returns {{cocok: {item: object, tim: object, cara: 'nim'|'judul+bidang'|'judul'|'ketua+bidang'}[], takCocok: object[]}}
  */
-export function cocokkanCalon(calon, bersih) {
+export function cocokkanKeTim(daftar, bersih, opsi = {}) {
   const indeks = (fn) => {
     const m = new Map();
     for (const t of bersih || []) {
@@ -49,27 +53,36 @@ export function cocokkanCalon(calon, bersih) {
     }
     return m;
   };
-  const cara = [
+  const cara = [];
+  if (opsi.nrpKetua) {
+    const m = new Map([...opsi.nrpKetua].map(([nrp, t]) => [normTeks(nrp), [t]]));
+    cara.push(['nim', m, (c) => (normTeks(c.nim) ? normTeks(c.nim) : null)]);
+  }
+  cara.push(
     ['judul+bidang', indeks((t) => `${normJudul(t.judul)}|${t.bidang}`), (c) => `${normJudul(c.judul)}|${c.bidang}`],
     ['judul', indeks((t) => normJudul(t.judul)), (c) => normJudul(c.judul)],
     // nama ketua kosong tidak boleh menjadi kunci (akan cocok dengan sembarang tim berketua kosong)
     ['ketua+bidang', indeks((t) => `${kunciKetua(t.ketua)}|${t.bidang}`), (c) => (kunciKetua(c.ketua) ? `${kunciKetua(c.ketua)}|${c.bidang}` : null)],
-  ];
-  // Tiap cara dijalankan untuk SEMUA calon sebelum cara berikutnya, agar calon yang cocok persis
-  // tidak didahului calon lain yang hanya cocok judul.
+  );
   const terpakai = new Set();
   const hasilPer = new Map();
-  const daftar = calon || [];
+  const semua = daftar || [];
   for (const [nama, m, kunci] of cara) {
-    daftar.forEach((c, i) => {
+    semua.forEach((c, i) => {
       if (hasilPer.has(i)) return;
       const k = kunci(c);
       const t = k === null ? null : (m.get(k) || []).find((x) => !terpakai.has(x));
-      if (t) { terpakai.add(t); hasilPer.set(i, { calon: c, tim: t, cara: nama }); }
+      if (t) { terpakai.add(t); hasilPer.set(i, { item: c, tim: t, cara: nama }); }
     });
   }
   const cocok = [];
   const takCocok = [];
-  daftar.forEach((c, i) => (hasilPer.has(i) ? cocok.push(hasilPer.get(i)) : takCocok.push(c)));
+  semua.forEach((c, i) => (hasilPer.has(i) ? cocok.push(hasilPer.get(i)) : takCocok.push(c)));
   return { cocok, takCocok };
+}
+
+/** Calon akun -> tim bersih (tanpa cara NIM). Hasil memakai field `calon` (dipakai UI tahap 2). */
+export function cocokkanCalon(calon, bersih) {
+  const m = cocokkanKeTim(calon, bersih);
+  return { cocok: m.cocok.map((x) => ({ calon: x.item, tim: x.tim, cara: x.cara })), takCocok: m.takCocok };
 }
