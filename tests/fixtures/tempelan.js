@@ -20,3 +20,12 @@ export const pelaporan = [
 export const htmlPelaporan = `<table><tr>${HL.map((h) => `<th>${h}</th>`).join('')}</tr>${
   pelaporan.map((r) => `<tr>${r.map((c) => `<td>${sel(c)}</td>`).join('')}</tr>`).join('')}</table>`;
 export const bukanTabel = 'Halo, ini email biasa.\nTerima kasih.';
+// teks biasa halaman pelaporan: sel Pengusul tiga baris (NIM di baris sendiri)
+export const teksPelaporan = [HL.join('\t'), ...pelaporan.map((r) => r.join('\t'))].join('\n');
+// teks biasa usulan dengan judul terbungkus ke baris yang hanya berisi angka tahun
+export const teksJudulAngka = [HU.join('\t'),
+  ['1.', 'ANDI CONTOH - 5001211001\nS1 Fisika', 'Strategi Kota Pintar\n2045', 'Isian identitas sudah lengkap', '', 'PKM Karsa Cipta', 'Sudah Submit', 'Disetujui', 'Disetujui', 'Detail'].join('\t'),
+  ['2.', 'GITA CONTOH - 5005211008\nS1 Teknik Elektro', 'Robot Pembersih', 'Isian identitas sudah lengkap', '', 'PKM Karsa Cipta', 'Sudah Submit', 'Disetujui', 'Disetujui', 'Detail'].join('\t')].join('\n');
+// salinan Excel lain (bukan Simbelmawa) yang memuat nilai bidang PKM-xx
+export const teksExcelLain = ['No\tBidang PKM\tJudul PKM\tNama Ketua', '1\tPKM-KC\tJudul Satu\tNama Satu', '2\tPKM-RE\tJudul Dua\tNama Dua'].join('\n');
+export const teksExcelLainTanpaHeader = ['1\tPKM-KC\tJudul Satu\tNama Satu', '2\tPKM-RE\tJudul Dua\tNama Dua'].join('\n');

@@ -11,10 +11,13 @@ export function kenaliTempelan(tabel) {
     const k = tabel.kolom.map(kecil);
     if (k.includes('isian identitas') && k.includes('status submit')) return 'usulan';
     if (k.includes('validasi dosen pendamping') || ((k.includes('laporan kemajuan') || k.includes('laporan akhir')) && k.includes('skema'))) return 'pelaporan';
+    return null; // header ada tetapi bukan header Simbelmawa: tolak
   }
   const sel = tabel.baris.flat().map(normTeks);
+  const adaNim = sel.some((c) => /\d{8,}/.test(c));
   if (sel.some((c) => /^(sudah|belum) submit$/i.test(c) || /^isian identitas/i.test(c) || /harap melengkapi/i.test(c))) return 'usulan';
-  if (sel.some((c) => /^PKM-[A-Z]+$/.test(c)) && tabel.baris.every((b) => b.length <= 8)) return 'pelaporan';
+  const adaStatus = sel.some((c) => /^(disetujui|belum diproses|ditolak)$/i.test(c));
+  if (adaNim && adaStatus && sel.some((c) => /^PKM-[A-Z]+$/.test(c))) return 'pelaporan';
   return null;
 }
 

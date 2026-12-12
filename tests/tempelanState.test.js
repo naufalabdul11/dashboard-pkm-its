@@ -63,3 +63,9 @@ test('unggah: event paste di kotak tempel memproses HTML clipboard', async () =>
   d.remove();
   kosongkan();
 });
+test('prosesTempelan: dikenali tetapi tanpa baris tim valid -> ditolak', () => {
+  kosongkan();
+  const h = prosesTempelan({ html: '<table><tr><th>No.</th><th>Pengusul</th><th>Judul</th><th>Isian identitas</th><th>Status Submit</th></tr><tr><td>1.</td><td></td><td></td><td>Isian identitas sudah lengkap</td><td>Sudah Submit</td></tr></table>' });
+  sama(h.jenis, null);
+  sama(ambil().simbelmawa, null);
+});

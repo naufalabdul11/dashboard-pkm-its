@@ -55,3 +55,19 @@ test('simbel: sisa waktu menuju tenggat', () => {
   sama(sisaWaktu(''), null);
   sama(sisaWaktu(null), null);
 });
+test('teks biasa: NIM di baris sendiri (pelaporan) tidak memecah tim', () => {
+  const t = bacaTempelan({ teks: fx.teksPelaporan });
+  sama(t.baris.length, 2);
+  const l = normalkanBaris(kenaliTempelan(t), t).baris;
+  sama(l.map((x) => [x.ketua, x.nim, x.bidang, x.validasiDosen]), [['ANDI CONTOH', '5001211001', 'KC', 'Disetujui'], ['HANA CONTOH', '5009211003', 'RSH', 'Belum Diproses']]);
+});
+test('teks biasa: judul terbungkus ke baris berisi angka tahun tidak membuat tim baru', () => {
+  const t = bacaTempelan({ teks: fx.teksJudulAngka });
+  sama(t.baris.length, 2);
+  sama(t.baris[0][2], 'Strategi Kota Pintar\n2045');
+  sama(normalkanBaris('usulan', t).baris.map((x) => x.bidang), ['KC', 'KC']);
+});
+test('pengenalan: salinan Excel lain ditolak, dengan atau tanpa header', () => {
+  sama(kenaliTempelan(bacaTempelan({ teks: fx.teksExcelLain })), null);
+  sama(kenaliTempelan(bacaTempelan({ teks: fx.teksExcelLainTanpaHeader })), null);
+});

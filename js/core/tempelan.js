@@ -8,7 +8,13 @@ const BLOK = new Set(['DIV', 'P', 'LI', 'UL', 'OL', 'SECTION', 'H1', 'H2', 'H3',
 
 const rapi = (s) => s.split('\n').map((x) => x.replace(/[ \t ]+/g, ' ').trim()).filter(Boolean).join('\n');
 const tampakHeader = (sel) => sel.filter((c) => LABEL.includes(c.trim().toLowerCase())).length >= 3;
-const awalTim = (c) => /^\d+\.?$/.test((c || '').trim());
+// Awal baris tim: nomor 1-4 digit bertitik ("1."), atau tanpa titik bila berurutan dari tim sebelumnya.
+// NIM (>= 8 digit) atau angka tahun di judul yang terbungkus tidak memulai tim baru.
+function awalTim(c, nomorTerakhir) {
+  const m = (c || '').trim().match(/^(\d{1,4})(\.?)$/);
+  if (!m) return false;
+  return m[2] === '.' || nomorTerakhir === null || Number(m[1]) === nomorTerakhir + 1;
+}
 
 function teksSel(el) {
   let s = '';
@@ -49,11 +55,13 @@ function dariTeks(teks) {
   let kolom = null;
   const baris = [];
   let kini = null;
+  let nomorTerakhir = null;
   for (const g of garis) {
     if (!g.trim()) continue;
     const sel = g.split('\t').map((c) => c.trim());
     if (!kolom && !baris.length && tampakHeader(sel)) { kolom = sel; continue; }
-    if (awalTim(sel[0])) {
+    if (awalTim(sel[0], nomorTerakhir)) {
+      nomorTerakhir = Number(sel[0].replace('.', ''));
       kini = sel;
       baris.push(kini);
     } else if (kini) {
