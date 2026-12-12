@@ -51,6 +51,7 @@ export function hitungFunnel({ mentah, bersih, review, calon }) {
     { kunci: 'bernilai', label: 'Bernilai', nilai: nBernilai },
     { kunci: 'minimal300', label: 'Nilai ≥ 300', nilai: n300 },
     { kunci: 'calonAkun', label: 'Calon akun Simbelmawa', nilai: calon ? calon.length : null },
+    { kunci: 'akun', label: 'Akun Simbelmawa', nilai: null }, // diisi dari tempelan Simbelmawa (tahap 4)
   ];
 }
 
@@ -68,15 +69,34 @@ export function rincian(tim, kunci) {
   const m = new Map();
   for (const t of tim) {
     const nama = namaKelompok(t, kunci);
-    if (!m.has(nama)) m.set(nama, { nama, pendaftar: 0, bernilai: 0, minimal300: 0, persen300: 0, calonAkun: 0 });
+    if (!m.has(nama)) m.set(nama, { nama, pendaftar: 0, bernilai: 0, minimal300: 0, persen300: 0, calonAkun: 0, didanai: 0, insentif: 0, pimnas: 0 });
     const r = m.get(nama);
     r.pendaftar++;
     if (bernilai(t.review)) r.bernilai++;
     if (lulus300(t.review)) r.minimal300++;
     if (t.calonAkun) r.calonAkun++;
+    if (t.didanai) r.didanai++;
+    if (t.insentif) r.insentif++;
+    if (t.pimnas) r.pimnas++;
   }
   const hasil = [...m.values()];
   for (const r of hasil) r.persen300 = r.bernilai ? Math.round((r.minimal300 / r.bernilai) * 1000) / 10 : 0;
   return hasil.sort((a, b) =>
     (a.nama === TIDAK_DIKENAL) - (b.nama === TIDAK_DIKENAL) || b.pendaftar - a.pendaftar || a.nama.localeCompare(b.nama, 'id'));
+}
+
+/**
+ * Hasil akhir PT kita dari PDF pengumuman (dari rekap, sehingga ikut berubah bila kode PT diganti).
+ * @returns {{kunci: 'didanai'|'insentif'|'pimnas', label: string, nilai: number|null, dana: number|null}[]}
+ */
+export function hasilAkhir(s) {
+  const dari = (pdf) => (pdf ? pdf.rekap.find((r) => r.kodePT === s.kodePT) || { total: 0, dana: null } : null);
+  return [
+    ['didanai', 'Didanai (skema pendanaan)', s.pendanaan],
+    ['insentif', 'Insentif (AI/GFT)', s.insentif],
+    ['pimnas', 'Peserta PIMNAS', s.pimnas],
+  ].map(([kunci, label, pdf]) => {
+    const r = dari(pdf);
+    return { kunci, label, nilai: r ? r.total : null, dana: r && kunci !== 'pimnas' ? (r.dana ?? null) : null };
+  });
 }

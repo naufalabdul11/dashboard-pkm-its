@@ -1,5 +1,6 @@
 // Penyimpanan data di memori. Tidak ada yang disimpan ke disk atau dikirim ke mana pun.
-const awal = () => ({ dataTim: null, review: null, calonAkun: null });
+const KODE_PT_AWAL = '002002'; // ITS
+const awal = () => ({ dataTim: null, review: null, calonAkun: null, pendanaan: null, insentif: null, pimnas: null, kodePT: KODE_PT_AWAL });
 let data = awal();
 const pelanggan = new Set();
 
@@ -9,9 +10,9 @@ export function ambil() {
   return data;
 }
 
-/** Ganti data satu jenis ('dataTim' | 'review' | 'calonAkun'). Data jenis yang sama selalu diganti, tidak ditambah. */
+/** Ganti data satu jenis ('dataTim' | 'review' | 'calonAkun' | 'pendanaan' | 'insentif' | 'pimnas'). Data jenis yang sama selalu diganti, tidak ditambah. */
 export function setel(jenis, isi) {
-  if (!(jenis in data)) throw new Error(`Jenis data tidak dikenal: ${jenis}`);
+  if (!(jenis in data) || jenis === 'kodePT') throw new Error(`Jenis data tidak dikenal: ${jenis}`);
   data = { ...data, [jenis]: isi };
   kabari();
 }
@@ -25,4 +26,10 @@ export function kosongkan() {
 export function langgan(fn) {
   pelanggan.add(fn);
   return () => pelanggan.delete(fn);
+}
+
+/** Kode PT "kita" untuk peringkat dan daftar tim di PDF pengumuman (awal 002002 = ITS). */
+export function setelKodePT(kode) {
+  data = { ...data, kodePT: String(kode ?? '').trim() };
+  kabari();
 }

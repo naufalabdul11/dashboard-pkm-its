@@ -1,17 +1,34 @@
 // Data turunan dari state yang dipakai beberapa halaman (dihitung sekali per perubahan state).
 import { gabungTim } from '../core/agregasi.js';
-import { cocokkanCalon } from '../core/calonAkun.js';
+import { cocokkanCalon, cocokkanKeTim } from '../core/calonAkun.js';
 
 let kunci = null;
 let hasil = null;
 
-/** @returns {{tim: Array, cocok: {cocok: Array, takCocok: Array} | null}} */
+/** @returns {{tim: Array, cocok: {cocok: Array, takCocok: Array} | null, hasil: {didanai: object|null, insentif: object|null, pimnas: object|null}}} */
 export function turunan(s) {
   if (kunci === s) return hasil;
-  const cocok = s.calonAkun && s.dataTim ? cocokkanCalon(s.calonAkun.calon, s.dataTim.bersih) : null;
+  const bersih = s.dataTim?.bersih ?? null;
+  const cocok = s.calonAkun && bersih ? cocokkanCalon(s.calonAkun.calon, bersih) : null;
   const ids = cocok ? new Set(cocok.cocok.map((x) => x.tim.id)) : null;
-  const tim = s.dataTim ? gabungTim(s.dataTim.bersih, s.review?.tim ?? null, undefined, ids) : [];
+  // NRP ketua (Laporan Review) -> tim bersih, untuk mencocokkan NIM di PDF pengumuman
+  let nrpKetua = null;
+  if (bersih && s.review) {
+    const perId = new Map(bersih.map((t) => [t.id, t]));
+    nrpKetua = new Map(s.review.tim.filter((r) => r.ketua?.nrp && perId.has(r.id)).map((r) => [r.ketua.nrp, perId.get(r.id)]));
+  }
+  const hasilPdf = {};
+  for (const k of ['didanai', 'insentif', 'pimnas']) {
+    const pdf = s[k === 'didanai' ? 'pendanaan' : k];
+    hasilPdf[k] = pdf && bersih ? cocokkanKeTim(pdf.judulKita, bersih, { nrpKetua }) : null;
+  }
+  const tandai = Object.fromEntries(Object.entries(hasilPdf).map(([k, h]) => [k, new Set(h ? h.cocok.map((x) => x.tim.id) : [])]));
+  const tim = bersih
+    ? gabungTim(bersih, s.review?.tim ?? null, undefined, ids).map((t) => ({
+      ...t, didanai: tandai.didanai.has(t.id), insentif: tandai.insentif.has(t.id), pimnas: tandai.pimnas.has(t.id),
+    }))
+    : [];
   kunci = s;
-  hasil = { tim, cocok };
+  hasil = { tim, cocok, hasil: hasilPdf };
   return hasil;
 }

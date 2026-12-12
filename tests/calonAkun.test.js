@@ -34,8 +34,8 @@ test('calon: satu tim hanya dipakai sekali', () => {
 });
 test('funnel: 5 tahap, calon tanpa Data Tim tetap terhitung', () => {
   const c = parseCalonAkun(fx.lampiran1).calon;
-  sama(hitungFunnel({ mentah: null, bersih: null, review: null, calon: c }).map((x) => x.nilai), [null, null, null, null, 5]);
-  sama(hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: null }).map((x) => x.kunci), ['pendaftar', 'bersih', 'bernilai', 'minimal300', 'calonAkun']);
+  sama(hitungFunnel({ mentah: null, bersih: null, review: null, calon: c }).map((x) => x.nilai), [null, null, null, null, 5, null]);
+  sama(hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: null }).map((x) => x.kunci), ['pendaftar', 'bersih', 'bernilai', 'minimal300', 'calonAkun', 'akun']);
 });
 test('rincian: kolom calonAkun menghitung tim bersih yang cocok', () => {
   const m = cocokkanCalon(parseCalonAkun(fx.lampiran1).calon, b.bersih);

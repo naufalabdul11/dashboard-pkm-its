@@ -1,0 +1,55 @@
+import { test, sama, benar } from './runner.js';
+import { ambil, kosongkan, setelKodePT } from '../js/state.js';
+import { prosesWorkbook, prosesPdf } from '../js/ui/unggah.js';
+import { hasilAkhir, rincian } from '../js/core/agregasi.js';
+import { turunan } from '../js/ui/turunan.js';
+import * as fp from './fixtures/pdfPengumuman.js';
+import { dataTim } from './fixtures/dataTim.js';
+import { review } from './fixtures/review.js';
+
+test('hasilAkhir: null sebelum PDF diunggah', () => {
+  kosongkan();
+  sama(hasilAkhir(ambil()).map((x) => [x.kunci, x.nilai]), [['didanai', null], ['insentif', null], ['pimnas', null]]);
+});
+test('prosesPdf: tiga jenis masuk state, hasil akhir dari rekap PT kita', () => {
+  kosongkan();
+  sama(prosesPdf('pendanaan.pdf', fp.pendanaan).jenis, 'pendanaan');
+  sama(prosesPdf('insentif.pdf', fp.insentif).jenis, 'insentif');
+  sama(prosesPdf('pimnas.pdf', fp.pimnas).jenis, 'pimnas');
+  const s = ambil();
+  sama([s.pendanaan.rekap.length, s.pendanaan.judulKita.length, s.pendanaan.berkas], [3, 1, 'pendanaan.pdf']);
+  sama(hasilAkhir(s).map((x) => [x.kunci, x.nilai, x.dana]), [['didanai', 27, 200000000], ['insentif', 13, 19500000], ['pimnas', 6, null]]);
+  kosongkan();
+});
+test('prosesPdf: PDF lain ditolak dengan pesan', () => {
+  kosongkan();
+  const h = prosesPdf('hasil-penilaian.pdf', fp.pdfLain);
+  sama(h.jenis, null);
+  benar(h.peringatan[0].includes('jenis PDF tidak dikenali'), h.peringatan[0]);
+  sama(ambil().pendanaan, null);
+});
+test('prosesPdf: unggah ulang mengganti, kode PT asing -> nilai 0', () => {
+  kosongkan();
+  prosesPdf('a.pdf', fp.pendanaan);
+  prosesPdf('b.pdf', fp.pendanaan);
+  sama(ambil().pendanaan.berkas, 'b.pdf');
+  setelKodePT('999999');
+  sama(ambil().kodePT, '999999');
+  sama(hasilAkhir(ambil())[0].nilai, 0);
+  kosongkan();
+  sama(ambil().kodePT, '002002');
+});
+test('turunan: judul PT kita ditandai di tim Liga dan dihitung di rincian', () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  prosesWorkbook('r.xlsx', { R: review });
+  prosesPdf('p.pdf', fp.pendanaan);
+  prosesPdf('m.pdf', fp.pimnas);
+  const d = turunan(ambil());
+  sama(d.hasil.didanai.cocok.map((x) => [x.tim.id, x.cara]), [['id-01', 'nim']]);
+  sama(d.hasil.pimnas.cocok.map((x) => x.tim.id), ['id-08']);
+  sama(d.tim.filter((t) => t.didanai).map((t) => t.id), ['id-01']);
+  const kc = rincian(d.tim, 'bidang').find((r) => r.nama === 'PKM Karsa Cipta');
+  sama([kc.didanai, kc.insentif, kc.pimnas], [1, 0, 1]);
+  kosongkan();
+});

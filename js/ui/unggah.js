@@ -8,9 +8,27 @@ import { turunan } from './turunan.js';
 import { BIDANG } from '../core/bidang.js';
 import { ambil, setel, kosongkan } from '../state.js';
 import { bacaFile } from '../io/bacaFile.js';
+import { bacaPdf } from '../io/bacaPdf.js';
+import { deteksiPdf, parsePengumuman } from '../core/pengumuman.js';
 import { el, tabel } from './komponen.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
+export const LABEL_PDF = {
+  pendanaan: 'PDF pengumuman skema pendanaan (Kemdiktisaintek)',
+  insentif: 'PDF pengumuman skema insentif (Kemdiktisaintek)',
+  pimnas: 'PDF pengumuman peserta PIMNAS (Kemdiktisaintek)',
+};
+
+/** Kenali dan baca PDF pengumuman, simpan ke state. Dari daftar judul hanya baris PT kita yang disimpan. */
+export function prosesPdf(namaBerkas, halaman) {
+  const jenis = deteksiPdf(halaman);
+  if (!jenis) {
+    return { jenis: null, peringatan: [`"${namaBerkas}": jenis PDF tidak dikenali. Gunakan PDF pengumuman skema pendanaan, skema insentif, atau peserta PIMNAS dari Kemdiktisaintek.`] };
+  }
+  const p = parsePengumuman(jenis, halaman, ambil().kodePT);
+  setel(jenis, { berkas: namaBerkas, rekap: p.rekap, judulKita: p.judulKita, grandTotal: p.grandTotal, peringatan: p.peringatan, kodePT: ambil().kodePT });
+  return { jenis, peringatan: p.peringatan };
+}
 
 /** Deteksi, parse, bersihkan, simpan ke state. @returns {{jenis: string|null, peringatan: string[]}} */
 export function prosesWorkbook(namaBerkas, sheets) {
@@ -44,6 +62,16 @@ async function terimaFile(files, gambarUlang) {
   pesanTerakhir = [];
   for (const f of files) {
     try {
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+        pesanTerakhir.push({ jenis: 'ok', teks: `Memproses PDF "${f.name}"… (PDF besar bisa beberapa detik)` });
+        gambarUlang();
+        await new Promise((r) => setTimeout(r, 30)); // beri waktu pesan tampil sebelum pembacaan PDF
+        const h = prosesPdf(f.name, (await bacaPdf(f)).halaman);
+        pesanTerakhir.pop();
+        if (h.jenis) pesanTerakhir.push({ jenis: 'ok', teks: `"${f.name}" dimuat sebagai ${LABEL_PDF[h.jenis]}.` });
+        h.peringatan.forEach((p) => pesanTerakhir.push({ jenis: h.jenis ? 'peringatan' : 'galat', teks: p }));
+        continue;
+      }
       const h = prosesWorkbook(f.name, await bacaFile(f));
       if (h.jenis) pesanTerakhir.push({ jenis: 'ok', teks: `"${f.name}" dimuat sebagai ${JENIS[h.jenis].label}.` });
       h.peringatan.forEach((p) => pesanTerakhir.push({ jenis: h.jenis ? 'peringatan' : 'galat', teks: p }));
@@ -59,6 +87,9 @@ function daftarDimuat(s) {
   if (s.dataTim) baris.push({ jenis: JENIS.dataTim.label, berkas: s.dataTim.berkas, sheet: s.dataTim.sheet, jumlah: s.dataTim.mentah.length });
   if (s.review) baris.push({ jenis: JENIS.review.label, berkas: s.review.berkas, sheet: s.review.sheet, jumlah: s.review.tim.length });
   if (s.calonAkun) baris.push({ jenis: JENIS.calonAkun.label, berkas: s.calonAkun.berkas, sheet: s.calonAkun.sheet, jumlah: s.calonAkun.calon.length });
+  for (const k of ['pendanaan', 'insentif', 'pimnas']) {
+    if (s[k]) baris.push({ jenis: LABEL_PDF[k], berkas: s[k].berkas, sheet: `${s[k].rekap.length} PT`, jumlah: s[k].judulKita.length });
+  }
   return tabel([
     { kunci: 'jenis', label: 'Jenis data' }, { kunci: 'berkas', label: 'Berkas' },
     { kunci: 'sheet', label: 'Sheet' }, { kunci: 'jumlah', label: 'Jumlah tim' },
@@ -104,15 +135,15 @@ function laporanCalon(s) {
 export function render(wadah) {
   const gambar = () => {
     const s = ambil();
-    const input = el('input', { type: 'file', multiple: '', accept: '.xlsx,.xls,.csv', id: 'pilih-file', class: 'tersembunyi',
+    const input = el('input', { type: 'file', multiple: '', accept: '.xlsx,.xls,.csv,.pdf', id: 'pilih-file', class: 'tersembunyi',
       onchange: (e) => terimaFile([...e.target.files], gambar) });
     const zona = el('label', { class: 'zona-unggah', for: 'pilih-file',
       ondragover: (e) => { e.preventDefault(); zona.classList.add('aktif'); },
       ondragleave: () => zona.classList.remove('aktif'),
       ondrop: (e) => { e.preventDefault(); zona.classList.remove('aktif'); terimaFile([...e.dataTransfer.files], gambar); } },
       el('strong', {}, 'Seret file ke sini'), el('span', {}, 'atau klik untuk memilih file (.xlsx). Bisa beberapa sekaligus.'),
-      el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review dari SIM Puspresnas, serta Excel pengumuman calon akun Simbelmawa.'));
-    const peringatan = [...(s.dataTim?.peringatan || []), ...(s.review?.peringatan || []), ...(s.calonAkun?.peringatan || [])];
+      el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review (SIM Puspresnas), Excel calon akun Simbelmawa, dan PDF pengumuman pendanaan, insentif, serta PIMNAS (Kemdiktisaintek).'));
+    const peringatan = ['dataTim', 'review', 'calonAkun', 'pendanaan', 'insentif', 'pimnas'].flatMap((k) => s[k]?.peringatan || []);
     wadah.replaceChildren(...[
       el('h2', {}, 'Unggah Data'),
       zona, input,

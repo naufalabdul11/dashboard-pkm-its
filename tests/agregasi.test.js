@@ -16,15 +16,15 @@ const RJ = [
 
 test('funnel: empat tahap, tahap tanpa data bernilai null', () => {
   const f = hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: null });
-  sama(f.map((x) => x.kunci), ['pendaftar', 'bersih', 'bernilai', 'minimal300', 'calonAkun']);
-  sama(f.map((x) => x.nilai), [11, 8, null, null, null]);
+  sama(f.map((x) => x.kunci), ['pendaftar', 'bersih', 'bernilai', 'minimal300', 'calonAkun', 'akun']);
+  sama(f.map((x) => x.nilai), [11, 8, null, null, null, null]);
 });
 test('funnel: dengan review, hanya tim bersih yang dihitung', () => {
   const f = hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: r.tim });
-  sama(f.map((x) => x.nilai), [11, 8, 2, 1, null]);
+  sama(f.map((x) => x.nilai), [11, 8, 2, 1, null, null]);
 });
 test('funnel: belum ada data sama sekali', () => {
-  sama(hitungFunnel({ mentah: null, bersih: null, review: null }).map((x) => x.nilai), [null, null, null, null, null]);
+  sama(hitungFunnel({ mentah: null, bersih: null, review: null }).map((x) => x.nilai), [null, null, null, null, null, null]);
 });
 test('funnel: hasil deterministik untuk input yang sama', () => {
   const a = hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: r.tim });
