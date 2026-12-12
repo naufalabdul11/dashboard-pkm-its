@@ -42,3 +42,13 @@ test('selisih: batas eksklusif dan bisa diubah', () => {
   sama(selisihNilai([tim('y', [['A', 500], ['B', 400]])]).length, 0);
   sama(selisihNilai([tim('y', [['A', 500], ['B', 400]])], 99).length, 1);
 });
+import { belumDinilai } from '../js/core/review.js';
+test('belum dinilai: tim bersih yang belum bernilai beserta alasannya', () => {
+  const d = belumDinilai([
+    tim('a', [['A', 500], ['B', 400]], 'SUDAH', 450),
+    tim('b', [['A', null], ['B', 0]], 'SUDAH', 0),
+    tim('c', [], 'BELUM', null),
+    tim('d', null),
+  ]);
+  sama(d.map((t) => [t.id, t.statusUpload, t.reviewer, t.sudahMenilai]), [['b', 'SUDAH', 2, 0], ['c', 'BELUM', 0, 0], ['d', '', 0, 0]]);
+});

@@ -137,3 +137,17 @@ export function selisihNilai(tim, batas = 100) {
   }
   return hasil.sort((a, b) => b.selisih - a.selisih || a.judul.localeCompare(b.judul, 'id'));
 }
+
+/**
+ * Tim bersih yang belum bernilai, dengan jumlah reviewer dan yang sudah menilai (urutan masukan).
+ * @returns {{id: string, judul: string, bidang: string|null, statusUpload: string, reviewer: number, sudahMenilai: number}[]}
+ */
+export function belumDinilai(tim) {
+  return tim.filter((t) => !bernilai(t.review)).map((t) => {
+    const rd = t.review?.reviewDosen || [];
+    return {
+      id: t.id, judul: t.judul, bidang: t.bidang, statusUpload: t.review?.statusUpload ?? '',
+      reviewer: rd.length, sudahMenilai: rd.filter((r) => typeof r.nilai === 'number' && r.nilai > 0).length,
+    };
+  });
+}

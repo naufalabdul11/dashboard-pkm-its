@@ -112,7 +112,7 @@ test('review: kartu, tabel, dan pilihan bidang', async () => {
   muatSemua();
   const d = await gambar('../js/ui/review.js');
   sama(nilaiKartu(d), ['4', '4', '0', '6']);
-  sama(d.querySelectorAll('table').length, 3);
+  sama(d.querySelectorAll('table').length, 4);
   benar([...d.querySelectorAll('select option')].some((o) => o.textContent === 'PKM Karsa Cipta'));
   benar(d.querySelectorAll('.grafik').length >= 1);
   d.remove();
@@ -171,6 +171,15 @@ test('unggah: calon tidak cocok dilaporkan', async () => {
   const d = await gambar('../js/ui/unggah.js');
   benar(d.textContent.includes('Judul Tidak Ada Di Data Tim'));
   benar(d.textContent.includes('Pengumuman calon akun Simbelmawa (ITS)'));
+  d.remove();
+  kosongkan();
+});
+test('review: tabel proposal belum dinilai', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/review.js');
+  const t = d.querySelector('#tabel-belum-dinilai');
+  benar(t, 'tabel belum dinilai ada');
+  sama(t.querySelectorAll('tbody tr').length, 6);
   d.remove();
   kosongkan();
 });

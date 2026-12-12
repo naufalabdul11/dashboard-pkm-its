@@ -1,6 +1,6 @@
 // Halaman Review: progres per dosen, selisih nilai antar-reviewer, ranking per bidang.
 import { ambil } from '../state.js';
-import { progresDosen, selisihNilai } from '../core/review.js';
+import { progresDosen, selisihNilai, belumDinilai } from '../core/review.js';
 import { rankingPerBidang } from '../core/ranking.js';
 import { BIDANG } from '../core/bidang.js';
 import { unduhExcel } from '../io/unduh.js';
@@ -98,6 +98,12 @@ export function render(wadah) {
       { kunci: 'nama', label: 'Dosen' }, { kunci: 'tugas', label: 'Tugas' }, { kunci: 'sudah', label: 'Sudah' },
       { kunci: 'belum', label: 'Belum' }, { kunci: 'belumUnggah', label: 'Belum unggah' }, { kunci: 'persen', label: '% selesai' },
     ], p.dosen, { namaUnduh: 'progres-review-dosen', namaLembar: 'Progres dosen' }),
+    el('h3', {}, 'Proposal belum dinilai'),
+    el('div', { id: 'tabel-belum-dinilai' }, tabel([
+      { kunci: 'id', label: 'ID Tim' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidangNama', label: 'Bidang' },
+      { kunci: 'statusUpload', label: 'Status upload' }, { kunci: 'reviewer', label: 'Reviewer' }, { kunci: 'sudahMenilai', label: 'Sudah menilai' },
+    ], belumDinilai(tim).map((t) => ({ ...t, bidangNama: NAMA_BIDANG[t.bidang] || 'Tidak dikenal' })),
+    { namaUnduh: 'proposal-belum-dinilai', namaLembar: 'Belum dinilai' })),
     el('h3', {}, 'Selisih nilai antar-reviewer'),
     el('label', { class: 'baris-isian' }, 'Tampilkan tim dengan selisih lebih dari ', input, ' poin'),
     pesanBatas,

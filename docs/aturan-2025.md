@@ -76,7 +76,8 @@ cakupan yang berbeda — semua tim, hanya dua reviewer pertama.)
   saran pindah bidang) diabaikan dengan peringatan.
 - Tahap funnel "Calon akun" = jumlah baris calon (yang judulnya terisi).
 - Pencocokan ke tim bersih, berurutan: (1) judul ternormalisasi + kode bidang, (2) judul saja,
-  (3) nama ketua + kode bidang. Satu tim hanya dipakai sekali. Yang tidak cocok tetap dihitung dan didaftar.
+  (3) nama ketua + kode bidang (hanya bila nama ketua terisi). Setiap cara dijalankan untuk semua calon
+  sebelum cara berikutnya. Satu tim hanya dipakai sekali. Yang tidak cocok tetap dihitung dan didaftar.
 - Angka akun final (311 pada 2025) datang dari teks tempelan Simbelmawa (tahap 4).
 
 2025: **426** calon; 415 cocok lewat judul + bidang, 10 lewat ketua + bidang, 1 tidak cocok.

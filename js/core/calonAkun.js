@@ -35,7 +35,8 @@ export function parseCalonAkun(baris) {
 const kunciKetua = (s) => normTeks(s).toLowerCase();
 
 /**
- * Cocokkan calon ke tim bersih: (1) judul + bidang, (2) judul, (3) ketua + bidang. Satu tim dipakai sekali.
+ * Cocokkan calon ke tim bersih: (1) judul + bidang, (2) judul, (3) ketua + bidang (ketua tidak kosong),
+ * tiap tahap untuk semua calon dulu. Satu tim dipakai sekali.
  * @returns {{cocok: {calon: object, tim: object, cara: 'judul+bidang'|'judul'|'ketua+bidang'}[], takCocok: object[]}}
  */
 export function cocokkanCalon(calon, bersih) {
@@ -51,18 +52,24 @@ export function cocokkanCalon(calon, bersih) {
   const cara = [
     ['judul+bidang', indeks((t) => `${normJudul(t.judul)}|${t.bidang}`), (c) => `${normJudul(c.judul)}|${c.bidang}`],
     ['judul', indeks((t) => normJudul(t.judul)), (c) => normJudul(c.judul)],
-    ['ketua+bidang', indeks((t) => `${kunciKetua(t.ketua)}|${t.bidang}`), (c) => `${kunciKetua(c.ketua)}|${c.bidang}`],
+    // nama ketua kosong tidak boleh menjadi kunci (akan cocok dengan sembarang tim berketua kosong)
+    ['ketua+bidang', indeks((t) => `${kunciKetua(t.ketua)}|${t.bidang}`), (c) => (kunciKetua(c.ketua) ? `${kunciKetua(c.ketua)}|${c.bidang}` : null)],
   ];
+  // Tiap cara dijalankan untuk SEMUA calon sebelum cara berikutnya, agar calon yang cocok persis
+  // tidak didahului calon lain yang hanya cocok judul.
   const terpakai = new Set();
+  const hasilPer = new Map();
+  const daftar = calon || [];
+  for (const [nama, m, kunci] of cara) {
+    daftar.forEach((c, i) => {
+      if (hasilPer.has(i)) return;
+      const k = kunci(c);
+      const t = k === null ? null : (m.get(k) || []).find((x) => !terpakai.has(x));
+      if (t) { terpakai.add(t); hasilPer.set(i, { calon: c, tim: t, cara: nama }); }
+    });
+  }
   const cocok = [];
   const takCocok = [];
-  for (const c of calon || []) {
-    let hasil = null;
-    for (const [nama, m, kunci] of cara) {
-      const t = (m.get(kunci(c)) || []).find((x) => !terpakai.has(x));
-      if (t) { hasil = { calon: c, tim: t, cara: nama }; break; }
-    }
-    if (hasil) { terpakai.add(hasil.tim); cocok.push(hasil); } else takCocok.push(c);
-  }
+  daftar.forEach((c, i) => (hasilPer.has(i) ? cocok.push(hasilPer.get(i)) : takCocok.push(c)));
   return { cocok, takCocok };
 }

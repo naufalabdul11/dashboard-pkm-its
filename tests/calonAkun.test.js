@@ -43,3 +43,15 @@ test('rincian: kolom calonAkun menghitung tim bersih yang cocok', () => {
   sama(g.filter((t) => t.calonAkun).map((t) => t.id).sort(), ['id-01', 'id-08', 'id-09', 'id-10']);
   sama(rincian(g, 'bidang').find((r) => r.nama === 'PKM Karsa Cipta').calonAkun, 2);
 });
+test('calon: ketua kosong tidak dicocokkan lewat ketua + bidang', () => {
+  const tim = [{ id: 't1', judul: 'Judul Lain', bidang: 'PM', ketua: '' }];
+  const calon = [{ no: 1, judul: 'Judul Berbeda', bidang: 'PM', ketua: '  ' }];
+  const m = cocokkanCalon(calon, tim);
+  sama([m.cocok.length, m.takCocok.length], [0, 1]);
+});
+test('calon: tahap judul+bidang dijalankan untuk semua calon dulu', () => {
+  const tim = [{ id: 't1', judul: 'Judul X', bidang: 'K', ketua: 'A' }, { id: 't2', judul: 'Judul X', bidang: 'PM', ketua: 'B' }];
+  const calon = [{ no: 1, judul: 'Judul X', bidang: 'RE', ketua: 'C' }, { no: 2, judul: 'judul x', bidang: 'K', ketua: 'D' }];
+  const m = cocokkanCalon(calon, tim);
+  sama(m.cocok.map((x) => [x.calon.no, x.tim.id, x.cara]), [[1, 't2', 'judul'], [2, 't1', 'judul+bidang']]);
+});

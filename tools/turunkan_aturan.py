@@ -159,18 +159,20 @@ def cocokkan_calon(calon, bersih):
         k1[(norm_judul(t["judul"]), t["kode"])].append(t)
         k2[norm_judul(t["judul"])].append(t)
         k3[(t["ketua"].lower(), t["kode"])].append(t)
-    terpakai, hasil, tak = set(), collections.Counter(), 0
-    for c in calon:
-        for cara, kandidat in (("judulBidang", k1[(norm_judul(c["judul"]), c["kode"])]),
-                               ("judul", k2[norm_judul(c["judul"])]),
-                               ("ketuaBidang", k3[(c["ketua"].lower(), c["kode"])])):
-            t = next((t for t in kandidat if id(t) not in terpakai), None)
+    terpakai, hasil, cocok = set(), collections.Counter(), set()
+    cara = (("judulBidang", lambda c: k1[(norm_judul(c["judul"]), c["kode"])]),
+            ("judul", lambda c: k2[norm_judul(c["judul"])]),
+            ("ketuaBidang", lambda c: k3[(c["ketua"].lower(), c["kode"])] if c["ketua"] else []))
+    for nama, kandidat in cara:  # tiap tahap untuk semua calon dulu (sama dengan JS)
+        for i, c in enumerate(calon):
+            if i in cocok:
+                continue
+            t = next((t for t in kandidat(c) if id(t) not in terpakai), None)
             if t is not None:
                 terpakai.add(id(t))
-                hasil[cara] += 1
-                break
-        else:
-            tak += 1
+                cocok.add(i)
+                hasil[nama] += 1
+    tak = len(calon) - len(cocok)
     return {"judulBidang": hasil["judulBidang"], "judul": hasil["judul"], "ketuaBidang": hasil["ketuaBidang"]}, tak
 
 
@@ -210,7 +212,7 @@ def main():
     per_dept = collections.Counter(review[t["id"]]["dept_ketua"] if t["id"] in review else "" for t in bersih)
 
     # --- tahap 2: review, selisih, ranking (hanya tim bersih) ---
-    tugas = sudah_r = tanpa_rev = 0
+    tugas = sudah_r = tanpa_rev = belum_unggah = 0
     dosen = set()
     selisih100 = 0
     for t in bersih:
@@ -223,6 +225,8 @@ def main():
             dosen.add(nama)
             if (nilai or 0) > 0:
                 sudah_r += 1
+            elif rv_t["status"] != "SUDAH":
+                belum_unggah += 1
         vals = [n for _, n in revs if n and n > 0]
         if len(vals) >= 2 and max(vals) - min(vals) > 100:
             selisih100 += 1
@@ -246,6 +250,8 @@ def main():
         "tugasReview": tugas,
         "sudahReview": sudah_r,
         "timTanpaReviewer": tanpa_rev,
+        "belumUnggah": belum_unggah,
+        "belumDinilai": len(bersih) - len(bernilai),
         "jumlahDosen": len(dosen),
         "selisihLebih100": selisih100,
         "peringkat1PerBidang": dict(sorted(peringkat1.items())),
@@ -273,7 +279,7 @@ def main():
           f"tambahan {len(tambahan)}, terlewat {len(terlewat)})")
     print(f"tim bersih tanpa data review: {len(id_bersih - set(review))} | nilai 0/kosong: {len(rv) - len(bernilai)}")
     print(f"calonAkun={len(calon)} cocok={calon_cocok} takCocok={calon_tak}")
-    print(f"review: tugas={tugas} sudah={sudah_r} timTanpaReviewer={tanpa_rev} dosen={len(dosen)} selisih>100={selisih100}")
+    print(f"review: tugas={tugas} sudah={sudah_r} belumUnggah={belum_unggah} timTanpaReviewer={tanpa_rev} dosen={len(dosen)} selisih>100={selisih100}")
     print(f"pembanding manual (semua tim, snapshot berbeda): Auk dah (2) {jumlah_status('Auk dah (2)')}")
     return 0 if uji_ok and not terlewat else 1
 

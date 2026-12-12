@@ -3,7 +3,7 @@ import { XLSX } from '../js/lib.js';
 import { deteksiWorkbook } from '../js/core/deteksi.js';
 import { parseDataTim } from '../js/core/dataTim.js';
 import { bersihkan } from '../js/core/bersih.js';
-import { parseReview, progresDosen, selisihNilai } from '../js/core/review.js';
+import { parseReview, progresDosen, selisihNilai, belumDinilai } from '../js/core/review.js';
 import { rankingPerBidang } from '../js/core/ranking.js';
 import { parseCalonAkun, cocokkanCalon } from '../js/core/calonAkun.js';
 import { hitungFunnel, gabungTim, rincian, TIDAK_DIKENAL } from '../js/core/agregasi.js';
@@ -65,6 +65,8 @@ async function main() {
   cek('tugasReview', pd.dosen.reduce((n, d) => n + d.tugas, 0), acuan.tugasReview);
   cek('sudahReview', pd.dosen.reduce((n, d) => n + d.sudah, 0), acuan.sudahReview);
   cek('timTanpaReviewer', pd.tanpaReviewer, acuan.timTanpaReviewer);
+  cek('belumUnggah', pd.dosen.reduce((n, d) => n + d.belumUnggah, 0), acuan.belumUnggah);
+  cek('belumDinilai', belumDinilai(g).length, acuan.belumDinilai);
   cek('jumlahDosen', pd.dosen.length, acuan.jumlahDosen);
   cek('selisihLebih100', selisihNilai(g, 100).length, acuan.selisihLebih100);
   const rk = rankingPerBidang(g);
