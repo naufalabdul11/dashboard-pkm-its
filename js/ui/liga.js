@@ -53,6 +53,7 @@ export function render(wadah) {
           { kunci: 'nama', label: b.kolom }, { kunci: 'pendaftar', label: 'Pendaftar (bersih)' },
           { kunci: 'bernilai', label: 'Bernilai' }, { kunci: 'minimal300', label: 'Nilai ≥ 300' },
           { kunci: 'persen300', label: '% ≥ 300 dari bernilai' }, { kunci: 'calonAkun', label: 'Calon akun' },
+          { kunci: 'didanai', label: 'Didanai' }, { kunci: 'insentif', label: 'Insentif' }, { kunci: 'pimnas', label: 'PIMNAS' },
         ], baris, { namaUnduh: b.berkas, namaLembar: b.judul }),
       ];
     }));

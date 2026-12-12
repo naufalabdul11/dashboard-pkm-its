@@ -5,6 +5,8 @@ import { dataTim } from './fixtures/dataTim.js';
 import { review } from './fixtures/review.js';
 import * as fxCalon from './fixtures/calonAkun.js';
 import { parseBatas } from '../js/ui/review.js';
+import { prosesPdf } from '../js/ui/unggah.js';
+import * as fp from './fixtures/pdfPengumuman.js';
 
 const gambar = async (modul) => {
   const { render } = await import(modul);
@@ -13,7 +15,8 @@ const gambar = async (modul) => {
   render(d);
   return d;
 };
-const nilaiKartu = (d) => [...d.querySelectorAll('.kartu-nilai')].map((e) => e.textContent);
+// kartu di baris kartu pertama (Ringkasan: funnel; Review/Pendanaan: satu-satunya baris)
+const nilaiKartu = (d) => [...(d.querySelector('.kartu-baris') || d).querySelectorAll('.kartu-nilai')].map((e) => e.textContent);
 
 test('ringkasan: tanpa data menampilkan ajakan unggah', async () => {
   kosongkan();
@@ -26,7 +29,7 @@ test('ringkasan: kartu terisi, tahap tanpa review ditandai', async () => {
   kosongkan();
   prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
   const d = await gambar('../js/ui/ringkasan.js');
-  sama(nilaiKartu(d), ['11', '8', '—', '—', '—']);
+  sama(nilaiKartu(d), ['11', '8', '—', '—', '—', '—']);
   benar(d.textContent.includes('belum diunggah'));
   benar(d.querySelector('.grafik'));
   d.remove();
@@ -37,7 +40,7 @@ test('ringkasan: dengan review semua kartu terisi', async () => {
   prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
   prosesWorkbook('r.xlsx', { R: review });
   const d = await gambar('../js/ui/ringkasan.js');
-  sama(nilaiKartu(d), ['11', '8', '2', '1', '—']);
+  sama(nilaiKartu(d), ['11', '8', '2', '1', '—', '—']);
   benar(d.textContent.includes('50%'), 'persen ≥300 dari bernilai');
   d.remove();
   kosongkan();
@@ -66,7 +69,7 @@ test('ringkasan: review tanpa satu pun tim bernilai tidak crash', async () => {
   const nol = review.map((r, i) => (i >= 2 && r[1] ? r.map((c, j) => (j === 16 ? 0 : c)) : r));
   prosesWorkbook('r.xlsx', { R: nol });
   const d = await gambar('../js/ui/ringkasan.js');
-  sama(nilaiKartu(d), ['11', '8', '0', '0', '—']);
+  sama(nilaiKartu(d), ['11', '8', '0', '0', '—', '—']);
   benar(!d.textContent.includes('gagal'));
   d.remove();
   kosongkan();
@@ -147,7 +150,7 @@ test('ringkasan: calon diunggah sebelum Data Tim tetap tampil', async () => {
   kosongkan();
   prosesWorkbook('c.xlsx', fxCalon.workbook);
   const d = await gambar('../js/ui/ringkasan.js');
-  sama(nilaiKartu(d), ['—', '—', '—', '—', '5']);
+  sama(nilaiKartu(d), ['—', '—', '—', '—', '5', '—']);
   d.remove();
   kosongkan();
 });
@@ -180,6 +183,61 @@ test('review: tabel proposal belum dinilai', async () => {
   const t = d.querySelector('#tabel-belum-dinilai');
   benar(t, 'tabel belum dinilai ada');
   sama(t.querySelectorAll('tbody tr').length, 6);
+  d.remove();
+  kosongkan();
+});
+
+const muatPdf = () => { prosesPdf('p.pdf', fp.pendanaan); prosesPdf('i.pdf', fp.insentif); prosesPdf('m.pdf', fp.pimnas); };
+const nilaiHasil = (d) => [...d.querySelectorAll('#kartu-hasil .kartu-nilai')].map((e) => e.textContent);
+
+test('pendanaan: tanpa PDF menampilkan ajakan', async () => {
+  kosongkan();
+  const d = await gambar('../js/ui/pendanaan.js');
+  benar(d.querySelector('a[href="#unggah"]'));
+  d.remove();
+});
+test('pendanaan: kartu, peringkat, dan tabel tim PT kita', async () => {
+  muatSemua();
+  muatPdf();
+  const d = await gambar('../js/ui/pendanaan.js');
+  sama(nilaiKartu(d), ['27', '13', '6', '1']);
+  benar(d.textContent.includes('Institut Teknologi Sepuluh Nopember'));
+  const t = d.querySelector('#tabel-tim-kita');
+  sama(t.querySelectorAll('tbody tr').length, 3);
+  benar(t.textContent.includes('Sistem Irigasi Pintar Berbasis Sensor'));
+  benar(d.querySelectorAll('.grafik').length >= 3);
+  d.remove();
+  kosongkan();
+});
+test('pendanaan: kode PT asing -> tidak ditemukan, tanpa galat', async () => {
+  muatSemua();
+  muatPdf();
+  const d = await gambar('../js/ui/pendanaan.js');
+  const input = d.querySelector('#kode-pt');
+  input.value = '999999';
+  input.dispatchEvent(new Event('change'));
+  benar(d.textContent.includes('tidak ditemukan'), d.textContent.slice(0, 300));
+  sama(nilaiKartu(d), ['0', '0', '0', '—']);
+  d.remove();
+  kosongkan();
+});
+test('ringkasan: kartu hasil akhir', async () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  let d = await gambar('../js/ui/ringkasan.js');
+  sama(nilaiHasil(d), ['—', '—', '—']);
+  d.remove();
+  muatPdf();
+  d = await gambar('../js/ui/ringkasan.js');
+  sama(nilaiHasil(d), ['27', '13', '6']);
+  d.remove();
+  kosongkan();
+});
+test('liga: kolom Didanai, Insentif, PIMNAS', async () => {
+  muatSemua();
+  muatPdf();
+  const d = await gambar('../js/ui/liga.js');
+  sama(['Didanai', 'Insentif', 'PIMNAS'].map((k) => [...d.querySelectorAll('th')].filter((th) => th.textContent === k).length), [3, 3, 3]);
   d.remove();
   kosongkan();
 });

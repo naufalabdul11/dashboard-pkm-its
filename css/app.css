@@ -60,3 +60,4 @@ td.angka { text-align: right; font-variant-numeric: tabular-nums; }
 .baris-isian select { width: auto; min-width: 16rem; }
 .panel .aksi { display: flex; justify-content: flex-end; margin-bottom: .4rem; }
 p.kecil { font-size: .85rem; color: var(--kuning); margin: 0 0 .5rem; min-height: 1em; }
+p.catatan { color: var(--teks-redup); font-size: .9rem; margin: -.2rem 0 .8rem; }
