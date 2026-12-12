@@ -249,6 +249,40 @@ def acuan_pdf():
     return {"pendanaan": pend, "insentif": insentif, "pimnas": pimnas}
 
 
+def acuan_simbel():
+    """Acuan tahap 4 (Simbelmawa) dari salinan manual 2025. Hanya angka + lokasi sel (untuk simulasi tempelan)."""
+    wb = openpyxl.load_workbook(FASE1 / "Tracking Tim Upload Simbelmawa.xlsx", read_only=True, data_only=True)
+    R = list(wb["Rekap"].iter_rows(values_only=True))
+    rekap = {}
+    for r in R[1:]:
+        if r and isinstance(r[0], (int, float)):
+            rekap[norm_bidang(r[1])] = {"usulan": int(r[2]), "isian": int(r[3]), "unggah": int(r[4]),
+                                        "validasiDosen": int(r[5]), "validasiPimpinan": int(r[6])}
+    per_sheet = {}
+    for sh in wb.sheetnames:
+        if not sh.startswith("PKM-"):
+            continue
+        rows = list(wb[sh].iter_rows(values_only=True))
+        per_sheet[norm_bidang(sh)] = sum(1 for r in rows[1:] if r and len(r) > 1 and norm_teks(r[1]) and norm_teks(r[1]) != "Pengusul")
+    wl = openpyxl.load_workbook(Path(CFG["folder_asli"]) / "Lampiran Berita Acara PKM 2025.xlsx", read_only=True, data_only=True)
+    R = list(wl["Sheet21"].iter_rows(values_only=True))
+    tim = [r for r in R if r and len(r) > 12 and norm_teks(r[5]) and norm_teks(r[10]) not in ("", "Status Submit")]
+    snap = {"tim": len(tim),
+            "submit": dict(collections.Counter(norm_teks(r[10]) for r in tim)),
+            "dosen": dict(collections.Counter(norm_teks(r[11]) for r in tim)),
+            "pimpinan": dict(collections.Counter(norm_teks(r[12]) for r in tim)),
+            "isianLengkap": sum(1 for r in tim if norm_teks(r[7]).startswith("Isian identitas sudah lengkap"))}
+    wm = openpyxl.load_workbook(FASE1 / "Monitoring Upload Simbel.xlsx", read_only=True, data_only=True)
+    R = list(wm["Validasi"].iter_rows(values_only=True))
+    lap = [r for r in R[1:] if r and norm_teks(r[1])]
+    laporan = {"tim": len(lap), **dict(collections.Counter(norm_teks(r[5]) for r in lap))}
+    return {"rekapFinal": rekap, "perSheet": per_sheet, "totalFinal": sum(v["usulan"] for v in rekap.values()),
+            "snapshot21": snap, "laporanAkhir": laporan,
+            "sumber": {"tracking": "1. Fase 1 (Liga PKM ITS)/Tracking Tim Upload Simbelmawa.xlsx", "trackingKolom": [0, 10],
+                       "sheet21": "Lampiran Berita Acara PKM 2025.xlsx", "sheet21Kolom": [4, 14],
+                       "laporan": "1. Fase 1 (Liga PKM ITS)/Monitoring Upload Simbel.xlsx", "laporanKolom": [0, 6]}}
+
+
 def main():
     mentah, wb = baca_data_tim()
     uji = [t for t in mentah if uji_coba(t["judul"])]
@@ -346,6 +380,7 @@ def main():
         "manual2025": {"setelahUjiCoba": len(manual_tanpa_uji), "setelahDuplikat": len(manual_bersih)},
     }
     acuan["pdf"] = acuan_pdf()
+    acuan["simbel"] = acuan_simbel()
     acuan["sumber"]["pdf"] = {k: Path(v).name for k, v in CFG.get("pdf_asli", {}).items()}
     (ROOT / "local" / "acuan.json").write_text(json.dumps(acuan, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"pendaftar={acuan['pendaftar']} setelahUjiCoba={acuan['setelahUjiCoba']} "
@@ -360,6 +395,10 @@ def main():
           f"peringkat={a['pendanaan']['peringkatTotal']} perBidang={a['pendanaan']['its']['perBidang']} nim={len(a['pendanaan']['nimIts'])}")
     print(f"insentif PT={a['insentif']['jumlahPT']} ITS={a['insentif']['its']} peringkat={a['insentif']['peringkatTotal']} nim={len(a['insentif']['nimIts'])}")
     print(f"pimnas ITS={a['pimnas']['jumlahJudulIts']} perBidang={a['pimnas']['perBidangIts']}")
+    sb = acuan["simbel"]
+    print(f"simbel final={sb['totalFinal']} rekap={ {k: v['usulan'] for k, v in sb['rekapFinal'].items()} } perSheet={sb['perSheet']}")
+    print(f"snapshot21 tim={sb['snapshot21']['tim']} submit={sb['snapshot21']['submit']} lengkap={sb['snapshot21']['isianLengkap']} dosen={sb['snapshot21']['dosen']}")
+    print(f"laporanAkhir {sb['laporanAkhir']}")
     print(f"pembanding manual (semua tim, snapshot berbeda): Auk dah (2) {jumlah_status('Auk dah (2)')}")
     return 0 if uji_ok and not terlewat else 1
 
