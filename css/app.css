@@ -55,3 +55,8 @@ td.angka { text-align: right; font-variant-numeric: tabular-nums; }
 .ajakan { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 2rem; text-align: center; }
 .ajakan a { color: var(--biru-muda); font-weight: 600; }
 @media (max-width: 640px) { .kepala, .isi { padding-left: 1rem; padding-right: 1rem; } }
+.baris-isian { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 .8rem; }
+.isian-kecil, .baris-isian select { font: inherit; padding: .3rem .5rem; border: 1px solid var(--garis); border-radius: 6px; width: 6rem; }
+.baris-isian select { width: auto; min-width: 16rem; }
+.panel .aksi { display: flex; justify-content: flex-end; margin-bottom: .4rem; }
+p.kecil { font-size: .85rem; color: var(--kuning); margin: 0 0 .5rem; min-height: 1em; }

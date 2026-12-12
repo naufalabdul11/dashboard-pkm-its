@@ -1,6 +1,7 @@
 // Halaman Liga: rincian per bidang, departemen ketua, dan fakultas.
 import { ambil } from '../state.js';
-import { gabungTim, rincian, departemenTakDikenal } from '../core/agregasi.js';
+import { rincian, departemenTakDikenal } from '../core/agregasi.js';
+import { turunan } from './turunan.js';
 import { el, tabel, grafik, ajakan, isi } from './komponen.js';
 
 const BAGIAN = [
@@ -30,7 +31,7 @@ export function render(wadah) {
     return;
   }
   const adaReview = Boolean(s.review);
-  const tim = gabungTim(s.dataTim.bersih, s.review?.tim ?? null);
+  const { tim } = turunan(s);
   isi(wadah,
     el('h2', {}, 'Liga PKM'),
     el('p', {}, `${s.dataTim.bersih.length.toLocaleString('id-ID')} tim bersih. Departemen dan fakultas mengikuti departemen ketua tim.`),
@@ -51,7 +52,7 @@ export function render(wadah) {
         tabel([
           { kunci: 'nama', label: b.kolom }, { kunci: 'pendaftar', label: 'Pendaftar (bersih)' },
           { kunci: 'bernilai', label: 'Bernilai' }, { kunci: 'minimal300', label: 'Nilai ≥ 300' },
-          { kunci: 'persen300', label: '% ≥ 300 dari bernilai' },
+          { kunci: 'persen300', label: '% ≥ 300 dari bernilai' }, { kunci: 'calonAkun', label: 'Calon akun' },
         ], baris, { namaUnduh: b.berkas, namaLembar: b.judul }),
       ];
     }));

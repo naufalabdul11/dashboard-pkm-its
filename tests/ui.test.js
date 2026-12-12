@@ -3,6 +3,8 @@ import { kosongkan } from '../js/state.js';
 import { prosesWorkbook } from '../js/ui/unggah.js';
 import { dataTim } from './fixtures/dataTim.js';
 import { review } from './fixtures/review.js';
+import * as fxCalon from './fixtures/calonAkun.js';
+import { parseBatas } from '../js/ui/review.js';
 
 const gambar = async (modul) => {
   const { render } = await import(modul);
@@ -24,7 +26,7 @@ test('ringkasan: kartu terisi, tahap tanpa review ditandai', async () => {
   kosongkan();
   prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
   const d = await gambar('../js/ui/ringkasan.js');
-  sama(nilaiKartu(d), ['11', '8', '—', '—']);
+  sama(nilaiKartu(d), ['11', '8', '—', '—', '—']);
   benar(d.textContent.includes('belum diunggah'));
   benar(d.querySelector('.grafik'));
   d.remove();
@@ -35,7 +37,7 @@ test('ringkasan: dengan review semua kartu terisi', async () => {
   prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
   prosesWorkbook('r.xlsx', { R: review });
   const d = await gambar('../js/ui/ringkasan.js');
-  sama(nilaiKartu(d), ['11', '8', '2', '1']);
+  sama(nilaiKartu(d), ['11', '8', '2', '1', '—']);
   benar(d.textContent.includes('50%'), 'persen ≥300 dari bernilai');
   d.remove();
   kosongkan();
@@ -64,7 +66,7 @@ test('ringkasan: review tanpa satu pun tim bernilai tidak crash', async () => {
   const nol = review.map((r, i) => (i >= 2 && r[1] ? r.map((c, j) => (j === 16 ? 0 : c)) : r));
   prosesWorkbook('r.xlsx', { R: nol });
   const d = await gambar('../js/ui/ringkasan.js');
-  sama(nilaiKartu(d), ['11', '8', '0', '0']);
+  sama(nilaiKartu(d), ['11', '8', '0', '0', '—']);
   benar(!d.textContent.includes('gagal'));
   d.remove();
   kosongkan();
@@ -77,6 +79,98 @@ test('liga: departemen tak dikenal diperingatkan dengan namanya', async () => {
   const d = await gambar('../js/ui/liga.js');
   benar(d.textContent.includes('Departemen Contoh Satu'), 'nama departemen tak dikenal harus muncul');
   benar(d.textContent.includes('js/data/rujukan.js'));
+  d.remove();
+  kosongkan();
+});
+
+const muatSemua = (calon = true) => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  prosesWorkbook('r.xlsx', { R: review });
+  if (calon) prosesWorkbook('c.xlsx', fxCalon.workbook);
+};
+const barisTabel = (tabelEl) => tabelEl.querySelectorAll('tbody tr').length;
+
+test('parseBatas: angka valid diterima, selain itu kembali ke 100 dengan pesan', () => {
+  sama(parseBatas('150'), { batas: 150, pesan: null });
+  sama(parseBatas('0'), { batas: 0, pesan: null });
+  for (const t of ['abc', '-5', '', '12.5']) {
+    const h = parseBatas(t);
+    sama(h.batas, 100, t);
+    benar(h.pesan, `pesan untuk "${t}"`);
+  }
+});
+test('review: tanpa Laporan Review menampilkan ajakan', async () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  const d = await gambar('../js/ui/review.js');
+  benar(d.querySelector('a[href="#unggah"]'));
+  d.remove();
+  kosongkan();
+});
+test('review: kartu, tabel, dan pilihan bidang', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/review.js');
+  sama(nilaiKartu(d), ['4', '4', '0', '6']);
+  sama(d.querySelectorAll('table').length, 3);
+  benar([...d.querySelectorAll('select option')].some((o) => o.textContent === 'PKM Karsa Cipta'));
+  benar(d.querySelectorAll('.grafik').length >= 1);
+  d.remove();
+  kosongkan();
+});
+test('review: mengubah batas selisih menggambar ulang tabel', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/review.js');
+  const tabelSelisih = () => d.querySelector('#tabel-selisih');
+  sama(barisTabel(tabelSelisih()), 0);
+  const input = d.querySelector('#batas-selisih');
+  input.value = '0';
+  input.dispatchEvent(new Event('input'));
+  sama(barisTabel(tabelSelisih()), 2);
+  input.value = 'xyz';
+  input.dispatchEvent(new Event('input'));
+  sama(barisTabel(tabelSelisih()), 0);
+  benar(d.textContent.includes('Batas tidak valid'));
+  d.remove();
+  kosongkan();
+});
+test('review: ranking menandai calon akun', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/review.js');
+  const rk = d.querySelector('#tabel-ranking');
+  sama(barisTabel(rk), 2);
+  sama([...rk.querySelectorAll('tbody tr')].map((tr) => tr.lastElementChild.textContent), ['✓', '✓']);
+  d.remove();
+  kosongkan();
+});
+test('ringkasan: calon diunggah sebelum Data Tim tetap tampil', async () => {
+  kosongkan();
+  prosesWorkbook('c.xlsx', fxCalon.workbook);
+  const d = await gambar('../js/ui/ringkasan.js');
+  sama(nilaiKartu(d), ['—', '—', '—', '—', '5']);
+  d.remove();
+  kosongkan();
+});
+test('ringkasan: kartu calon menyebut jumlah yang cocok', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/ringkasan.js');
+  sama(nilaiKartu(d)[4], '5');
+  benar(d.textContent.includes('4 cocok dengan Data Tim'));
+  d.remove();
+  kosongkan();
+});
+test('liga: kolom Calon akun ada di ketiga tabel', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/liga.js');
+  sama([...d.querySelectorAll('th')].filter((th) => th.textContent === 'Calon akun').length, 3);
+  d.remove();
+  kosongkan();
+});
+test('unggah: calon tidak cocok dilaporkan', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/unggah.js');
+  benar(d.textContent.includes('Judul Tidak Ada Di Data Tim'));
+  benar(d.textContent.includes('Pengumuman calon akun Simbelmawa (ITS)'));
   d.remove();
   kosongkan();
 });

@@ -3,6 +3,8 @@ import { deteksiWorkbook, JENIS } from '../core/deteksi.js';
 import { parseDataTim } from '../core/dataTim.js';
 import { bersihkan } from '../core/bersih.js';
 import { parseReview } from '../core/review.js';
+import { parseCalonAkun } from '../core/calonAkun.js';
+import { turunan } from './turunan.js';
 import { BIDANG } from '../core/bidang.js';
 import { ambil, setel, kosongkan } from '../state.js';
 import { bacaFile } from '../io/bacaFile.js';
@@ -14,7 +16,7 @@ const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 export function prosesWorkbook(namaBerkas, sheets) {
   const d = deteksiWorkbook(sheets);
   if (!d.jenis) {
-    return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas.`] };
+    return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, atau Excel pengumuman calon akun Simbelmawa.`] };
   }
   const baris = sheets[d.sheet];
   if (d.jenis === 'dataTim') {
@@ -25,6 +27,11 @@ export function prosesWorkbook(namaBerkas, sheets) {
       judulBedaBidang: b.judulBedaBidang, peringatan: [...d.peringatan, ...p.peringatan],
     });
     return { jenis: d.jenis, peringatan: [...d.peringatan, ...p.peringatan] };
+  }
+  if (d.jenis === 'calonAkun') {
+    const c = parseCalonAkun(baris);
+    setel('calonAkun', { berkas: namaBerkas, sheet: d.sheet, calon: c.calon, peringatan: [...d.peringatan, ...c.peringatan] });
+    return { jenis: d.jenis, peringatan: [...d.peringatan, ...c.peringatan] };
   }
   const r = parseReview(baris);
   setel('review', { berkas: namaBerkas, sheet: d.sheet, tim: r.tim, peringatan: [...d.peringatan, ...r.peringatan] });
@@ -51,6 +58,7 @@ function daftarDimuat(s) {
   const baris = [];
   if (s.dataTim) baris.push({ jenis: JENIS.dataTim.label, berkas: s.dataTim.berkas, sheet: s.dataTim.sheet, jumlah: s.dataTim.mentah.length });
   if (s.review) baris.push({ jenis: JENIS.review.label, berkas: s.review.berkas, sheet: s.review.sheet, jumlah: s.review.tim.length });
+  if (s.calonAkun) baris.push({ jenis: JENIS.calonAkun.label, berkas: s.calonAkun.berkas, sheet: s.calonAkun.sheet, jumlah: s.calonAkun.calon.length });
   return tabel([
     { kunci: 'jenis', label: 'Jenis data' }, { kunci: 'berkas', label: 'Berkas' },
     { kunci: 'sheet', label: 'Sheet' }, { kunci: 'jumlah', label: 'Jumlah tim' },
@@ -81,6 +89,18 @@ function laporanPembersihan(dt) {
     ], beda, { namaUnduh: 'judul-beda-bidang', namaLembar: 'Judul beda bidang' }));
 }
 
+function laporanCalon(s) {
+  const { cocok } = turunan(s);
+  if (!cocok) return null;
+  const baris = cocok.takCocok.map((c) => ({ no: c.no, bidang: NAMA_BIDANG[c.bidang] || c.bidangAsli, judul: c.judul, ketua: c.ketua }));
+  return el('div', {},
+    el('h3', {}, 'Calon akun yang tidak cocok dengan Data Tim'),
+    el('p', {}, `${cocok.cocok.length.toLocaleString('id-ID')} dari ${s.calonAkun.calon.length.toLocaleString('id-ID')} calon cocok dengan tim bersih `,
+      '(dicocokkan lewat judul + bidang, judul saja, lalu nama ketua + bidang).'),
+    tabel([{ kunci: 'no', label: 'No' }, { kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' }],
+      baris, { namaUnduh: 'calon-akun-tidak-cocok', namaLembar: 'Tidak cocok' }));
+}
+
 export function render(wadah) {
   const gambar = () => {
     const s = ambil();
@@ -91,8 +111,8 @@ export function render(wadah) {
       ondragleave: () => zona.classList.remove('aktif'),
       ondrop: (e) => { e.preventDefault(); zona.classList.remove('aktif'); terimaFile([...e.dataTransfer.files], gambar); } },
       el('strong', {}, 'Seret file ke sini'), el('span', {}, 'atau klik untuk memilih file (.xlsx). Bisa beberapa sekaligus.'),
-      el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review dari SIM Puspresnas.'));
-    const peringatan = [...(s.dataTim?.peringatan || []), ...(s.review?.peringatan || [])];
+      el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review dari SIM Puspresnas, serta Excel pengumuman calon akun Simbelmawa.'));
+    const peringatan = [...(s.dataTim?.peringatan || []), ...(s.review?.peringatan || []), ...(s.calonAkun?.peringatan || [])];
     wadah.replaceChildren(...[
       el('h2', {}, 'Unggah Data'),
       zona, input,
@@ -102,6 +122,7 @@ export function render(wadah) {
       peringatan.length ? el('div', {}, el('h3', {}, 'Peringatan'), el('ul', { class: 'pesan' }, peringatan.map((p) => el('li', { class: 'peringatan' }, p)))) : null,
       el('h3', {}, 'Laporan Pembersihan'),
       laporanPembersihan(s.dataTim),
+      laporanCalon(s),
       el('div', { class: 'aksi-bawah' },
         el('button', { class: 'tombol bahaya', type: 'button', onclick: () => { pesanTerakhir = []; kosongkan(); gambar(); } }, 'Hapus semua data')),
     ].filter(Boolean));
