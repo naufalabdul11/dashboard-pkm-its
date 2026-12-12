@@ -20,6 +20,7 @@ KANDIDAT = [
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     exe = next((k for k in KANDIDAT if Path(k).exists()), None)
     if not exe:
         print("Browser Edge/Chrome tidak ditemukan.")
