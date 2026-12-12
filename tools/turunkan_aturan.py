@@ -21,6 +21,9 @@ FASE1 = Path(CFG["folder_asli"]) / "1. Fase 1 (Liga PKM ITS)"
 BERKAS_DAFTAR = FASE1 / "Rekap Pendaftar Liga PKM 2025.xlsx"
 BERKAS_REVIEW = FASE1 / "BISMILLAH INI BENAR.xlsx"  # versi final (keputusan pemilik 13 Des 2026)
 BERKAS_CALON = FASE1 / "Data Mentah Pengumuman Calon Penerima Akun Simbelmawa.xlsx"
+FASE2 = Path(CFG["folder_asli"]) / "2. Fase 2 (Pendanaan)"
+FASE3 = Path(CFG["folder_asli"]) / "3. Fase 3 (PIMNAS 38)"
+KODE_KITA = "002002"
 
 # --- aturan (harus identik dengan js/core) -------------------------------------
 # \w di JS hanya ASCII; \s di keduanya mencakup spasi Unicode.
@@ -176,6 +179,74 @@ def cocokkan_calon(calon, bersih):
     return {"judulBidang": hasil["judulBidang"], "judul": hasil["judul"], "ketuaBidang": hasil["ketuaBidang"]}, tak
 
 
+def kode_pt(v):
+    if v is None or norm_teks(v) == "":
+        return ""
+    if isinstance(v, (int, float)):
+        return str(int(v)).zfill(6)
+    return norm_teks(v).zfill(6)
+
+
+def peringkat(nilai_per_pt, kode):
+    """Peringkat kompetisi (1,2,2,4) menurut nilai menurun; hanya PT dengan nilai > 0."""
+    ada = {k: v for k, v in nilai_per_pt.items() if v > 0}
+    if kode not in ada:
+        return {"peringkat": None, "dari": len(ada), "nilai": 0}
+    return {"peringkat": 1 + sum(1 for v in ada.values() if v > ada[kode]), "dari": len(ada), "nilai": ada[kode]}
+
+
+def acuan_pdf():
+    def isi(v):
+        a = angka(v) if not isinstance(v, str) else angka(v.replace(".", ""))
+        return int(a) if a else 0
+    # --- pendanaan (manual dari PDF Lampiran 1 & daftar ITS)
+    wb = openpyxl.load_workbook(FASE2 / "Rekap Pendanaan.xlsx", read_only=True, data_only=True)
+    R = list(wb["1. Rekap Semua Dikti"].iter_rows(values_only=True))
+    h = [norm_teks(c) for c in R[0][:15]]
+    BID = ["K", "KC", "KI", "PI", "PM", "RE", "RSH", "VGK"]
+    pt = {}
+    for r in R[1:]:
+        if r and isinstance(r[0], (int, float)):
+            k = kode_pt(r[h.index("Kode PT")])
+            pt[k] = {"perBidang": {b: isi(r[h.index(b)]) for b in BID}, "total": isi(r[h.index("Judul")]), "dana": isi(r[h.index("Pendanaan")])}
+    its = pt.get(KODE_KITA, {"perBidang": {}, "total": 0, "dana": 0})
+    ri = list(wb["2. Rekap ITS"].iter_rows(values_only=True))
+    hi = [norm_teks(c) for c in ri[0]]
+    rows_its = [r for r in ri[1:] if r and isinstance(r[0], (int, float))]
+    pend = {
+        "jumlahPT": len(pt), "its": its,
+        "peringkatTotal": peringkat({k: v["total"] for k, v in pt.items()}, KODE_KITA),
+        "peringkatPerBidang": {b: peringkat({k: v["perBidang"][b] for k, v in pt.items()}, KODE_KITA) for b in BID},
+        "nimIts": sorted(norm_teks(r[hi.index("NIM")]).split(".")[0] for r in rows_its),
+        "deptIts": dict(collections.Counter(norm_teks(r[hi.index("Departemen")]) for r in rows_its)),
+    }
+    # --- insentif
+    wb = openpyxl.load_workbook(FASE2 / "Rekap Insentif.xlsx", read_only=True, data_only=True)
+    R = list(wb["Sheet1"].iter_rows(values_only=True))
+    ins = {}
+    for r in R[3:]:
+        if r and isinstance(r[0], (int, float)):
+            ins[kode_pt(r[1])] = {"AI": isi(r[3]), "GFT": isi(r[4]), "total": isi(r[5]), "dana": isi(r[6])}
+    ri = list(wb["Rekap ITS"].iter_rows(values_only=True))
+    hi = [norm_teks(c) for c in ri[0]]
+    rows_its = [r for r in ri[1:] if r and isinstance(r[0], (int, float))]
+    insentif = {
+        "jumlahPT": len(ins), "its": ins.get(KODE_KITA),
+        "peringkatTotal": peringkat({k: v["total"] for k, v in ins.items()}, KODE_KITA),
+        "peringkatPerBidang": {b: peringkat({k: v[b] for k, v in ins.items()}, KODE_KITA) for b in ("AI", "GFT")},
+        "nimIts": sorted(norm_teks(r[hi.index("NIM Ketua")]).split(".")[0] for r in rows_its),
+    }
+    # --- PIMNAS (hanya ITS tersedia di olahan manual)
+    wb = openpyxl.load_workbook(FASE3 / "Rekap PIMNAS 38.xlsx", read_only=True, data_only=True)
+    R = list(wb["Rekap Tim PIMNAS 38"].iter_rows(values_only=True))
+    judul = {}
+    for r in R[1:]:
+        if r and norm_teks(r[5]):
+            judul.setdefault(norm_judul(r[5]), norm_bidang(r[0]))
+    pimnas = {"jumlahJudulIts": len(judul), "perBidangIts": dict(collections.Counter(judul.values()))}
+    return {"pendanaan": pend, "insentif": insentif, "pimnas": pimnas}
+
+
 def main():
     mentah, wb = baca_data_tim()
     uji = [t for t in mentah if uji_coba(t["judul"])]
@@ -272,6 +343,8 @@ def main():
         "idDuplikatManualTerlewat": terlewat,
         "manual2025": {"setelahUjiCoba": len(manual_tanpa_uji), "setelahDuplikat": len(manual_bersih)},
     }
+    acuan["pdf"] = acuan_pdf()
+    acuan["sumber"]["pdf"] = {k: Path(v).name for k, v in CFG.get("pdf_asli", {}).items()}
     (ROOT / "local" / "acuan.json").write_text(json.dumps(acuan, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"pendaftar={acuan['pendaftar']} setelahUjiCoba={acuan['setelahUjiCoba']} "
           f"setelahDuplikat={acuan['setelahDuplikat']} bernilai={acuan['bernilai']} minimal300={acuan['minimal300']}")
@@ -280,6 +353,11 @@ def main():
     print(f"tim bersih tanpa data review: {len(id_bersih - set(review))} | nilai 0/kosong: {len(rv) - len(bernilai)}")
     print(f"calonAkun={len(calon)} cocok={calon_cocok} takCocok={calon_tak}")
     print(f"review: tugas={tugas} sudah={sudah_r} belumUnggah={belum_unggah} timTanpaReviewer={tanpa_rev} dosen={len(dosen)} selisih>100={selisih100}")
+    a = acuan["pdf"]
+    print(f"pendanaan PT={a['pendanaan']['jumlahPT']} ITS={a['pendanaan']['its']['total']} dana={a['pendanaan']['its']['dana']} "
+          f"peringkat={a['pendanaan']['peringkatTotal']} perBidang={a['pendanaan']['its']['perBidang']} nim={len(a['pendanaan']['nimIts'])}")
+    print(f"insentif PT={a['insentif']['jumlahPT']} ITS={a['insentif']['its']} peringkat={a['insentif']['peringkatTotal']} nim={len(a['insentif']['nimIts'])}")
+    print(f"pimnas ITS={a['pimnas']['jumlahJudulIts']} perBidang={a['pimnas']['perBidangIts']}")
     print(f"pembanding manual (semua tim, snapshot berbeda): Auk dah (2) {jumlah_status('Auk dah (2)')}")
     return 0 if uji_ok and not terlewat else 1
 
