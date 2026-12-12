@@ -99,3 +99,11 @@ test('bahanPenghargaan: HMD didanai dari NIM ketua di PDF, anggota dari Liga, ak
   sama(B.timLiga.map((t) => t.hmd), ['HIMKA', 'HMTF']);
   sama(B.mhsLiga, { HIMKA: 1, HIMATEKTRO: 1, HMTF: 1 });
 });
+test('juaraUmum dan mahasiswaTerbanyak: tim insentif ikut dihitung sebagai mendapat pendanaan (praktik 2025)', () => {
+  const B = dasar();
+  B.didanai = [tim('HIMKA', 'RE', 600), tim('HIMKA', 'RE', 500), tim('HIMATEKTRO', 'KC', 400)];
+  B.insentif = [tim('HIMATEKTRO', 'GFT', 450, { anggota: ['5022211001', '5022211002'] }), tim('HIMATEKTRO', 'GFT', 300)];
+  sama(juaraUmum(B).peringkat.map((x) => [x.hmd, x.nilai, x.rincian.insentif]), [['HIMATEKTRO', 3, 2], ['HIMKA', 2, 0]]);
+  sama(mahasiswaTerbanyak(B).peringkat.map((x) => [x.hmd, x.nilai]), [['HIMATEKTRO', 2]]);
+  sama(terbanyakPerSkema(B).RE.peringkat.map((x) => x.hmd), ['HIMKA']);
+});

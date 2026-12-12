@@ -2,6 +2,7 @@
 import { deteksiWorkbook, JENIS } from '../core/deteksi.js';
 import { parseDataTim } from '../core/dataTim.js';
 import { bersihkan } from '../core/bersih.js';
+import { bernilai } from '../core/review.js';
 import { parseReview } from '../core/review.js';
 import { parseCalonAkun } from '../core/calonAkun.js';
 import { turunan } from './turunan.js';
@@ -65,6 +66,8 @@ export function prosesPdf(namaBerkas, halaman) {
   return { jenis, peringatan: p.peringatan };
 }
 
+const idDinilai = (review) => (review ? new Set(review.tim.filter(bernilai).map((t) => t.id)) : null);
+
 /** Deteksi, parse, bersihkan, simpan ke state. @returns {{jenis: string|null, peringatan: string[]}} */
 export function prosesWorkbook(namaBerkas, sheets) {
   const d = deteksiWorkbook(sheets);
@@ -74,7 +77,7 @@ export function prosesWorkbook(namaBerkas, sheets) {
   const baris = sheets[d.sheet];
   if (d.jenis === 'dataTim') {
     const p = parseDataTim(baris);
-    const b = bersihkan(p.tim);
+    const b = bersihkan(p.tim, { dinilai: idDinilai(ambil().review) });
     setel('dataTim', {
       berkas: namaBerkas, sheet: d.sheet, mentah: p.tim, bersih: b.bersih, dibuang: b.dibuang,
       judulBedaBidang: b.judulBedaBidang, peringatan: [...d.peringatan, ...p.peringatan],
@@ -94,6 +97,12 @@ export function prosesWorkbook(namaBerkas, sheets) {
   }
   const r = parseReview(baris);
   setel('review', { berkas: namaBerkas, sheet: d.sheet, tim: r.tim, peringatan: [...d.peringatan, ...r.peringatan] });
+  // duplikat: simpan yang sudah dinilai — bersihkan ulang Data Tim yang sudah dimuat
+  const dt = ambil().dataTim;
+  if (dt) {
+    const b = bersihkan(dt.mentah, { dinilai: idDinilai(ambil().review) });
+    setel('dataTim', { ...dt, bersih: b.bersih, dibuang: b.dibuang, judulBedaBidang: b.judulBedaBidang });
+  }
   return { jenis: d.jenis, peringatan: [...d.peringatan, ...r.peringatan] };
 }
 

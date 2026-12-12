@@ -344,7 +344,8 @@ def acuan_penghargaan():
                 nrp = r[h.index("NRP")]
                 nilai[str(int(nrp)) if isinstance(nrp, float) else norm_teks(nrp)] = r[h.index("Nilai")]
     urut = lambda d: [k for k, _ in sorted(d.items(), key=lambda x: -x[1])][:3]
-    return {"hasil2025": {**hmd, "medali": medali}, "bahan": {"terprogresif": prog, "perDepartemen": per_dept, "tim": tim},
+    kontr = {norm_teks(r[1]): {"proposal": r[0], "mahasiswa": r[2], "totalNilai": r[3]} for r in K}
+    return {"hasil2025": {**hmd, "medali": medali}, "bahan": {"terprogresif": prog, "terkontributif": kontr, "perDepartemen": per_dept, "tim": tim},
             "rumusPanduan": {"terkontributif": urut(skor_kontr), "terprogresif": urut(skor_prog),
                              "skorTerkontributif": skor_kontr, "skorTerprogresif": skor_prog},
             "nilaiNasional2025": nilai}
@@ -357,7 +358,14 @@ def main():
     kelompok = collections.OrderedDict()
     for t in tanpa_uji:
         kelompok.setdefault((norm_judul(t["judul"]), t["kode"] or "?" + t["bidangAsli"]), []).append(t)
-    duplikat = [t for g in kelompok.values() for t in g[1:]]
+    # dari sekelompok duplikat, simpan yang pertama sudah dinilai (nilai rata-rata > 0); bila tidak ada, yang pertama
+    review = {}
+    daftar_review, wb_review = baca_review()
+    for t in daftar_review:
+        review.setdefault(t["id"], t)  # blok pertama per ID
+    dinilai = lambda t: t["id"] in review and (review[t["id"]]["rata"] or 0) > 0
+    simpan = {id(next((t for t in g if dinilai(t)), g[0])) for g in kelompok.values()}
+    duplikat = [t for g in kelompok.values() for t in g if id(t) not in simpan]
     id_dup = {t["id"] for t in duplikat}
     baris_dup = {id(t) for t in duplikat}  # per baris, sama seperti JS (ID ganda tidak ikut terbuang)
     bersih = [t for t in tanpa_uji if id(t) not in baris_dup]
@@ -373,10 +381,6 @@ def main():
     tambahan = sorted(id_dup - manual_dup)
     terlewat = sorted(manual_dup - id_dup)
 
-    review = {}
-    daftar_review, wb_review = baca_review()
-    for t in daftar_review:
-        review.setdefault(t["id"], t)  # blok pertama per ID
     id_bersih = {t["id"] for t in bersih}
     rv = [review[i] for i in id_bersih if i in review]
     bernilai = [t for t in rv if (t["rata"] or 0) > 0]

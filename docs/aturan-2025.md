@@ -20,7 +20,10 @@ judul panjang yang memuat kata "test" di tengah.
 - Judul dinormalisasi: semua spasi, baris baru, dan spasi tak-putus diringkas jadi satu spasi,
   dipangkas di kedua ujung, lalu diubah ke huruf kecil.
 - Dua tim adalah duplikat jika judul ternormalisasi **dan** bidang (setelah normalisasi ke kode) sama.
-- Yang dipertahankan: baris **pertama** menurut urutan ekspor Data Tim. Sisanya dibuang.
+- Yang dipertahankan: baris **pertama yang sudah dinilai** (nilai rata-rata di Laporan Review > 0); bila tidak ada
+  yang dinilai atau Laporan Review belum diunggah, baris **pertama** menurut urutan ekspor Data Tim. Sisanya dibuang.
+  (Diperbaiki 14 Des 2026: di 2025 ada 16 kelompok duplikat yang nilainya tercatat di baris kedua; dengan aturan
+  lama tim itu tampak "belum dinilai". Jumlah tim bersih tidak berubah.)
 - Judul sama dengan bidang berbeda **tetap dihitung**, tetapi ditandai di laporan pembersihan.
 
 2025: **54** duplikat → **2.169** tim bersih.
@@ -40,7 +43,7 @@ dan ketuanya juga sama — pendaftaran ganda yang terlewat saat olahan manual.
   (umumnya proposal belum diunggah atau belum dinilai).
 - **≥300** = bernilai dan `Nilai Rata-rata` ≥ 300 (batas kewajiban PKM, Panduan §4.2).
 
-2025: **2.044** bernilai (125 tim bersih bernilai 0), **1.516** ≥300 (74,2% dari yang bernilai).
+2025: **2.060** bernilai (109 tim bersih bernilai 0), **1.530** ≥300 (74,3% dari yang bernilai).
 
 ## (d) Selisih dengan angka 2025 yang pernah dilaporkan
 
@@ -53,8 +56,8 @@ memakai aturan di atas. Ringkasan:
 | Pendaftar | 2.244 | 2.244 | — |
 | Setelah uji coba dibuang | 2.223 | 2.223 | — |
 | Setelah duplikat dibuang | 2.182 | 2.169 | 13 pendaftaran ganda beda kapital/spasi (b) |
-| Bernilai | 2.183 | 2.044 | definisi nilai > 0 pada tim bersih (c) |
-| ≥300 | 1.531 | 1.516 | sumber ekspor berbeda (c) |
+| Bernilai | 2.183 | 2.060 | definisi nilai > 0 pada tim bersih (c) |
+| ≥300 | 1.531 | 1.530 | sumber ekspor berbeda (c) |
 
 ## (e) Progres review, selisih nilai, dan ranking
 
@@ -65,8 +68,8 @@ memakai aturan di atas. Ringkasan:
   Diperingatkan bila **> 100** (batas bisa diubah di dashboard).
 - **Ranking per bidang**: tim bernilai, urut `Nilai Rata-rata` menurun; nilai sama = peringkat sama (1, 2, 2, 4).
 
-2025: 4.163 penugasan, 3.826 sudah dinilai, 54 dosen, 125 tim bersih tanpa reviewer,
-922 tim dengan selisih > 100. (Sheet manual `Auk dah (2)` mencatat 823 "LEBIH" dari snapshot dan
+2025: 4.197 penugasan, 3.852 sudah dinilai, 54 dosen, 109 tim bersih tanpa reviewer,
+927 tim dengan selisih > 100. (Sheet manual `Auk dah (2)` mencatat 823 "LEBIH" dari snapshot dan
 cakupan yang berbeda — semua tim, hanya dua reviewer pertama.)
 
 ## (f) Calon akun Simbelmawa
@@ -128,3 +131,40 @@ Satu baris insentif ITS di PDF resmi tidak mencantumkan NIM ketua.
 2025 (tempelan disimulasikan dari salinan manual, HTML maupun teks biasa): 310 tim (PI 24, K 29, PM 23, KC 41,
 AI 30, GFT 40, KI 20, RE 60, RSH 24, VGK 19) seluruhnya lengkap, submit, dan disetujui; snapshot tengah proses
 40 tim (1 submit, 15 isian lengkap); validasi laporan akhir 177 tim (145 disetujui, 32 belum).
+
+## (i) Penghargaan Liga
+
+Rumus mengikuti Panduan Liga PKM ITS 2025 §3.4 (keputusan pemilik, 12 Des 2026). HMD sebuah tim = HMD departemen
+ketuanya: ketua saat Liga untuk proposal Liga dan proposal ber-akun; ketua di PDF pengumuman (lewat NIM) untuk tim
+didanai dan insentif.
+
+- **"Mendapat pendanaan"** = tim skema pendanaan **dan** skema insentif. Dipakai untuk Juara Umum dan Mahasiswa
+  Terbanyak, mengikuti penetapan 2025 (judul sheet manual: "tim terbanyak mendapatkan pendanaan keseluruhan").
+  Hanya dengan tafsiran ini Juara Umum 2025 (Teknik Elektro: 5 didanai + 3 insentif = 8, Kimia 7) terulang.
+- **Juara Umum**: jumlah tim mendapat pendanaan per HMD; seri dipecah akumulasi nilai Liga.
+- **Tim terbanyak per skema**: 8 skema pendanaan (panduan). Seri → peringkat sama; panduan tidak menyebut pemecahnya.
+- **Mahasiswa terbanyak**: ketua + anggota (susunan tim saat Liga) dihitung ke HMD departemen masing-masing (NRP).
+- **Terkontributif**: skor = [0,4 × (kuantitas ÷ kuantitas tertinggi) + 0,6 × kualitas] × 100; kuantitas = proposal
+  ber-akun ÷ mahasiswa aktif; kualitas = total nilai Liga ÷ (700 × proposal ber-akun yang bernilai). Contoh panduan
+  dihitung presisi penuh = 73,65 (panduan menulis 73,6 karena membulatkan langkah antara).
+- **Terprogresif**: Σ bobot (15/20/20/10/10/25) × capaian 0–1; capaian > 1 dibatasi 1 dan diperingatkan.
+  Poin 3 = proposal ber-akun ÷ proposal Liga (panduan), poin 4 = mahasiswa unik di tim Liga ÷ mahasiswa aktif.
+- **Medali**: tim didanai + insentif; total = nilai Liga + "Total Nilai" PDF Hasil Penilaian Simbelmawa (NIM ketua).
+- **Data HMD** (mahasiswa aktif, pengurus, database, nilai poin 1–2) dari templat dashboard atau ekspor Google Form.
+
+2025 dicocokkan (`tests/rekonsiliasi.html`):
+
+| Kategori | Dashboard | 2025 | Keterangan |
+|---|---|---|---|
+| Juara Umum | HIMATEKTRO | Teknik Elektro | cocok |
+| Mahasiswa terbanyak | HIMKA 33, HMTF 30, HIMATEKTRO 27 | HIMKA, HIMATEKTRO, HMTF | tiga HMD sama; urutan 2–3 beda karena anggota diambil dari susunan saat Liga |
+| Tim terbanyak PKM-K | HMSI; HIMAIDE = HIMATEKK (seri) | HMSI, HIMATEKK, HIMAIDE | cocok; 2025 memecah seri dengan cara yang tidak tercatat |
+| Medali (bahan manual sheet `Tim`) | = `Rekap All` di 10 skema | | perunggu PI 2025 bukan tim didanai/insentif di sheet `Tim` |
+| Medali (data dashboard) | sama di 2 dari 10 skema | | "Nilai Dosen ITS" 2025 sebagian tim berbeda dari rata-rata nilai Liga di file review final |
+| Terkontributif | rumus panduan pada bahan manual = HIMATEKINS, HMTK, HIMKA | HMTI, HMDS, HMDM (cara 2025) | cara 2025 tidak membagi kuantitas tertinggi |
+| Terprogresif | HMTL, HIMATEKK, HMTB (data dashboard) | Himatekk, HMTL, HMTB (cara 2025) | cara 2025 tanpa bobot; poin 3 memakai jumlah mahasiswa |
+
+Proposal ber-akun per HMD sama dengan sheet `Rank HMD Terkontributif` untuk 12 dari 21 HMD. Selisihnya:
+HMTB/HMTK (SIM Puspresnas mencatat 38 ketua Teknologi Kedokteran sebagai "Teknik Biomedik"; olahan manual memakai
+departemen sebenarnya) dan HIMASTA/HIMADATA (tertukar di olahan manual; teks SIM dan kode NRP sama-sama menunjukkan
+pembagian dashboard). Sheet `Juara Umum` tidak lengkap (240 proposal) sehingga tidak dipakai sebagai pembanding.

@@ -101,12 +101,12 @@ Setiap tabel punya tombol Excel dan setiap grafik punya tombol PNG.
 
 | Kategori | Aturan |
 |---|---|
-| **Juara Umum** | HMD (dari departemen ketua) dengan jumlah tim didanai terbanyak. Yang dihitung hanya skema pendanaan; tim insentif tidak ikut. Bila seri, diurutkan menurut akumulasi nilai Liga. |
+| **Juara Umum** | HMD (dari departemen ketua) dengan jumlah tim mendapat pendanaan terbanyak: skema pendanaan **dan** insentif, sesuai penetapan 2025 (diperbarui 14 Des 2026 setelah rekonsiliasi). Bila seri, diurutkan menurut akumulasi nilai Liga. |
 | **HMD Tim Terbanyak per Skema** | Delapan skema (RE, RSH, K, PM, PI, KC, KI, VGK). Tiga besar per skema: setara emas, perak, perunggu. |
-| **HMD Mahasiswa Terbanyak** | Jumlah mahasiswa (ketua dan anggota) di tim didanai, dihitung menurut departemen masing-masing. Tiga besar. |
-| **HMD Terkontributif** | Satu ranking gabungan. Kuantitas = proposal ber-akun Simbelmawa ÷ jumlah mahasiswa HMD. Kualitas = total nilai Liga proposal tersebut ÷ (700 × jumlah proposal). **Skor = [0,4 × (kuantitas ÷ kuantitas tertinggi) + 0,6 × kualitas] × 100.** Rincian per bidang ditampilkan sebagai informasi. Contoh di panduan (hasil 73,6) dipakai sebagai tes. |
+| **HMD Mahasiswa Terbanyak** | Jumlah mahasiswa (ketua dan anggota) di tim mendapat pendanaan (pendanaan + insentif), dihitung menurut departemen masing-masing. Tiga besar. |
+| **HMD Terkontributif** | Satu ranking gabungan. Kuantitas = proposal ber-akun Simbelmawa ÷ jumlah mahasiswa HMD. Kualitas = total nilai Liga proposal tersebut ÷ (700 × jumlah proposal). **Skor = [0,4 × (kuantitas ÷ kuantitas tertinggi) + 0,6 × kualitas] × 100.** Rincian per bidang ditampilkan sebagai informasi. Contoh di panduan dipakai sebagai tes (presisi penuh 73,65; panduan menulis 73,6 karena pembulatan langkah antara). |
 | **HMD Terprogresif** | Nilai = Σ bobot × capaian valid (0–1), total 0–100. Bobotnya: (1) unggahan medsos 15%, diisi manual; (2) agenda bikom/sosialisasi 20%, diisi manual; (3) proposal ber-akun Simbelmawa ÷ proposal yang tersubmit di Liga 20%; (4) mahasiswa yang ikut tim PKM ÷ mahasiswa aktif 10%; (5) pengurus HMD yang ikut PKM ÷ total pengurus 10%; (6) punya database PKM 25% (ya = 1, tidak = 0). Capaian di atas 1 dibatasi menjadi 1 dan diberi peringatan. |
-| **Medali per skema** | Total = nilai Liga (dosen penalaran ITS) + nilai juri nasional dari ITS. Tiga besar per skema. Daftar skemanya mengikuti `Rekap All` 2025 (keputusan pembangun). Sumber nilai juri nasional masih harus dipastikan. |
+| **Medali per skema** | Total = nilai Liga (dosen penalaran ITS) + nilai juri nasional dari ITS. Tiga besar per skema. Daftar skemanya mengikuti `Rekap All` 2025 (10 skema). Nilai juri nasional = "Total Nilai" di PDF Hasil Penilaian Simbelmawa, dicocokkan lewat NIM ketua. |
 
 **Perbedaan dengan cara hitung 2025** (keputusan pemilik: ikuti panduan) dijelaskan di halaman Penghargaan:
 - Terkontributif 2025 tidak membagi dengan kuantitas tertinggi. Juaranya HMTI, HMDS, HMDM; dengan rumus panduan menjadi HIMATEKINS, HMTK, HIMKA.
@@ -117,7 +117,7 @@ Setiap tabel punya tombol Excel dan setiap grafik punya tombol PNG.
 - **Logika inti** (pembaca file, pembersihan, agregasi, rumus penghargaan) berupa fungsi murni di `js/core/`. Fungsi-fungsi ini tidak menyentuh DOM.
 - **`tests.html`** menjalankan tes di browser terhadap fixture sintetis yang jawabannya sudah diketahui, termasuk contoh rumus di panduan.
 - **Rekonsiliasi data asli, lokal saja**: `tools/rekonsiliasi.py` membaca `_spreadsheets` dan menulis angka acuan ke `local/acuan.json` (masuk `.gitignore`). Kalau file itu ada, `tests.html` memuat file asli yang dipilih pengguna dan membandingkan setiap angka dengan acuan. Hasilnya dicetak sebagai tabel cocok/tidak cocok.
-- **Angka wajib cocok** (diperbarui sesuai keputusan pemilik, lihat `docs/aturan-2025.md`): 2.244 / 2.223 / 2.169 pendaftar; 2.044 bernilai; 1.516 ≥300; 426 calon akun; 311 akun; 44 didanai; 12 PIMNAS 38. Angka 13 insentif berasal dari rekap tracking (57 lolos − 44 didanai) dan diperlakukan sebagai acuan sementara sampai dikonfirmasi dari daftar insentif resmi. Untuk penghargaan, yang dicocokkan adalah **bahan hitungnya** (jumlah proposal, total nilai, jumlah mahasiswa per HMD, nilai juri nasional), sedangkan skor akhirnya dicocokkan dengan rumus panduan.
+- **Angka wajib cocok** (diperbarui sesuai keputusan pemilik, lihat `docs/aturan-2025.md`): 2.244 / 2.223 / 2.169 pendaftar; 2.060 bernilai; 1.530 ≥300; 426 calon akun; 311 akun; 44 didanai; 12 PIMNAS 38. Angka 13 insentif berasal dari rekap tracking (57 lolos − 44 didanai) dan diperlakukan sebagai acuan sementara sampai dikonfirmasi dari daftar insentif resmi. Untuk penghargaan, yang dicocokkan adalah **bahan hitungnya** (jumlah proposal, total nilai, jumlah mahasiswa per HMD, nilai juri nasional), sedangkan skor akhirnya dicocokkan dengan rumus panduan.
 - Selisih 2.183 bernilai vs 2.182 bersih harus dijelaskan oleh tes: proposal mana dan mengapa.
 
 ## 10. Privasi dan data sintetis

@@ -51,3 +51,11 @@ test('bersih: keterangan duplikat menyebut ID yang dipertahankan', () => {
   const b = bersihkan(parseDataTim(dataTim).tim);
   benar(b.dibuang.find((d) => d.alasan === 'duplikat').keterangan.includes('id-04'));
 });
+test('bersihkan: dari duplikat, yang disimpan adalah yang sudah dinilai (bila ada)', () => {
+  const t = (id, judul) => ({ id, judul, bidang: 'RE', bidangAsli: 'PKM-RE' });
+  const tim = [t('a1', 'Judul Sama'), t('b1', 'Lain'), t('a2', 'judul  sama'), t('c1', 'Ketiga'), t('c2', 'Ketiga')];
+  const b = bersihkan(tim, { dinilai: new Set(['a2', 'c1', 'c2']) });
+  sama(b.bersih.map((x) => x.id), ['b1', 'a2', 'c1']);
+  sama(b.dibuang.map((d) => [d.tim.id, d.keterangan]), [['a1', 'Duplikat judul + bidang dari ID a2 (yang sudah dinilai)'], ['c2', 'Duplikat judul + bidang dari ID c1']]);
+  sama(bersihkan(tim).bersih.map((x) => x.id), ['a1', 'b1', 'c1']);
+});

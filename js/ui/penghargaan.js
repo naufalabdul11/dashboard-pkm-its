@@ -94,18 +94,18 @@ export function render(wadah) {
       onclick: () => unduhExcel('templat-data-hmd', [{ nama: 'Data HMD', kolom: TEMPLAT_KOLOM.map((k) => ({ kunci: k, label: k })), baris: barisTemplat(s) }]) },
     'Unduh templat Data HMD'), el('span', { class: 'kecil' }, ' Isi atau koreksi di Excel, termasuk nilai poin 1–2 dari panitia (0–1), lalu unggah kembali.')),
 
-    bagian('juaraUmum', '1. Juara Umum', 'HMD dengan tim didanai (skema pendanaan) terbanyak. Bila seri, dipecah dengan akumulasi nilai Liga tim-tim didanainya.',
+    bagian('juaraUmum', '1. Juara Umum', 'HMD dengan tim mendapat pendanaan terbanyak (skema pendanaan + skema insentif, seperti penetapan 2025). Bila seri, dipecah dengan akumulasi nilai Liga tim-tim tersebut.',
       kartuJuara(ju.peringkat),
-      tabel([{ kunci: 'peringkat', label: 'Peringkat' }, hmdKol, { kunci: 'tim', label: 'Tim didanai' }, { kunci: 'akumulasi', label: 'Akumulasi nilai Liga' }],
-        ju.peringkat.map((x) => ({ peringkat: x.peringkat, hmd: namaHmd(x.hmd), tim: x.nilai, akumulasi: dua(x.rincian.akumulasiNilai) })), { namaUnduh: 'juara-umum' }),
+      tabel([{ kunci: 'peringkat', label: 'Peringkat' }, hmdKol, { kunci: 'tim', label: 'Tim mendapat pendanaan' }, { kunci: 'insentif', label: 'di antaranya insentif' }, { kunci: 'akumulasi', label: 'Akumulasi nilai Liga' }],
+        ju.peringkat.map((x) => ({ peringkat: x.peringkat, hmd: namaHmd(x.hmd), tim: x.nilai, insentif: x.rincian.insentif, akumulasi: dua(x.rincian.akumulasiNilai) })), { namaUnduh: 'juara-umum' }),
       pengecualian(ju.pengecualian)),
 
     bagian('terbanyakPerSkema', '2. HMD Tim Terbanyak Didanai Tiap Skema', 'Delapan skema pendanaan; tiga HMD teratas per skema. Peringkat sama bila jumlah timnya sama.',
       ...rincianPerSkema(ps, skemaPendanaan, [hmdKol, { kunci: 'tim', label: 'Tim didanai' }], 'tim-terbanyak-per-skema', (x) => ({ peringkat: x.peringkat, hmd: namaHmd(x.hmd), tim: x.nilai }))),
 
-    bagian('mahasiswaTerbanyak', '3. HMD dengan Mahasiswa Terbanyak Didanai', 'Ketua dan anggota tim didanai dihitung ke HMD departemen masing-masing (dari NRP). Susunan anggota diambil dari tim Liga yang cocok.',
+    bagian('mahasiswaTerbanyak', '3. HMD dengan Mahasiswa Terbanyak Mendapat Pendanaan', 'Ketua dan anggota tim yang mendapat pendanaan (skema pendanaan + insentif) dihitung ke HMD departemen masing-masing (dari NRP). Susunan anggota diambil dari tim Liga yang cocok.',
       kartuJuara(mt.peringkat),
-      tabel([{ kunci: 'peringkat', label: 'Peringkat' }, hmdKol, { kunci: 'mhs', label: 'Mahasiswa didanai' }],
+      tabel([{ kunci: 'peringkat', label: 'Peringkat' }, hmdKol, { kunci: 'mhs', label: 'Mahasiswa' }],
         mt.peringkat.map((x) => ({ peringkat: x.peringkat, hmd: namaHmd(x.hmd), mhs: x.nilai })), { namaUnduh: 'mahasiswa-terbanyak' }),
       pengecualian(mt.pengecualian)),
 

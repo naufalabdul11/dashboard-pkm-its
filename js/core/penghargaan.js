@@ -31,11 +31,15 @@ const tanpaTakDikenal = (daftar, label, pengecualian) => daftar.filter((t) => {
 });
 const urutNama = (a, b) => a.hmd.localeCompare(b.hmd, 'id');
 
-/** 1. Juara Umum: jumlah tim didanai per HMD (afiliasi ketua); seri dipecah akumulasi nilai Liga. */
+// "Mendapat pendanaan" = didanai skema pendanaan + skema insentif (praktik penetapan Liga 2025; docs/aturan-2025.md (i)).
+const mendapatDana = (B) => [...B.didanai.map((t) => ({ ...t, insentif: false })), ...B.insentif.map((t) => ({ ...t, insentif: true }))];
+
+/** 1. Juara Umum: jumlah tim mendapat pendanaan per HMD (afiliasi ketua); seri dipecah akumulasi nilai Liga. */
 export function juaraUmum(B) {
   const pengecualian = [];
-  const per = hitungPer(tanpaTakDikenal(B.didanai, 'Tim didanai', pengecualian), (t) => t.hmd);
-  const baris = [...per].map(([hmd, ts]) => ({ hmd, nilai: ts.length, rincian: { tim: ts.length, akumulasiNilai: ts.reduce((s, t) => s + (t.nilaiLiga ?? 0), 0) } }));
+  const per = hitungPer(tanpaTakDikenal(mendapatDana(B), 'Tim', pengecualian), (t) => t.hmd);
+  const baris = [...per].map(([hmd, ts]) => ({ hmd, nilai: ts.length,
+    rincian: { tim: ts.length, insentif: ts.filter((t) => t.insentif).length, akumulasiNilai: ts.reduce((s, t) => s + (t.nilaiLiga ?? 0), 0) } }));
   baris.sort((a, b) => b.nilai - a.nilai || b.rincian.akumulasiNilai - a.rincian.akumulasiNilai || urutNama(a, b));
   return { peringkat: beriPeringkat(baris, (a, b) => a.nilai === b.nilai && a.rincian.akumulasiNilai === b.rincian.akumulasiNilai), pengecualian };
 }
@@ -52,12 +56,12 @@ export function terbanyakPerSkema(B) {
   }));
 }
 
-/** 3. HMD dengan mahasiswa terbanyak didanai: tiap anggota dihitung ke HMD departemennya (dari NRP). */
+/** 3. HMD dengan mahasiswa terbanyak mendapat pendanaan: tiap anggota dihitung ke HMD departemennya (dari NRP). */
 export function mahasiswaTerbanyak(B) {
   const pengecualian = [];
   const per = new Map();
-  for (const t of B.didanai) {
-    if (!t.anggota?.length) { pengecualian.push(`Tim didanai "${t.judul}": susunan anggota tidak diketahui (tidak cocok ke tim Liga).`); continue; }
+  for (const t of mendapatDana(B)) {
+    if (!t.anggota?.length) { pengecualian.push(`Tim "${t.judul}": susunan anggota tidak diketahui (tidak cocok ke tim Liga).`); continue; }
     for (const nrp of new Set(t.anggota)) {
       const hmd = departemenDariNrp(nrp)?.hmd;
       if (!hmd) { pengecualian.push(`Mahasiswa dengan kode NRP ${String(nrp).slice(0, 4)} tidak dikenal (tim "${t.judul}").`); continue; }

@@ -12,26 +12,31 @@ const kunciBidang = (t) => t.bidang ?? `?${t.bidangAsli}`;
 
 /**
  * @param {import('./dataTim.js').TimDaftar[]} tim
+ * @param {{dinilai?: Set<string>|null}} opsi ID tim yang sudah dinilai (Laporan Review). Dari sekelompok duplikat,
+ *   yang disimpan adalah yang pertama sudah dinilai; bila tidak ada, yang pertama.
  * @returns {{bersih: any[], dibuang: {tim: any, alasan: 'uji-coba'|'duplikat', keterangan: string}[], judulBedaBidang: any[][]}}
  */
-export function bersihkan(tim) {
+export function bersihkan(tim, opsi = {}) {
+  const dinilai = opsi.dinilai || null;
   const dibuang = [];
-  const pertama = new Map();
-  const bersih = [];
+  const kelompok = new Map();
   for (const t of tim) {
     if (ujiCoba(t.judul)) {
       dibuang.push({ tim: t, alasan: 'uji-coba', keterangan: `Judul uji coba: "${t.judul}"` });
       continue;
     }
     const kunci = `${normJudul(t.judul)}|${kunciBidang(t)}`;
-    const asal = pertama.get(kunci);
-    if (asal) {
-      dibuang.push({ tim: t, alasan: 'duplikat', keterangan: `Duplikat judul + bidang dari ID ${asal.id}` });
-      continue;
-    }
-    pertama.set(kunci, t);
-    bersih.push(t);
+    if (!kelompok.has(kunci)) kelompok.set(kunci, []);
+    kelompok.get(kunci).push(t);
   }
+  const disimpan = new Set();
+  for (const g of kelompok.values()) {
+    const simpan = (dinilai && g.find((t) => dinilai.has(t.id))) || g[0];
+    disimpan.add(simpan);
+    const alasan = simpan !== g[0] ? ' (yang sudah dinilai)' : '';
+    for (const t of g) if (t !== simpan) dibuang.push({ tim: t, alasan: 'duplikat', keterangan: `Duplikat judul + bidang dari ID ${simpan.id}${alasan}` });
+  }
+  const bersih = tim.filter((t) => disimpan.has(t));
   // urutkan dibuang mengikuti urutan asli
   const urutan = new Map(tim.map((t, i) => [t, i]));
   dibuang.sort((a, b) => urutan.get(a.tim) - urutan.get(b.tim));

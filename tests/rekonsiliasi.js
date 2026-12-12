@@ -10,9 +10,12 @@ import { bacaPdf } from '../js/io/bacaPdf.js';
 import { deteksiPdf, parsePengumuman } from '../js/core/pengumuman.js';
 import { peringkatPT } from '../js/core/peringkat.js';
 import { cariDepartemen } from '../js/core/rujukan.js';
+import { normJudul } from '../js/core/teks.js';
 import { bacaTempelan } from '../js/core/tempelan.js';
 import { kenaliTempelan, normalkanBaris, gabungTempelan, ringkasUsulan, ringkasPelaporan } from '../js/core/simbelmawa.js';
 import { hitungFunnel, gabungTim, rincian, rincianHasil, TIDAK_DIKENAL } from '../js/core/agregasi.js';
+import { kodeHmd } from '../js/core/hmd.js';
+import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, terkontributif, terprogresif, medali } from '../js/core/penghargaan.js';
 
 const el = document.getElementById('hasil');
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -36,8 +39,9 @@ async function main() {
   const dD = deteksiWorkbook(wbDaftar);
   const dR = deteksiWorkbook(wbReview);
   const p = parseDataTim(wbDaftar[dD.sheet]);
-  const b = bersihkan(p.tim);
   const rv = parseReview(wbReview[dR.sheet]);
+  // sama seperti aplikasi: dari duplikat, simpan yang sudah dinilai
+  const b = bersihkan(p.tim, { dinilai: new Set(rv.tim.filter((t) => typeof t.nilaiRata === 'number' && t.nilaiRata > 0).map((t) => t.id)) });
   const f = Object.fromEntries(hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: rv.tim }).map((x) => [x.kunci, x.nilai]));
 
   const baris = [];
@@ -105,6 +109,7 @@ async function main() {
   const timGabung = new Map(gabungTim(b.bersih, rv.tim).map((t) => [t.id, t]));
   const hitungBidang = (daftar) => daftar.reduce((m, j) => ((m[j.bidang] = (m[j.bidang] || 0) + 1), m), {});
   const kanon = (d) => cariDepartemen(d)?.departemen ?? `?${d}`;
+  const cocokPdf = {};
   for (const k of ['pendanaan', 'insentif', 'pimnas']) {
     const a = acuan.pdf[k];
     const h = await bacaPdf(await (await fetch(`/_asli_pdf/${k}`)).arrayBuffer());
@@ -129,6 +134,7 @@ async function main() {
       : k === 'pendanaan' ? Object.fromEntries(Object.entries(a.its.perBidang).filter(([, n]) => n)) : { AI: a.its.AI, GFT: a.its.GFT });
     if (p.grandTotal.judul !== null) cek(`${k}: grand total judul = jumlah rekap`, p.grandTotal.judul, p.rekap.reduce((n, r) => n + r.total, 0));
     const m = cocokkanKeTim(p.judulKita, b.bersih, { nrpKetua, nrpAnggota });
+    cocokPdf[k] = m;
     info.push(`${k}: ${m.cocok.length}/${p.judulKita.length} judul ITS cocok dengan tim Liga (` +
       Object.entries(m.cocok.reduce((c, x) => ((c[x.cara] = (c[x.cara] || 0) + 1), c), {})).map(([c, n]) => `${c} ${n}`).join(', ') + `); tidak cocok ${m.takCocok.length}`);
     if (k === 'pendanaan') {
@@ -168,6 +174,7 @@ async function main() {
   };
   const wbTrack = await bukuKerja(sb.sumber.tracking);
   const [k0, k1] = sb.sumber.trackingKolom;
+  let usulanFinal = [];
   for (const cara of ['html', 'teks']) {
     let usulan = [];
     for (const [nama, rows] of Object.entries(wbTrack)) {
@@ -185,6 +192,7 @@ async function main() {
         [v.usulan, v.isian, v.unggah, v.validasiDosen, v.validasiPimpinan]);
     }
     cek(`simbel (${cara}): NIM ketua terbaca untuk semua tim`, usulan.filter((u) => !u.nim).length, 0);
+    usulanFinal = usulan;
   }
   // snapshot tengah proses
   const wbLamp = await (async () => { const r = await fetch(`/_asli/${sb.sumber.sheet21}`); const w = XLSX.read(await r.arrayBuffer()); return XLSX.utils.sheet_to_json(w.Sheets.Sheet21, { header: 1, defval: null, raw: true }); })();
@@ -204,6 +212,54 @@ async function main() {
   cek('simbel laporan: dikenali sebagai pelaporan', hl.jenis, 'pelaporan');
   const rl = ringkasPelaporan(hl.baris);
   cek('simbel laporan akhir: total/disetujui/belum', [rl.total, rl.disetujui, rl.belum], [sb.laporanAkhir.tim, sb.laporanAkhir.Disetujui, sb.laporanAkhir['Belum Diproses']]);
+
+  // --- tahap 5: penghargaan Liga (rumus panduan) dengan bahan 2025
+  const pg = acuan.penghargaan;
+  const h25 = pg.hasil2025;
+  const kodeDari = (nama) => kodeHmd(String(nama).split('/').pop()) ?? cariDepartemen(String(nama).split('/')[0])?.hmd ?? `?${nama}`;
+  const dataHmd = {};
+  for (const [nama, v] of Object.entries(pg.bahan.terprogresif)) {
+    const kode = kodeHmd(nama);
+    cek(`penghargaan: nama HMD form "${nama}" dikenali`, kode !== null, true);
+    if (kode) dataHmd[kode] = { mahasiswa: v.mahasiswa, pengurus: v.pengurus, pengurusIkut: v.pengurusIkut, database: v.database, poin1: v.poin1, poin2: v.poin2 };
+  }
+  const nilaiNasional = new Map(Object.entries(pg.nilaiNasional2025));
+  const dTim = gabungTim(b.bersih, rv.tim);
+  const dSimbel = cocokkanKeTim(usulanFinal, b.bersih, { nrpKetua, nrpAnggota });
+  const turunanRek = { tim: dTim, cocok: null, hasil: { didanai: cocokPdf.pendanaan, insentif: cocokPdf.insentif, simbelmawa: dSimbel } };
+  const B = bahanPenghargaan({ dataHmd: { hmd: dataHmd }, penilaian: null }, turunanRek, { nilaiNasional });
+  const top = (r, n = 3) => r.peringkat.filter((x) => x.peringkat <= n).map((x) => x.hmd);
+  cek('penghargaan: Juara Umum', top(juaraUmum(B), 1), [kodeDari(h25.juaraUmum)]);
+  // 3 besar dibandingkan sebagai himpunan: 2025 memecah seri/urutan dengan cara yang tidak tercatat
+  const himpunan = (xs) => [...xs].sort();
+  const mt = mahasiswaTerbanyak(B);
+  cek('penghargaan: mahasiswa terbanyak (3 besar, himpunan)', himpunan(top(mt)), himpunan(h25.mahasiswaTerbanyak.map(kodeDari)));
+  info.push(`penghargaan: urutan mahasiswa terbanyak dashboard ${mt.peringkat.slice(0, 3).map((x) => `${x.hmd} ${x.nilai}`).join(', ')}; 2025 ${h25.mahasiswaTerbanyak.join(', ')} (anggota dashboard = susunan tim saat Liga)`);
+  cek('penghargaan: tim terbanyak didanai PKM-K (3 besar, himpunan)', himpunan(top(terbanyakPerSkema(B).K)), himpunan(h25.terbanyakSkemaK.map(kodeDari)));
+  // Terkontributif: rumus pada bahan manual = hasil rumus panduan Python
+  const Bk = { ...B, akun: Object.entries(pg.bahan.terkontributif).flatMap(([nama, v]) => Array.from({ length: v.proposal }, (_, i) => ({ hmd: kodeDari(nama), nilai: i === 0 ? v.totalNilai : 0 }))),
+    dataHmd: Object.fromEntries(Object.entries(pg.bahan.terkontributif).map(([nama, v]) => [kodeDari(nama), { mahasiswa: v.mahasiswa }])) };
+  cek('penghargaan: Terkontributif (rumus panduan, bahan manual)', top(terkontributif(Bk)), pg.rumusPanduan.terkontributif.map(kodeDari));
+  // proposal ber-akun per HMD: dashboard (tempelan Simbelmawa 2025) vs sheet "Rank HMD Terkontributif" (sheet "Juara Umum" tidak lengkap: 240 proposal)
+  const akunDash = B.akun.reduce((m, x) => ((m[x.hmd] = (m[x.hmd] || 0) + 1), m), {});
+  const akunManual = Object.fromEntries(Object.entries(pg.bahan.terkontributif).map(([nama, v]) => [kodeDari(nama), v.proposal]));
+  const bedaAkun = Object.keys(akunManual).sort().filter((k) => (akunDash[k] || 0) !== akunManual[k]);
+  info.push(`penghargaan: proposal ber-akun sama dengan sheet Rank HMD Terkontributif untuk ${Object.keys(akunManual).length - bedaAkun.length}/${Object.keys(akunManual).length} HMD; beda: ${bedaAkun.map((k) => `${k} ${akunDash[k] || 0}/${akunManual[k]}`).join(', ') || '-'}`);
+  const tk = terkontributif({ ...B, dataHmd: Bk.dataHmd });
+  info.push(`penghargaan: Terkontributif dari data dashboard: ${top(tk).join(', ')} (bahan manual: ${pg.rumusPanduan.terkontributif.map(kodeDari).join(', ')})`);
+  const tp = terprogresif(B);
+  info.push(`penghargaan: Terprogresif dari data dashboard: ${top(tp).join(', ')} (bahan manual, poin 3 per mahasiswa: ${pg.rumusPanduan.terprogresif.map(kodeDari).join(', ')}); ${tp.pengecualian.length} catatan`);
+  // medali: logika peringkat pada bahan manual (sheet Tim: Nilai Dosen ITS + Nilai Jurnas) = hasil 2025
+  const Bm = { ...B, didanai: pg.bahan.tim.map((t) => ({ judul: t.judul, bidang: t.bidang, hmd: '-', nilaiLiga: t.nilaiLiga, nilaiNasional: t.nilaiJurnas })), insentif: [] };
+  const mdM = medali(Bm);
+  for (const [sk, juara] of Object.entries(h25.medali)) {
+    const n = Math.min(3, mdM[sk].peringkat.length); // PI 2025: perunggu tidak ada di sheet Tim (bukan tim didanai/insentif)
+    cek(`penghargaan: medali ${sk} pada bahan manual (judul 1-${n})`, mdM[sk].peringkat.filter((x) => x.peringkat <= n).map((x) => normJudul(x.tim.judul)), [1, 2, 3].slice(0, n).map((i) => normJudul(juara[i] ?? '')));
+    if (n < 3) info.push(`penghargaan: medali ${sk} 2025 peringkat ${n + 1}–3 tidak berasal dari tim didanai/insentif di sheet Tim: ${[1, 2, 3].slice(n).map((i) => juara[i]).join('; ')}`);
+  }
+  const md = medali(B);
+  const samaMedali = Object.entries(h25.medali).filter(([sk, juara]) => kanonJson(md[sk].peringkat.filter((x) => x.peringkat <= 3).map((x) => normJudul(x.tim.judul))) === kanonJson([1, 2, 3].map((i) => normJudul(juara[i] ?? '')))).map(([sk]) => sk);
+  info.push(`penghargaan: medali dari data dashboard sama dengan 2025 di ${samaMedali.length}/10 skema (${samaMedali.join(', ') || '-'}); sisanya karena "Nilai Dosen ITS" 2025 tidak sama dengan rata-rata nilai Liga di file review final untuk sebagian tim`);
 
   const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
   cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);

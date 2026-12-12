@@ -59,3 +59,15 @@ test('unggah: halaman tidak menampilkan teks "null"', async () => {
   render(d);
   benar(!d.textContent.includes('null'), d.textContent.slice(0, 200));
 });
+test('unggah: duplikat yang dinilai yang disimpan, urutan unggah apa pun', () => {
+  // id-05 dijadikan duplikat id-01 (judul + bidang sama), dan nilai review id-01 dipindah ke id-05
+  const dt = dataTim.map((r) => (r && r[0] === 'id-05' ? ['id-05', dataTim[1][1].toUpperCase(), r[2], dataTim[1][3], ...r.slice(4)] : r));
+  const rv = review.map((r) => (r ? r.map((c) => (c === 'id-01' ? 'id-05' : c)) : r));
+  for (const urut of [['t', 'r'], ['r', 't']]) {
+    kosongkan();
+    for (const u of urut) prosesWorkbook(`${u}.xlsx`, u === 't' ? { 'Data Tim': dt } : { Review: rv });
+    const ids = ambil().dataTim.bersih.map((t) => t.id);
+    benar(ids.includes('id-05') && !ids.includes('id-01'), `${urut}: ${ids}`);
+  }
+  kosongkan();
+});
