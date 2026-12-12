@@ -283,6 +283,73 @@ def acuan_simbel():
                        "laporan": "1. Fase 1 (Liga PKM ITS)/Monitoring Upload Simbel.xlsx", "laporanKolom": [0, 6]}}
 
 
+def acuan_penghargaan():
+    """Acuan tahap 5 dari Pemenang Liga PKM.xlsx dan Rekap Nilai Simbelmawa.xlsx (angka, nama HMD, judul; NRP hanya kunci lokal)."""
+    wb = openpyxl.load_workbook(FASE2 / "Pemenang Liga PKM.xlsx", read_only=True, data_only=True)
+    R = [r for r in wb["Rekap All"].iter_rows(values_only=True) if r and any(c is not None for c in r)]
+    medali, hmd, kat, skema = {}, {}, None, None
+    TINGKAT = {"Setara Emas": 1, "Setara Perak": 2, "Setara Perunggu": 3}
+    for i, r in enumerate(R):
+        a, b = norm_teks(r[0]), norm_teks(r[1] if len(r) > 1 else "")
+        if re.match(r"^PKM-[A-Z]+$", a):
+            skema, kat = norm_bidang(a), "medali"
+        elif a in TINGKAT and kat == "medali":
+            medali.setdefault(skema, {})[TINGKAT[a]] = b
+        elif re.search(r"(?i)terkontributif", a):
+            kat = "terkontributif"
+        elif re.search(r"(?i)terprogresif", a):
+            kat = "terprogresif"
+        elif re.search(r"(?i)mahasiswa terbanyak", a):
+            kat = "mahasiswaTerbanyak"
+        elif re.search(r"(?i)per skema", a):
+            kat = "terbanyakSkemaK"
+        elif re.search(r"(?i)keseluruhan", a):
+            kat = "juaraUmum"
+            nxt = [norm_teks(x[0]) for x in R[i + 1:i + 3]]
+            hmd["juaraUmum"] = next((x for x in nxt if x and x != "Juara Umum"), None)
+        elif re.search(r"(?i)dosen", a):
+            kat = None
+        elif kat in ("terkontributif", "terprogresif", "mahasiswaTerbanyak", "terbanyakSkemaK") and re.match(r"^\d", a) and b:
+            hmd.setdefault(kat, []).append(b)
+    T = list(wb["HMD Terprogresif"].iter_rows(values_only=True))
+    angka_ = lambda v: angka(v) if not isinstance(v, str) else angka(re.sub(r"[^\d.,]", "", v.split()[0]) if v.split() else None)
+    prog = {}
+    for r in T[1:]:
+        if r and r[0] and isinstance(r[15], (int, float)):
+            prog[norm_teks(r[0])] = {"poin1": r[2], "poin2": r[4], "mahasiswa": angka_(r[5]), "mhsSimbel": angka_(r[6]), "mhsLiga": angka_(r[7]),
+                                     "pengurus": angka_(r[10]), "pengurusIkut": angka_(r[11]), "database": norm_teks(r[13]).lower().startswith("ya"),
+                                     "total2025": r[15]}
+    # rumus panduan pada bahan manual (Terprogresif poin 3 tetap memakai rasio mahasiswa seperti bahan manual)
+    batas = lambda x: max(0.0, min(1.0, x or 0.0))
+    skor_prog = {k: 15 * batas(v["poin1"]) + 20 * batas(v["poin2"]) + 20 * batas((v["mhsSimbel"] or 0) / (v["mhsLiga"] or 1))
+                 + 10 * batas((v["mhsLiga"] or 0) / (v["mahasiswa"] or 1)) + 10 * batas((v["pengurusIkut"] or 0) / (v["pengurus"] or 1))
+                 + 25 * (1 if v["database"] else 0) for k, v in prog.items()}
+    K = [r for r in wb["Rank HMD Terkontributif"].iter_rows(min_row=2, values_only=True) if r and r[1]]
+    qmax = max(r[0] / r[2] for r in K)
+    skor_kontr = {norm_teks(r[1]): (0.4 * (r[0] / r[2]) / qmax + 0.6 * r[3] / (700 * r[0])) * 100 for r in K}
+    J = list(wb["Juara Umum"].iter_rows(values_only=True))
+    per_dept = {norm_teks(r[4]): {"akun": int(r[5] or 0), "totalNilai": r[8]} for r in J[2:] if r and len(r) > 8 and r[4] and isinstance(r[5], (int, float))}
+    Tm = list(wb["Tim"].iter_rows(values_only=True))
+    tim = [{"bidang": norm_bidang(r[0]), "judul": norm_teks(r[1]), "nilaiLiga": r[2], "nilaiJurnas": r[3], "total": r[4], "peringkat": r[8] if len(r) > 8 else None}
+           for r in Tm[1:] if r and r[1] and isinstance(r[3], (int, float))]
+    wn = openpyxl.load_workbook(FASE2 / "Rekap Nilai Simbelmawa.xlsx", read_only=True, data_only=True)
+    nilai = {}
+    for sh in wn.worksheets:
+        rows = list(sh.iter_rows(values_only=True))
+        h = [norm_teks(c) for c in rows[0]]
+        if "NRP" not in h or "Nilai" not in h:
+            continue
+        for r in rows[1:]:
+            if r and r[h.index("NRP")] and isinstance(r[h.index("Nilai")], (int, float)):
+                nrp = r[h.index("NRP")]
+                nilai[str(int(nrp)) if isinstance(nrp, float) else norm_teks(nrp)] = r[h.index("Nilai")]
+    urut = lambda d: [k for k, _ in sorted(d.items(), key=lambda x: -x[1])][:3]
+    return {"hasil2025": {**hmd, "medali": medali}, "bahan": {"terprogresif": prog, "perDepartemen": per_dept, "tim": tim},
+            "rumusPanduan": {"terkontributif": urut(skor_kontr), "terprogresif": urut(skor_prog),
+                             "skorTerkontributif": skor_kontr, "skorTerprogresif": skor_prog},
+            "nilaiNasional2025": nilai}
+
+
 def main():
     mentah, wb = baca_data_tim()
     uji = [t for t in mentah if uji_coba(t["judul"])]
@@ -381,6 +448,7 @@ def main():
     }
     acuan["pdf"] = acuan_pdf()
     acuan["simbel"] = acuan_simbel()
+    acuan["penghargaan"] = acuan_penghargaan()
     acuan["sumber"]["pdf"] = {k: Path(v).name for k, v in CFG.get("pdf_asli", {}).items()}
     (ROOT / "local" / "acuan.json").write_text(json.dumps(acuan, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"pendaftar={acuan['pendaftar']} setelahUjiCoba={acuan['setelahUjiCoba']} "
@@ -399,6 +467,10 @@ def main():
     print(f"simbel final={sb['totalFinal']} rekap={ {k: v['usulan'] for k, v in sb['rekapFinal'].items()} } perSheet={sb['perSheet']}")
     print(f"snapshot21 tim={sb['snapshot21']['tim']} submit={sb['snapshot21']['submit']} lengkap={sb['snapshot21']['isianLengkap']} dosen={sb['snapshot21']['dosen']}")
     print(f"laporanAkhir {sb['laporanAkhir']}")
+    pg = acuan["penghargaan"]
+    print(f"penghargaan 2025: juaraUmum={pg['hasil2025'].get('juaraUmum')} mhs={pg['hasil2025'].get('mahasiswaTerbanyak')} K={pg['hasil2025'].get('terbanyakSkemaK')} "
+          f"kontr={pg['hasil2025'].get('terkontributif')} prog={pg['hasil2025'].get('terprogresif')} medali_skema={len(pg['hasil2025']['medali'])}")
+    print(f"rumus panduan: terkontributif={pg['rumusPanduan']['terkontributif']} terprogresif={pg['rumusPanduan']['terprogresif']} | nilaiNasional={len(pg['nilaiNasional2025'])} tim={len(pg['bahan']['tim'])} dept={len(pg['bahan']['perDepartemen'])}")
     print(f"pembanding manual (semua tim, snapshot berbeda): Auk dah (2) {jumlah_status('Auk dah (2)')}")
     return 0 if uji_ok and not terlewat else 1
 
