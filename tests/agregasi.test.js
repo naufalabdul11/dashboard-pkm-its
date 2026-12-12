@@ -58,3 +58,14 @@ test('departemen tak dikenal: nama asli dan jumlah tim disebutkan', () => {
   sama(departemenTakDikenal(b.bersih, r.tim, RJ), [{ nama: 'Departemen Contoh Dua', jumlah: 1 }]);
   sama(departemenTakDikenal(b.bersih, null, RJ), []);
 });
+test('gabungTim: departemen ketua dari kode NRP; teks SIM hanya cadangan', () => {
+  const bersih = [{ id: 'x', judul: 'A', bidang: 'RE' }, { id: 'y', judul: 'B', bidang: 'RE' }, { id: 'z', judul: 'C', bidang: 'RE' }];
+  const ketua = (nrp, departemen) => ({ anggota: [], ketua: { nrp, nama: 'N', departemen } });
+  const review = [
+    { id: 'x', ...ketua('5049221001', 'Departemen Teknik Biomedik') }, // NRP Teknologi Kedokteran, SIM salah catat
+    { id: 'y', ...ketua('5052221001', 'Departemen Statistika') }, // kode NRP belum dipetakan -> teks SIM
+    { id: 'z', ...ketua('', 'Departemen Fiktif') },
+  ];
+  sama(gabungTim(bersih, review).map((t) => [t.departemen, t.hmd]), [['Teknologi Kedokteran', 'HMTK'], ['Statistika', 'HIMASTA'], [TIDAK_DIKENAL, TIDAK_DIKENAL]]);
+  sama(departemenTakDikenal(bersih, review), [{ nama: 'Departemen Fiktif', jumlah: 1 }]);
+});

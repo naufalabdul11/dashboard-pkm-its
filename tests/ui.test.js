@@ -78,7 +78,8 @@ test('ringkasan: review tanpa satu pun tim bernilai tidak crash', async () => {
 test('liga: departemen tak dikenal diperingatkan dengan namanya', async () => {
   kosongkan();
   prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
-  prosesWorkbook('r.xlsx', { R: review });
+  // kode NRP fiktif (99xx): departemen hanya bisa dari teks SIM, yang tidak ada di rujukan
+  prosesWorkbook('r.xlsx', { R: review.map((r) => (r ? r.map((c) => (/^50\d{8}$/.test(String(c)) ? `99${String(c).slice(2)}` : c)) : r)) });
   const d = await gambar('../js/ui/liga.js');
   benar(d.textContent.includes('Departemen Contoh Satu'), 'nama departemen tak dikenal harus muncul');
   benar(d.textContent.includes('js/data/rujukan.js'));

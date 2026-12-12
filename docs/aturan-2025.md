@@ -45,6 +45,16 @@ dan ketuanya juga sama — pendaftaran ganda yang terlewat saat olahan manual.
 
 2025: **2.060** bernilai (109 tim bersih bernilai 0), **1.530** ≥300 (74,3% dari yang bernilai).
 
+## (c2) Departemen ketua tim Liga
+
+- Departemen ketua (dipakai untuk rincian per departemen/fakultas/HMD di halaman Liga dan Penghargaan) diambil dari
+  **4 digit awal NRP** ketua lewat tabel kode prodi (`js/data/kodeNrp.js`), sama seperti aturan (g) untuk PDF.
+  Teks departemen dari SIM Puspresnas hanya **cadangan** bila kode NRP belum dipetakan (mis. prodi baru Sains Data).
+- Alasan: SIM Puspresnas 2025 mencatat ketua prodi Teknologi Kedokteran sebagai "Departemen Teknik Biomedik" (38 ketua)
+  atau "Departemen Kedokteran" (20 ketua). Keputusan pemilik, 14 Des 2026.
+
+2025 (tim bersih): Teknik Biomedik 30, Teknologi Kedokteran 43, Kedokteran 23; dicocokkan dengan skrip Python independen.
+
 ## (d) Selisih dengan angka 2025 yang pernah dilaporkan
 
 Angka lama 2.183 bernilai dan 1.531 ≥300 tidak dapat direproduksi dari file mana pun di folder
@@ -161,10 +171,9 @@ didanai dan insentif.
 | Tim terbanyak PKM-K | HMSI; HIMAIDE = HIMATEKK (seri) | HMSI, HIMATEKK, HIMAIDE | cocok; 2025 memecah seri dengan cara yang tidak tercatat |
 | Medali (bahan manual sheet `Tim`) | = `Rekap All` di 10 skema | | perunggu PI 2025 bukan tim didanai/insentif di sheet `Tim` |
 | Medali (data dashboard) | sama di 2 dari 10 skema | | "Nilai Dosen ITS" 2025 sebagian tim berbeda dari rata-rata nilai Liga di file review final |
-| Terkontributif | rumus panduan pada bahan manual = HIMATEKINS, HMTK, HIMKA | HMTI, HMDS, HMDM (cara 2025) | cara 2025 tidak membagi kuantitas tertinggi |
-| Terprogresif | HMTL, HIMATEKK, HMTB (data dashboard) | Himatekk, HMTL, HMTB (cara 2025) | cara 2025 tanpa bobot; poin 3 memakai jumlah mahasiswa |
+| Terkontributif | data dashboard: HIMATEKINS, HMTK, HMTF; bahan manual dengan rumus panduan: HIMATEKINS, HMTK, HIMKA | HMTI, HMDS, HMDM (cara 2025) | cara 2025 tidak membagi kuantitas tertinggi |
+| Terprogresif | data dashboard: HMTL, HIMATEKK, HIMATEKLA (= bahan manual dengan rumus panduan) | Himatekk, HMTL, HMTB (cara 2025) | cara 2025 tanpa bobot; poin 3 memakai jumlah mahasiswa |
 
-Proposal ber-akun per HMD sama dengan sheet `Rank HMD Terkontributif` untuk 12 dari 21 HMD. Selisihnya:
-HMTB/HMTK (SIM Puspresnas mencatat 38 ketua Teknologi Kedokteran sebagai "Teknik Biomedik"; olahan manual memakai
-departemen sebenarnya) dan HIMASTA/HIMADATA (tertukar di olahan manual; teks SIM dan kode NRP sama-sama menunjukkan
-pembagian dashboard). Sheet `Juara Umum` tidak lengkap (240 proposal) sehingga tidak dipakai sebagai pembanding.
+Proposal ber-akun per HMD sama dengan sheet `Rank HMD Terkontributif` untuk 13 dari 21 HMD (setelah aturan (c2)).
+Selisih terbesar HIMASTA/HIMADATA (3/7 dan 7/3: tertukar di olahan manual; teks SIM dan kode NRP sama-sama menunjukkan
+pembagian dashboard); sisanya selisih 1–2 proposal. Sheet `Juara Umum` tidak lengkap (240 proposal) sehingga tidak dipakai sebagai pembanding.

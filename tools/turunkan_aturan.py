@@ -110,6 +110,29 @@ def peta_kolom(h0, h1):
     return peta
 
 
+def _data_js(nama):
+    """Baca array JSON dari js/data/<nama>.js (tabel organisasi: kode prodi dan rujukan departemen)."""
+    t = (Path(__file__).resolve().parent.parent / "js" / "data" / f"{nama}.js").read_text(encoding="utf-8")
+    return json.loads(t[t.index("["):t.rindex("]") + 1])
+
+
+def departemen_ketua(nrp, teks_sim):
+    """Aturan (c2): departemen dari 4 digit awal NRP; teks SIM hanya cadangan. Mengembalikan nama departemen kanonik atau None."""
+    ruj = _data_js("rujukan")
+    kunci = lambda x: re.sub(r"^departemen\s+", "", norm_teks(x).lower())
+    idx = {}
+    for r in ruj:
+        for n in [r["departemen"], *r.get("alias", [])]:
+            idx.setdefault(kunci(n), r["departemen"])
+    awal = norm_teks(nrp)[:4]
+    prodi = next((k["prodi"] for k in _data_js("kodeNrp") if k["kode"] == awal), None)
+    if prodi:
+        d = idx.get(kunci(prodi)) or idx.get(kunci(re.sub(r"^(S1|S-1|S2|S3|D3|D4|S\.Tr\.)\s+", "", norm_teks(prodi), flags=re.I)))
+        if d:
+            return d
+    return idx.get(kunci(teks_sim))
+
+
 def baca_review():
     wb = openpyxl.load_workbook(BERKAS_REVIEW, read_only=True, data_only=True)
     R = list(wb["Data Review PKM"].iter_rows(values_only=True))
@@ -132,6 +155,8 @@ def baca_review():
             continue
         if cur["dept_ketua"] is None and (norm_teks(sel(r, "Mahasiswa", "NRP")) or norm_teks(sel(r, "Mahasiswa", "Nama"))):
             cur["dept_ketua"] = norm_teks(sel(r, "Mahasiswa", "Departemen"))
+            nrp = sel(r, "Mahasiswa", "NRP")
+            cur["nrp_ketua"] = str(int(nrp)) if isinstance(nrp, float) else norm_teks(nrp)
         nama, nilai = norm_teks(sel(r, "Review Dosen", "Nama")), angka(sel(r, "Review Dosen", "Nilai"))
         if nama or nilai is not None:
             cur["rev"].append((nama, nilai))
@@ -444,6 +469,9 @@ def main():
         "minimal300": len(minimal300),
         "perKodeBidangBersih": dict(sorted(per_kode.items())),
         "perDepartemenKetuaBersih": dict(sorted(per_dept.items())),
+        "perDepartemenKanonBersih": dict(sorted(collections.Counter(
+            (departemen_ketua(review[t["id"]].get("nrp_ketua", ""), review[t["id"]]["dept_ketua"]) if t["id"] in review else None) or "Tidak dikenal"
+            for t in bersih).items())),
         "idUjiCoba": sorted(t["id"] for t in uji),
         "idDuplikat": sorted(id_dup),
         "idDuplikatTambahanDibandingManual": tambahan,

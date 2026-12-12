@@ -72,6 +72,10 @@ async function main() {
   }
   for (const k of Object.keys(acuan.perDepartemenKetuaBersih)) cek(`departemen ketua: ${k || '(kosong)'}`, perDept[k] ?? 0, acuan.perDepartemenKetuaBersih[k]);
 
+  // departemen ketua kanonik (aturan (c2): NRP dulu, teks SIM cadangan) vs skrip Python independen
+  const perDeptKanon = Object.fromEntries(rincian(gabungTim(b.bersih, rv.tim), 'departemen').map((r) => [r.nama, r.pendaftar]));
+  cek('departemen ketua (NRP, teks SIM cadangan): per departemen', perDeptKanon, acuan.perDepartemenKanonBersih);
+
   // --- tahap 2: review, selisih, ranking, calon akun
   const g = gabungTim(b.bersih, rv.tim);
   const pd = progresDosen(g);

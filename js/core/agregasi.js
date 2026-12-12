@@ -7,12 +7,15 @@ import { RUJUKAN } from '../data/rujukan.js';
 export const TIDAK_DIKENAL = 'Tidak dikenal';
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 
-/** Gabungkan tim bersih dengan data review (kunci: ID Tim); departemen dari ketua. */
+/**
+ * Gabungkan tim bersih dengan data review (kunci: ID Tim). Departemen ketua dari 4 digit awal NRP (tabel kode prodi);
+ * teks departemen SIM Puspresnas hanya cadangan — SIM pernah salah mencatat prodi baru (docs/aturan-2025.md (c2)).
+ */
 export function gabungTim(bersih, review, rujukan = RUJUKAN, calonCocokIds = null) {
   const perId = new Map((review || []).map((t) => [t.id, t]));
   return (bersih || []).map((t) => {
     const rv = perId.get(t.id) || null;
-    const d = rv?.ketua ? cariDepartemen(rv.ketua.departemen, rujukan) : null;
+    const d = rv?.ketua ? departemenDariNrp(rv.ketua.nrp, undefined, rujukan) || cariDepartemen(rv.ketua.departemen, rujukan) : null;
     return {
       ...t,
       review: rv,
@@ -24,13 +27,14 @@ export function gabungTim(bersih, review, rujukan = RUJUKAN, calonCocokIds = nul
   });
 }
 
-/** Nama departemen ketua (apa adanya) yang tidak ada di tabel rujukan, beserta jumlah tim bersih. */
+/** Nama departemen ketua (apa adanya) yang tidak dikenali lewat NRP maupun tabel rujukan, beserta jumlah tim bersih. */
 export function departemenTakDikenal(bersih, review, rujukan = RUJUKAN) {
   const perId = new Map((review || []).map((t) => [t.id, t]));
   const m = new Map();
   for (const t of bersih || []) {
-    const nama = perId.get(t.id)?.ketua?.departemen;
-    if (nama && !cariDepartemen(nama, rujukan)) m.set(nama, (m.get(nama) || 0) + 1);
+    const k = perId.get(t.id)?.ketua;
+    const nama = k?.departemen;
+    if (nama && !departemenDariNrp(k.nrp, undefined, rujukan) && !cariDepartemen(nama, rujukan)) m.set(nama, (m.get(nama) || 0) + 1);
   }
   return [...m].map(([nama, jumlah]) => ({ nama, jumlah })).sort((a, b) => b.jumlah - a.jumlah || a.nama.localeCompare(b.nama, 'id'));
 }
