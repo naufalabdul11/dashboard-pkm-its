@@ -1,0 +1,76 @@
+// LOKAL: bandingkan pipeline dashboard dengan local/acuan.json (dibuat tools/turunkan_aturan.py).
+import { XLSX } from '../js/lib.js';
+import { deteksiWorkbook } from '../js/core/deteksi.js';
+import { parseDataTim } from '../js/core/dataTim.js';
+import { bersihkan } from '../js/core/bersih.js';
+import { parseReview } from '../js/core/review.js';
+import { hitungFunnel, gabungTim, rincian, TIDAK_DIKENAL } from '../js/core/agregasi.js';
+
+const el = document.getElementById('hasil');
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+async function bukuKerja(path) {
+  const r = await fetch(`/_asli/${path}`);
+  if (!r.ok) throw new Error(`Tidak bisa membaca /_asli/${path} (${r.status})`);
+  const wb = XLSX.read(await r.arrayBuffer(), { cellDates: true });
+  return Object.fromEntries(wb.SheetNames.map((n) => [n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null, raw: true, blankrows: true })]));
+}
+
+async function main() {
+  const rAcuan = await fetch('/local/acuan.json');
+  if (!rAcuan.ok) {
+    el.innerHTML = '<p class="gagal">local/acuan.json tidak ada. Jalankan <code>python -I tools/turunkan_aturan.py</code> dulu.</p><pre>LULUS: 0\nGAGAL: 1</pre>';
+    return;
+  }
+  const acuan = await rAcuan.json();
+  const wbDaftar = await bukuKerja(`1. Fase 1 (Liga PKM ITS)/${acuan.sumber.daftar}`);
+  const wbReview = await bukuKerja(`1. Fase 1 (Liga PKM ITS)/${acuan.sumber.review}`);
+  const dD = deteksiWorkbook(wbDaftar);
+  const dR = deteksiWorkbook(wbReview);
+  const p = parseDataTim(wbDaftar[dD.sheet]);
+  const b = bersihkan(p.tim);
+  const rv = parseReview(wbReview[dR.sheet]);
+  const f = Object.fromEntries(hitungFunnel({ mentah: p.tim, bersih: b.bersih, review: rv.tim }).map((x) => [x.kunci, x.nilai]));
+
+  const baris = [];
+  const cek = (kunci, dash, manual) => baris.push({ kunci, dash, manual, ok: JSON.stringify(dash) === JSON.stringify(manual) });
+  cek('sheet Data Tim terdeteksi', dD.sheet, 'Data Tim');
+  cek('sheet Review terdeteksi', dR.sheet, 'Data Review PKM');
+  cek('pendaftar', f.pendaftar, acuan.pendaftar);
+  cek('setelahUjiCoba', p.tim.length - b.dibuang.filter((d) => d.alasan === 'uji-coba').length, acuan.setelahUjiCoba);
+  cek('setelahDuplikat', f.bersih, acuan.setelahDuplikat);
+  cek('bernilai', f.bernilai, acuan.bernilai);
+  cek('minimal300', f.minimal300, acuan.minimal300);
+  cek('idUjiCoba (himpunan)', b.dibuang.filter((d) => d.alasan === 'uji-coba').map((d) => d.tim.id).sort(), acuan.idUjiCoba);
+  cek('idDuplikat (himpunan)', b.dibuang.filter((d) => d.alasan === 'duplikat').map((d) => d.tim.id).sort(), acuan.idDuplikat);
+
+  const perBidang = {};
+  for (const t of b.bersih) perBidang[t.bidangAsli] = (perBidang[t.bidangAsli] || 0) + 1;
+  for (const k of Object.keys(acuan.perBidangBersih)) cek(`bidang: ${k}`, perBidang[k] ?? 0, acuan.perBidangBersih[k]);
+
+  const perId = new Map(rv.tim.map((t) => [t.id, t]));
+  const perDept = {};
+  for (const t of b.bersih) {
+    const d = perId.get(t.id)?.ketua?.departemen ?? '';
+    perDept[d] = (perDept[d] || 0) + 1;
+  }
+  for (const k of Object.keys(acuan.perDepartemenKetuaBersih)) cek(`departemen ketua: ${k || '(kosong)'}`, perDept[k] ?? 0, acuan.perDepartemenKetuaBersih[k]);
+
+  const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
+  cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);
+
+  const gagal = baris.filter((x) => !x.ok).length;
+  const fmt = (v) => esc(Array.isArray(v) ? `${v.length} ID` : v);
+  el.innerHTML = `<table><tr><th>Kunci</th><th>Dashboard</th><th>Acuan</th><th>Status</th></tr>${baris.map((x) =>
+    `<tr><td>${esc(x.kunci)}</td><td>${fmt(x.dash)}</td><td>${fmt(x.manual)}</td><td class="${x.ok ? 'ok' : 'gagal'}">${x.ok ? 'cocok' : '✘ TIDAK COCOK'}</td></tr>`).join('')}</table>
+    <p class="info">Olahan manual 2025: ${acuan.manual2025.setelahUjiCoba} setelah uji coba, ${acuan.manual2025.setelahDuplikat} setelah duplikat
+    (selisih dijelaskan di docs/aturan-2025.md).</p>
+    <pre>TIDAK COCOK: ${gagal}\nLULUS: ${baris.length - gagal}\nGAGAL: ${gagal}</pre>`;
+  for (const x of baris.filter((y) => !y.ok)) {
+    const div = document.createElement('div');
+    div.textContent = `✘ ${x.kunci}: dashboard ${JSON.stringify(x.dash).slice(0, 200)} vs acuan ${JSON.stringify(x.manual).slice(0, 200)}`;
+    el.prepend(div);
+  }
+}
+
+main().catch((e) => { el.innerHTML = `<p class="gagal">${esc(e.message)}</p><pre>LULUS: 0\nGAGAL: 1</pre>`; console.error(e); });
