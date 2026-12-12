@@ -110,3 +110,21 @@ cakupan yang berbeda — semua tim, hanya dua reviewer pertama.)
 | Peserta PIMNAS 38 | 170 | 12 | — | 12 (NIM 10, NIM anggota 2) |
 
 Satu baris insentif ITS di PDF resmi tidak mencantumkan NIM ketua.
+
+## (h) Tempelan Simbelmawa
+
+- **Cara mengambil:** di Simbelmawa seleksi baris tabel (daftar usulan per bidang, atau halaman pelaporan),
+  Ctrl+C, lalu tempel di kotak "Tempel dari Simbelmawa" (halaman Unggah Data). Tidak ada login otomatis atau scraping.
+- Kotak tempel membaca **HTML clipboard** lebih dulu (sel Pengusul "NAMA - NIM" + prodi tetap utuh); teks biasa
+  sebagai cadangan: baris tim diawali nomor ("1."), baris lanjutan disambung ke tim sebelumnya.
+- **Jenis:** usulan (kolom Isian identitas + Status Submit) atau pelaporan (Validasi Dosen Pendamping / Laporan + Skema).
+- **Tahap usulan:** isian lengkap ("Isian identitas sudah lengkap") → Sudah Submit → Disetujui dosen →
+  Disetujui pimpinan. Kekurangan ("1. Harap melengkapi …") ditampilkan per tim.
+- **Penggabungan:** tempelan per bidang ditambahkan; tim yang sama (NIM ketua, atau judul + bidang) diganti versi terbaru.
+- **Funnel "Akun Simbelmawa"** = jumlah tim di tempelan daftar usulan. 2025: **310** (catatan internal KSN 311:
+  satu tim punya akun tetapi tidak tercatat mendaftarkan judul).
+- **Departemen** di halaman Simbelmawa: dari nama prodi di sel Pengusul; cadangan 4 digit awal NIM.
+
+2025 (tempelan disimulasikan dari salinan manual, HTML maupun teks biasa): 310 tim (PI 24, K 29, PM 23, KC 41,
+AI 30, GFT 40, KI 20, RE 60, RSH 24, VGK 19) seluruhnya lengkap, submit, dan disetujui; snapshot tengah proses
+40 tim (1 submit, 15 isian lengkap); validasi laporan akhir 177 tim (145 disetujui, 32 belum).

@@ -10,6 +10,8 @@ import { bacaPdf } from '../js/io/bacaPdf.js';
 import { deteksiPdf, parsePengumuman } from '../js/core/pengumuman.js';
 import { peringkatPT } from '../js/core/peringkat.js';
 import { cariDepartemen } from '../js/core/rujukan.js';
+import { bacaTempelan } from '../js/core/tempelan.js';
+import { kenaliTempelan, normalkanBaris, gabungTempelan, ringkasUsulan, ringkasPelaporan } from '../js/core/simbelmawa.js';
 import { hitungFunnel, gabungTim, rincian, rincianHasil, TIDAK_DIKENAL } from '../js/core/agregasi.js';
 
 const el = document.getElementById('hasil');
@@ -139,6 +141,69 @@ async function main() {
       cek('pendanaan: departemen tim didanai (selisih)', beda, []);
     }
   }
+
+  // --- tahap 4: tempelan Simbelmawa, disimulasikan dari sel sheet manual (HTML dan teks biasa)
+  const sb = acuan.simbel;
+  const HEADER_USULAN = ['No.', 'Pengusul', 'Judul', 'Isian identitas', '', 'Bidang', 'Status Submit', 'Validasi dosen', 'Validasi pimpinan', 'Aksi'];
+  const HEADER_LAPOR = ['No.', 'Pengusul', 'Judul', 'Skema', 'Laporan Akhir', 'Validasi Dosen Pendamping'];
+  const teksSel = (v) => (v === null || v === undefined ? '' : typeof v === 'number' && Number.isInteger(v) ? `${v}.` : String(v));
+  const keHtml = (header, rows) => {
+    const t = document.createElement('table');
+    const tr0 = t.insertRow();
+    header.forEach((h) => { const th = document.createElement('th'); th.textContent = h; tr0.append(th); });
+    for (const r of rows) {
+      const tr = t.insertRow();
+      for (const v of r) {
+        const td = tr.insertCell();
+        teksSel(v).split('\n').forEach((g, i) => { if (i) td.append(document.createElement('br')); td.append(g); });
+      }
+    }
+    return t.outerHTML;
+  };
+  const keTeks = (header, rows) => [header.join('\t'), ...rows.map((r) => r.map(teksSel).join('\t'))].join('\n');
+  const proses = (lama, tempel) => {
+    const tb = bacaTempelan(tempel);
+    const j = kenaliTempelan(tb);
+    return j ? { jenis: j, baris: gabungTempelan(lama, normalkanBaris(j, tb).baris) } : { jenis: null, baris: lama };
+  };
+  const wbTrack = await bukuKerja(sb.sumber.tracking);
+  const [k0, k1] = sb.sumber.trackingKolom;
+  for (const cara of ['html', 'teks']) {
+    let usulan = [];
+    for (const [nama, rows] of Object.entries(wbTrack)) {
+      if (!nama.startsWith('PKM-')) continue;
+      const data = rows.slice(1).filter((r) => r && r[1] && String(r[1]).trim() !== 'Pengusul').map((r) => r.slice(k0, k1));
+      const h = proses(usulan, cara === 'html' ? { html: keHtml(HEADER_USULAN, data) } : { teks: keTeks(HEADER_USULAN, data) });
+      cek(`simbel (${cara}): ${nama} dikenali sebagai usulan`, h.jenis, 'usulan');
+      usulan = h.baris;
+    }
+    const r = ringkasUsulan(usulan);
+    cek(`simbel (${cara}): total tim terdaftar`, r.total, sb.totalFinal);
+    for (const [kode, v] of Object.entries(sb.rekapFinal)) {
+      const d = r.perBidang[kode] || {};
+      cek(`simbel (${cara}): ${kode} tahap`, [d.total, d.isian, d.submit, d.validasiDosen, d.validasiPimpinan],
+        [v.usulan, v.isian, v.unggah, v.validasiDosen, v.validasiPimpinan]);
+    }
+    cek(`simbel (${cara}): NIM ketua terbaca untuk semua tim`, usulan.filter((u) => !u.nim).length, 0);
+  }
+  // snapshot tengah proses
+  const wbLamp = await (async () => { const r = await fetch(`/_asli/${sb.sumber.sheet21}`); const w = XLSX.read(await r.arrayBuffer()); return XLSX.utils.sheet_to_json(w.Sheets.Sheet21, { header: 1, defval: null, raw: true }); })();
+  const [s0, s1] = sb.sumber.sheet21Kolom;
+  const data21 = wbLamp.filter((r) => r && r[5] && String(r[10] ?? '').trim() && String(r[10]).trim() !== 'Status Submit').map((r) => r.slice(s0, s1));
+  const r21 = ringkasUsulan(proses([], { html: keHtml(HEADER_USULAN, data21) }).baris);
+  const jml = (k) => Object.values(r21.perBidang).reduce((n, b) => n + b[k], 0);
+  cek('simbel snapshot: tim', r21.total, sb.snapshot21.tim);
+  cek('simbel snapshot: sudah submit', jml('submit'), sb.snapshot21.submit['Sudah Submit'] || 0);
+  cek('simbel snapshot: isian lengkap', jml('isian'), sb.snapshot21.isianLengkap);
+  cek('simbel snapshot: disetujui dosen', jml('validasiDosen'), sb.snapshot21.dosen.Disetujui || 0);
+  // laporan akhir
+  const wbMon = await bukuKerja(sb.sumber.laporan);
+  const [l0, l1] = sb.sumber.laporanKolom;
+  const dataLap = wbMon.Validasi.slice(1).filter((r) => r && r[1]).map((r) => r.slice(l0, l1));
+  const hl = proses([], { html: keHtml(HEADER_LAPOR, dataLap) });
+  cek('simbel laporan: dikenali sebagai pelaporan', hl.jenis, 'pelaporan');
+  const rl = ringkasPelaporan(hl.baris);
+  cek('simbel laporan akhir: total/disetujui/belum', [rl.total, rl.disetujui, rl.belum], [sb.laporanAkhir.tim, sb.laporanAkhir.Disetujui, sb.laporanAkhir['Belum Diproses']]);
 
   const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
   cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);
