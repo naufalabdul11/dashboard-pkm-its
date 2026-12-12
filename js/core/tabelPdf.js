@@ -48,6 +48,11 @@ function sambung(butir) {
 
 const teksBaris = (r) => r.butir.map((b) => b.s).join(' ');
 
+/** Baris subtotal: tanpa nomor, teks paling kiri BERAKHIR dengan "Total" (mis. "141010 Total", "Grand Total", "TOTAL"),
+ *  dan memuat angka. Judul yang memuat kata "total" (tanpa angka) bukan subtotal. */
+const barisSubtotal = (r) => /\btotal$/i.test((r.butir[0]?.s || '').trim()) && r.butir.some((b) => /^[\d.]+$/.test(b.s.trim()));
+const JARAK_BLOK = 6; // jarak vertikal maksimum antarbaris di dalam satu sel (PDF Kemdiktisaintek ~5)
+
 /**
  * @param {{butir: {s: string, x: number, y: number, w?: number}[]}[]} halaman
  * @param {{kolom: {nama: string, x0: number}[], kolomNomor: string, batasAtas: (baris: {y: number, butir: object[]}) => boolean}} spek
@@ -71,7 +76,7 @@ export function barisTabel(halaman, spek) {
       const nomor = sambung(sel[spek.kolomNomor] || []);
       if (/^\d+$/.test(nomor)) {
         segmen[segmen.length - 1].push({ r, sel, jangkar: true });
-      } else if (/\btotal\b/i.test(teksBaris(r))) {
+      } else if (barisSubtotal(r)) {
         total.push(Object.fromEntries(Object.entries(sel).map(([k, v]) => [k, sambung(v)])));
         segmen.push([]);
       } else {
@@ -80,16 +85,45 @@ export function barisTabel(halaman, spek) {
     }
 
     for (const seg of segmen) {
-      const jangkar = seg.filter((x) => x.jangkar).map((x) => ({ y: x.r.y, potongan: [x.sel] }));
+      const jangkar = seg.filter((x) => x.jangkar).map((x) => ({ y: x.r.y, potongan: [] }));
       if (!jangkar.length) continue;
-      for (const x of seg) {
-        if (x.jangkar) continue;
+      const terdekat = (y) => {
         let terbaik = null;
         for (const j of jangkar) {
-          const dy = Math.abs(j.y - x.r.y);
+          const dy = Math.abs(j.y - y);
           if (!terbaik || dy < terbaik.dy || (dy === terbaik.dy && j.y > terbaik.j.y)) terbaik = { j, dy };
         }
-        terbaik.j.potongan.push(x.sel);
+        return terbaik.j;
+      };
+      // per kolom: potongan yang berdekatan secara vertikal membentuk satu blok sel
+      const perKolom = new Map();
+      let iJ = 0;
+      for (const x of seg) {
+        const milik = x.jangkar ? jangkar[iJ++] : null;
+        for (const [k, v] of Object.entries(x.sel)) {
+          if (!perKolom.has(k)) perKolom.set(k, []);
+          perKolom.get(k).push({ y: x.r.y, k, v, milik });
+        }
+      }
+      for (const daftar of perKolom.values()) {
+        daftar.sort((a, b) => a.y - b.y);
+        const blok = [];
+        for (const e of daftar) {
+          const akhir = blok[blok.length - 1];
+          if (akhir && e.y - akhir[akhir.length - 1].y <= JARAK_BLOK) akhir.push(e);
+          else blok.push([e]);
+        }
+        for (const bl of blok) {
+          const pemilik = [...new Set(bl.filter((e) => e.milik).map((e) => e.milik))];
+          if (pemilik.length === 1) {
+            for (const e of bl) pemilik[0].potongan.push({ [e.k]: e.v });
+          } else if (pemilik.length === 0) {
+            const j = terdekat((bl[0].y + bl[bl.length - 1].y) / 2); // sel rata tengah: pusat blok
+            for (const e of bl) j.potongan.push({ [e.k]: e.v });
+          } else {
+            for (const e of bl) (e.milik || terdekat(e.y)).potongan.push({ [e.k]: e.v });
+          }
+        }
       }
       for (const j of jangkar) {
         const gabung = {};

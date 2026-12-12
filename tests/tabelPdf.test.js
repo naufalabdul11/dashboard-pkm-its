@@ -38,3 +38,21 @@ test('barisTabel: baris TOTAL huruf kapital juga dikenali sebagai subtotal', () 
   sama(t.total.length, 1);
   benar(!t.baris.some((r) => Object.values(r).join(' ').includes('TOTAL')));
 });
+const bb = (s, x, y, w) => ({ s, x, y, w: w ?? s.length * 4 });
+const hdr = [bb('No', 19, 75), bb('Kode PT', 43, 75), bb('Perguruan Tinggi', 89, 75), bb('Bidang', 179, 75), bb('Judul', 226, 75),
+  bb('Nama Ketua', 402, 75), bb('Nim Ketua', 487, 75), bb('Insentif (Rp.)', 564, 75)];
+test('barisTabel: judul yang memuat kata "Total" bukan baris subtotal', () => {
+  const h = [{ butir: [...hdr, bb('Analisis Kadar', 226, 84), bb('Total Dissolved Solids', 226, 90),
+    bb('1', 28, 96), bb('002002', 43, 96), bb('Air Sungai', 226, 96), bb('1.500.000', 596, 96),
+    bb('Pengolahan Limbah secara total', 226, 120), bb('2', 28, 126), bb('001001', 43, 126), bb('Mandiri', 226, 126)] }];
+  const t = barisTabel(h, fx.spek);
+  sama(t.baris.map((r) => r.judul), ['Analisis Kadar Total Dissolved Solids Air Sungai', 'Pengolahan Limbah secara total Mandiri']);
+  sama(t.total.length, 0);
+});
+test('barisTabel: sel tinggi setelah baris pendek tetap milik jangkarnya sendiri', () => {
+  // jarak antarbaris dalam sel ~5 (seperti PDF asli); baris pertama sel tinggi lebih dekat ke jangkar 1 (10) daripada jangkar 2 (12,5)
+  const h = [{ butir: [...hdr, bb('1', 28, 100), bb('Judul Pendek', 226, 100),
+    ...[110, 115, 120, 125, 130, 135].map((y, i) => bb(`Bagian${i + 1}`, 226, y)), bb('2', 28, 122.5)] }];
+  const t = barisTabel(h, fx.spek);
+  sama(t.baris.map((r) => r.judul), ['Judul Pendek', 'Bagian1 Bagian2 Bagian3 Bagian4 Bagian5 Bagian6']);
+});
