@@ -28,16 +28,18 @@ def main():
     with tempfile.TemporaryDirectory() as prof:
         out = subprocess.run(
             [exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}",
-             "--virtual-time-budget=20000", "--dump-dom", URL],
+             "--virtual-time-budget=120000", "--dump-dom", URL],
             capture_output=True, text=True, encoding="utf-8", timeout=180,
         ).stdout
     teks = html.unescape(re.sub(r"<[^>]+>", "\n", out))
     baris = [b.strip() for b in teks.splitlines() if b.strip()]
     for b in baris:
-        if b.startswith("✘"):
+        if b.startswith("✘") and "${" not in b:
             print(b)
-    m_l = re.search(r"LULUS: (\d+)", teks)
-    m_g = re.search(r"GAGAL: (\d+)", teks)
+    m = re.search(r'id="hasil-akhir" data-lulus="(\d+)" data-gagal="(\d+)"', out)
+    m_l = m_g = None
+    if m:
+        m_l, m_g = re.match(r"(\d+)", m.group(1)), re.match(r"(\d+)", m.group(2))
     if not (m_l and m_g):
         print("Hasil tes tidak ditemukan di halaman (server mati atau halaman galat).")
         return 2

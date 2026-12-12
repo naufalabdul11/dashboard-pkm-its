@@ -1,7 +1,8 @@
 """Server pengembangan lokal untuk Dashboard PKM ITS.
 
 Melayani folder repo di http://127.0.0.1:8000 (hanya dari laptop ini).
-Jika local/config.json ada, /_asli/<path> dipetakan ke folder data asli
+Jika local/config.json ada, /_asli/<path> dipetakan ke folder data asli dan
+/_asli_pdf/<kunci> ke PDF yang terdaftar di pdf_asli
 (hanya untuk tes rekonsiliasi lokal; folder itu tidak pernah masuk repo).
 
 Jalankan:  python tools/serve.py
@@ -47,6 +48,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         path = urllib.parse.unquote(urllib.parse.urlsplit(path).path)
+        if path.startswith("/_asli_pdf/"):
+            # hanya PDF yang terdaftar di local/config.json (pdf_asli), bukan seluruh folder
+            daftar = json.loads(CONFIG.read_text(encoding="utf-8")).get("pdf_asli", {}) if CONFIG.exists() else {}
+            kunci = path[len("/_asli_pdf/"):]
+            return daftar.get(kunci) or str(ROOT / "__tidak_ada__")
         if path.startswith("/_asli/") or path == "/_asli":
             base = folder_asli()
             if base is None:

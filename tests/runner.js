@@ -48,7 +48,7 @@ export async function jalankan(el) {
     const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const baris = detail.map((d) =>
       `<li class="${d.ok ? 'ok' : 'gagal'}">${d.ok ? '✔' : '✘'} ${esc(d.nama)}${d.ok ? '' : ' — ' + esc(d.pesan)}</li>`);
-    el.innerHTML = `<ul>${baris.join('')}</ul><pre>LULUS: ${lulus}\nGAGAL: ${gagal}</pre>`;
+    el.innerHTML = `<ul>${baris.join('')}</ul><pre id="hasil-akhir" data-lulus="${lulus}" data-gagal="${gagal}">LULUS: ${lulus}\nGAGAL: ${gagal}</pre>`;
   }
   return window.__HASIL;
 }

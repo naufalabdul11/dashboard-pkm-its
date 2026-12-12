@@ -21,7 +21,7 @@ async function bukuKerja(path) {
 async function main() {
   const rAcuan = await fetch('/local/acuan.json');
   if (!rAcuan.ok) {
-    el.innerHTML = '<p class="gagal">local/acuan.json tidak ada. Jalankan <code>python -I tools/turunkan_aturan.py</code> dulu.</p><pre>LULUS: 0\nGAGAL: 1</pre>';
+    el.innerHTML = '<p class="gagal">local/acuan.json tidak ada. Jalankan <code>python -I tools/turunkan_aturan.py</code> dulu.</p><pre id="hasil-akhir" data-lulus="0" data-gagal="1">LULUS: 0\nGAGAL: 1</pre>';
     return;
   }
   const acuan = await rAcuan.json();
@@ -96,7 +96,7 @@ async function main() {
     `<tr><td>${esc(x.kunci)}</td><td>${fmt(x.dash)}</td><td>${fmt(x.manual)}</td><td class="${x.ok ? 'ok' : 'gagal'}">${x.ok ? 'cocok' : '✘ TIDAK COCOK'}</td></tr>`).join('')}</table>
     <p class="info">Olahan manual 2025: ${acuan.manual2025.setelahUjiCoba} setelah uji coba, ${acuan.manual2025.setelahDuplikat} setelah duplikat
     (selisih dijelaskan di docs/aturan-2025.md).</p>
-    <pre>TIDAK COCOK: ${gagal}\nLULUS: ${baris.length - gagal}\nGAGAL: ${gagal}</pre>`;
+    <pre id="hasil-akhir" data-lulus="${baris.length - gagal}" data-gagal="${gagal}">TIDAK COCOK: ${gagal}\nLULUS: ${baris.length - gagal}\nGAGAL: ${gagal}</pre>`;
   for (const x of baris.filter((y) => !y.ok)) {
     const div = document.createElement('div');
     div.textContent = `✘ ${x.kunci}: dashboard ${JSON.stringify(x.dash).slice(0, 200)} vs acuan ${JSON.stringify(x.manual).slice(0, 200)}`;
@@ -104,4 +104,4 @@ async function main() {
   }
 }
 
-main().catch((e) => { el.innerHTML = `<p class="gagal">${esc(e.message)}</p><pre>LULUS: 0\nGAGAL: 1</pre>`; console.error(e); });
+main().catch((e) => { el.innerHTML = `<p class="gagal">${esc(e.message)}</p><pre id="hasil-akhir" data-lulus="0" data-gagal="1">LULUS: 0\nGAGAL: 1</pre>`; console.error(e); });
