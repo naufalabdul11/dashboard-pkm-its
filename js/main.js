@@ -1,0 +1,26 @@
+// Router hash sederhana: #ringkasan, #unggah, #liga.
+import { langgan } from './state.js';
+
+const RUTE = {
+  ringkasan: () => import('./ui/ringkasan.js'),
+  unggah: () => import('./ui/unggah.js'),
+  liga: () => import('./ui/liga.js'),
+};
+const wadah = document.getElementById('isi');
+
+async function tampil() {
+  const nama = location.hash.slice(1) in RUTE ? location.hash.slice(1) : 'ringkasan';
+  document.querySelectorAll('[data-rute]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.rute === nama));
+  try {
+    const modul = await RUTE[nama]();
+    modul.render(wadah);
+  } catch (e) {
+    wadah.textContent = `Halaman gagal dimuat: ${e.message}`;
+    console.error(e);
+  }
+}
+
+window.addEventListener('hashchange', tampil);
+// Halaman selain Unggah digambar ulang saat data berubah (Unggah menggambar dirinya sendiri).
+langgan(() => { if (location.hash !== '#unggah') tampil(); });
+tampil();

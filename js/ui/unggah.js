@@ -1,0 +1,110 @@
+// Halaman "Unggah Data": seret-lepas file, deteksi jenis, laporan pembersihan.
+import { deteksiWorkbook, JENIS } from '../core/deteksi.js';
+import { parseDataTim } from '../core/dataTim.js';
+import { bersihkan } from '../core/bersih.js';
+import { parseReview } from '../core/review.js';
+import { BIDANG } from '../core/bidang.js';
+import { ambil, setel, kosongkan } from '../state.js';
+import { bacaFile } from '../io/bacaFile.js';
+import { el, tabel } from './komponen.js';
+
+const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
+
+/** Deteksi, parse, bersihkan, simpan ke state. @returns {{jenis: string|null, peringatan: string[]}} */
+export function prosesWorkbook(namaBerkas, sheets) {
+  const d = deteksiWorkbook(sheets);
+  if (!d.jenis) {
+    return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas.`] };
+  }
+  const baris = sheets[d.sheet];
+  if (d.jenis === 'dataTim') {
+    const p = parseDataTim(baris);
+    const b = bersihkan(p.tim);
+    setel('dataTim', {
+      berkas: namaBerkas, sheet: d.sheet, mentah: p.tim, bersih: b.bersih, dibuang: b.dibuang,
+      judulBedaBidang: b.judulBedaBidang, peringatan: [...d.peringatan, ...p.peringatan],
+    });
+    return { jenis: d.jenis, peringatan: [...d.peringatan, ...p.peringatan] };
+  }
+  const r = parseReview(baris);
+  setel('review', { berkas: namaBerkas, sheet: d.sheet, tim: r.tim, peringatan: [...d.peringatan, ...r.peringatan] });
+  return { jenis: d.jenis, peringatan: [...d.peringatan, ...r.peringatan] };
+}
+
+let pesanTerakhir = [];
+
+async function terimaFile(files, gambarUlang) {
+  pesanTerakhir = [];
+  for (const f of files) {
+    try {
+      const h = prosesWorkbook(f.name, await bacaFile(f));
+      if (h.jenis) pesanTerakhir.push({ jenis: 'ok', teks: `"${f.name}" dimuat sebagai ${JENIS[h.jenis].label}.` });
+      h.peringatan.forEach((p) => pesanTerakhir.push({ jenis: h.jenis ? 'peringatan' : 'galat', teks: p }));
+    } catch (e) {
+      pesanTerakhir.push({ jenis: 'galat', teks: `"${f.name}" gagal dibaca: ${e.message}` });
+    }
+  }
+  gambarUlang();
+}
+
+function daftarDimuat(s) {
+  const baris = [];
+  if (s.dataTim) baris.push({ jenis: JENIS.dataTim.label, berkas: s.dataTim.berkas, sheet: s.dataTim.sheet, jumlah: s.dataTim.mentah.length });
+  if (s.review) baris.push({ jenis: JENIS.review.label, berkas: s.review.berkas, sheet: s.review.sheet, jumlah: s.review.tim.length });
+  return tabel([
+    { kunci: 'jenis', label: 'Jenis data' }, { kunci: 'berkas', label: 'Berkas' },
+    { kunci: 'sheet', label: 'Sheet' }, { kunci: 'jumlah', label: 'Jumlah tim' },
+  ], baris);
+}
+
+function laporanPembersihan(dt) {
+  if (!dt) return el('p', { class: 'kosong' }, 'Unggah Data Tim untuk melihat laporan pembersihan.');
+  const ALASAN = { 'uji-coba': 'Entri uji coba', duplikat: 'Duplikat judul + bidang' };
+  const dibuang = dt.dibuang.map((d) => ({
+    id: d.tim.id, judul: d.tim.judul, bidang: NAMA_BIDANG[d.tim.bidang] || d.tim.bidangAsli,
+    alasan: ALASAN[d.alasan], keterangan: d.keterangan,
+  }));
+  const beda = dt.judulBedaBidang.flatMap((g, i) => g.map((t) => ({
+    grup: i + 1, id: t.id, judul: t.judul, bidang: NAMA_BIDANG[t.bidang] || t.bidangAsli,
+  })));
+  const nUji = dt.dibuang.filter((d) => d.alasan === 'uji-coba').length;
+  return el('div', {},
+    el('p', {}, `${dt.mentah.length.toLocaleString('id-ID')} pendaftar → ${nUji} entri uji coba dibuang → `,
+      `${(dt.dibuang.length - nUji)} duplikat dibuang → `, el('strong', {}, `${dt.bersih.length.toLocaleString('id-ID')} tim bersih`), '.'),
+    tabel([
+      { kunci: 'id', label: 'ID Tim' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
+      { kunci: 'alasan', label: 'Alasan' }, { kunci: 'keterangan', label: 'Keterangan' },
+    ], dibuang, { namaUnduh: 'laporan-pembersihan', namaLembar: 'Dibuang' }),
+    el('h3', {}, 'Judul sama dengan bidang berbeda (tetap dihitung)'),
+    tabel([
+      { kunci: 'grup', label: 'Grup' }, { kunci: 'id', label: 'ID Tim' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
+    ], beda, { namaUnduh: 'judul-beda-bidang', namaLembar: 'Judul beda bidang' }));
+}
+
+export function render(wadah) {
+  const gambar = () => {
+    const s = ambil();
+    const input = el('input', { type: 'file', multiple: '', accept: '.xlsx,.xls,.csv', id: 'pilih-file', class: 'tersembunyi',
+      onchange: (e) => terimaFile([...e.target.files], gambar) });
+    const zona = el('label', { class: 'zona-unggah', for: 'pilih-file',
+      ondragover: (e) => { e.preventDefault(); zona.classList.add('aktif'); },
+      ondragleave: () => zona.classList.remove('aktif'),
+      ondrop: (e) => { e.preventDefault(); zona.classList.remove('aktif'); terimaFile([...e.dataTransfer.files], gambar); } },
+      el('strong', {}, 'Seret file ke sini'), el('span', {}, 'atau klik untuk memilih file (.xlsx). Bisa beberapa sekaligus.'),
+      el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review dari SIM Puspresnas.'));
+    const peringatan = [...(s.dataTim?.peringatan || []), ...(s.review?.peringatan || [])];
+    wadah.replaceChildren(...[
+      el('h2', {}, 'Unggah Data'),
+      zona, input,
+      pesanTerakhir.length ? el('ul', { class: 'pesan' }, pesanTerakhir.map((p) => el('li', { class: p.jenis }, p.teks))) : null,
+      el('h3', {}, 'Data yang sudah dimuat'),
+      daftarDimuat(s),
+      peringatan.length ? el('div', {}, el('h3', {}, 'Peringatan'), el('ul', { class: 'pesan' }, peringatan.map((p) => el('li', { class: 'peringatan' }, p)))) : null,
+      el('h3', {}, 'Laporan Pembersihan'),
+      laporanPembersihan(s.dataTim),
+      el('div', { class: 'aksi-bawah' },
+        el('button', { class: 'tombol bahaya', type: 'button', onclick: () => { pesanTerakhir = []; kosongkan(); gambar(); } }, 'Hapus semua data')),
+    ].filter(Boolean));
+  };
+  gambar();
+}

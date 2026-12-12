@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.sheetjs.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard Data PKM ITS</title>
+<link rel="modulepreload" href="https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs" integrity="sha384-Z4EKe5a5DXkOl0inZS9gbLhWC3oWGsUGEe39GJ62+77NMKyfNjPWtP1Ilgb1Jzzy" crossorigin="anonymous">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.esm.min.js" integrity="sha384-zFSgghxzsZb9AJVBNpznycb625rZHc/Y3MgVMM0vrdSmDaSvdFw75nRb+4nFvTSo" crossorigin="anonymous">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="kepala">
+  <div class="merek">
+    <span class="merek-judul">Dashboard Data PKM ITS</span>
+    <span class="merek-sub">Liga PKM · Simbelmawa · Pendanaan · PIMNAS</span>
+  </div>
+  <nav class="navigasi" aria-label="Halaman">
+    <a href="#ringkasan" data-rute="ringkasan">Ringkasan</a>
+    <a href="#unggah" data-rute="unggah">Unggah Data</a>
+    <a href="#liga" data-rute="liga">Liga</a>
+  </nav>
+</header>
+<main id="isi" class="isi" tabindex="-1"></main>
+<footer class="kaki">
+  <strong>Privasi:</strong> data diproses di browser Anda dan tidak dikirim ke mana pun. Menutup tab menghapus data dari memori.
+</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

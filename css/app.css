@@ -1,0 +1,57 @@
+:root {
+  --biru: #013880; --biru-muda: #1d6fd1; --biru-pucat: #e8f1fc; --emas: #f2b705;
+  --teks: #1d2433; --teks-redup: #5b6475; --garis: #d9dee8; --latar: #f6f8fb;
+  --hijau: #0a7a2f; --merah: #b00020; --kuning: #8a5a00;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--teks); background: var(--latar);
+}
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+.kepala { background: var(--biru); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 2rem; }
+.merek { display: flex; flex-direction: column; }
+.merek-judul { font-weight: 700; font-size: 1.15rem; letter-spacing: .01em; }
+.merek-sub { font-size: .8rem; opacity: .8; }
+.navigasi { display: flex; gap: .25rem; }
+.navigasi a { color: #fff; text-decoration: none; padding: .45rem .9rem; border-radius: 999px; font-weight: 500; }
+.navigasi a:hover { background: rgba(255,255,255,.12); }
+.navigasi a[aria-current] { background: #fff; color: var(--biru); }
+.isi { max-width: 1180px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+.isi:focus { outline: none; }
+h2 { color: var(--biru); margin: .5rem 0 1rem; }
+h3 { margin: 1.75rem 0 .6rem; font-size: 1.05rem; }
+.kaki { text-align: center; font-size: .85rem; color: var(--teks-redup); padding: 1.25rem 2rem 2rem; }
+.tombol { border: 1px solid var(--biru-muda); background: #fff; color: var(--biru-muda); border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font: inherit; }
+.tombol:hover { background: var(--biru-pucat); }
+.tombol.kecil { padding: .25rem .65rem; font-size: .85rem; }
+.tombol.bahaya { border-color: var(--merah); color: var(--merah); }
+.tombol.bahaya:hover { background: #fdecef; }
+.zona-unggah { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 2.2rem 1rem; border: 2px dashed var(--biru-muda); border-radius: 12px; background: #fff; cursor: pointer; text-align: center; }
+.zona-unggah.aktif, .zona-unggah:hover { background: var(--biru-pucat); }
+.zona-unggah .kecil { font-size: .85rem; color: var(--teks-redup); }
+.tersembunyi { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.pesan { list-style: none; padding: 0; margin: 1rem 0; }
+.pesan li { padding: .5rem .8rem; border-radius: 6px; margin-bottom: .35rem; font-size: .92rem; }
+.pesan .ok { background: #e7f5ec; color: var(--hijau); }
+.pesan .peringatan { background: #fff6e0; color: var(--kuning); }
+.pesan .galat { background: #fdecef; color: var(--merah); }
+.tabel-wadah { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: .6rem; }
+.tabel-wadah .aksi { display: flex; justify-content: flex-end; margin-bottom: .4rem; }
+.gulir { overflow: auto; max-height: 460px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--garis); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--biru-pucat); color: var(--biru); font-weight: 600; }
+td.angka { text-align: right; font-variant-numeric: tabular-nums; }
+.kosong { color: var(--teks-redup); font-style: italic; margin: .5rem; }
+.aksi-bawah { margin-top: 2rem; }
+.kartu-baris { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.kartu { background: #fff; border: 1px solid var(--garis); border-left: 5px solid var(--biru-muda); border-radius: 10px; padding: 1rem 1.1rem; }
+.kartu.redup { border-left-color: var(--garis); color: var(--teks-redup); }
+.kartu-label { font-size: .85rem; color: var(--teks-redup); }
+.kartu-nilai { font-size: 1.9rem; font-weight: 700; color: var(--biru); font-variant-numeric: tabular-nums; }
+.kartu.redup .kartu-nilai { color: var(--teks-redup); }
+.kartu-catatan { font-size: .8rem; color: var(--teks-redup); }
+.panel { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+.grafik { width: 100%; height: 360px; }
+.ajakan { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 2rem; text-align: center; }
+.ajakan a { color: var(--biru-muda); font-weight: 600; }
+@media (max-width: 640px) { .kepala, .isi { padding-left: 1rem; padding-right: 1rem; } }
