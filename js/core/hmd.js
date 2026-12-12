@@ -21,11 +21,16 @@ export function kodeHmd(nama, rujukan = RUJUKAN) {
   return null;
 }
 
-const angkaMurni = (v) => typeof v === 'number' || /^\s*\d+([.,]\d+)?\s*$/.test(String(v ?? ''));
+// "1.250" / "1,250" = seribu dua ratus lima puluh (pemisah ribuan); "12,5" = desimal
+const RIBUAN = /^\d{1,3}([.,]\d{3})+$/;
+const angkaMurni = (v) => (typeof v === 'number' ? Number.isInteger(v) : /^\s*(\d+|\d{1,3}([.,]\d{3})+)\s*$/.test(String(v ?? '')));
 function angkaPertama(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-  const m = String(v ?? '').match(/\d+([.,]\d+)?/);
-  return m ? Number(m[0].replace(',', '.')) : null;
+  const m = String(v ?? '').match(/\d+(?:[.,]\d+)*/);
+  if (!m) return null;
+  if (RIBUAN.test(m[0])) return Number(m[0].replace(/[.,]/g, ''));
+  const d = m[0].match(/^\d+(?:[.,]\d+)?/)[0];
+  return Number(d.replace(',', '.'));
 }
 const yaTidak = (v) => (/^\s*ya\b/i.test(String(v ?? '')) ? true : /^\s*tidak\b/i.test(String(v ?? '')) ? false : null);
 

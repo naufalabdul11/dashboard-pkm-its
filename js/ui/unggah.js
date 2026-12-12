@@ -47,11 +47,15 @@ export function prosesPdf(namaBerkas, halaman) {
     const p = parsePenilaian(halaman);
     if (!p.proposal.length) return { jenis: null, peringatan: [`"${namaBerkas}": tidak ada proposal yang terbaca dari PDF Hasil Penilaian ini. Data sebelumnya tidak diubah.`] };
     const lama = ambil().penilaian;
+    const gabung = lama && lama.tahun === p.tahun;
+    const peringatan = [...p.peringatan];
+    if (lama && !gabung) peringatan.push(`Hasil Penilaian PKM ${lama.tahun ?? '?'} (${lama.berkas}) diganti dengan PKM ${p.tahun ?? '?'} ("${namaBerkas}").`);
     // PDF pendanaan dan insentif dari Simbelmawa terpisah: gabungkan (NIM yang sama diganti)
-    const per = new Map([...(lama && lama.tahun === p.tahun ? lama.proposal : []), ...p.proposal].map((x) => [x.nim, x]));
-    const berkas = lama && lama.tahun === p.tahun ? `${lama.berkas}, ${namaBerkas}` : namaBerkas;
-    setel('penilaian', { berkas, tahun: p.tahun, proposal: [...per.values()], peringatan: p.peringatan });
-    return { jenis: 'penilaian', peringatan: p.peringatan };
+    const per = new Map([...(gabung ? lama.proposal : []), ...p.proposal].map((x) => [x.nim, x]));
+    const daftarBerkas = gabung ? lama.berkas.split(', ') : [];
+    if (!daftarBerkas.includes(namaBerkas)) daftarBerkas.push(namaBerkas);
+    setel('penilaian', { berkas: daftarBerkas.join(', '), tahun: p.tahun, proposal: [...per.values()], peringatan: [...(gabung ? lama.peringatan : []), ...peringatan] });
+    return { jenis: 'penilaian', peringatan };
   }
   const jenis = deteksiPdf(halaman);
   if (!jenis) {
@@ -87,8 +91,19 @@ export function prosesWorkbook(namaBerkas, sheets) {
   if (d.jenis === 'dataHmdTemplat' || d.jenis === 'dataHmdForm') {
     const jenis = d.jenis === 'dataHmdTemplat' ? 'templat' : 'form';
     const h = parseDataHmd(baris, jenis);
-    setel('dataHmd', { berkas: namaBerkas, sheet: d.sheet, jenis, hmd: h.hmd, peringatan: [...d.peringatan, ...h.peringatan] });
-    return { jenis: d.jenis, peringatan: [...d.peringatan, ...h.peringatan] };
+    const lama = ambil().dataHmd;
+    const peringatan = [...d.peringatan, ...h.peringatan];
+    if (jenis === 'form' && lama) {
+      // form tidak memuat nilai poin 1–2 dari panitia: pertahankan yang sudah ada
+      let n = 0;
+      for (const [kode, x] of Object.entries(h.hmd)) {
+        const l = lama.hmd[kode];
+        if (l && (l.poin1 !== null || l.poin2 !== null)) { x.poin1 = l.poin1; x.poin2 = l.poin2; n++; }
+      }
+      if (n) peringatan.push(`Nilai poin 1 dan 2 (panitia) untuk ${n} HMD dipertahankan dari Data HMD sebelumnya (${lama.berkas}).`);
+    }
+    setel('dataHmd', { berkas: namaBerkas, sheet: d.sheet, jenis, hmd: h.hmd, peringatan });
+    return { jenis: d.jenis, peringatan };
   }
   if (d.jenis === 'calonAkun') {
     const c = parseCalonAkun(baris);

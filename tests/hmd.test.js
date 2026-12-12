@@ -30,3 +30,12 @@ test('templat: poin di luar 0-1 menjadi null dengan peringatan, isian kosong tet
   benar(p.peringatan.some((w) => w.includes('HMTL')));
   sama(p.hmd.HMTB.mahasiswa, null);
 });
+test('form: angka dengan pemisah ribuan ("1.250", "1,250 orang") dibaca 1250 dan bilangan tak bulat ditandai', () => {
+  const f = [fx.formHeader,
+    ['t', 'p', 'Himatekk', 'r', '0', '1', 'x', '-', 'x', '1.250', 135, 7, 'Ya', ''],
+    ['t', 'p', 'HIMKA', 'r', '0', '1', 'x', '-', 'x', '1,250 orang', 145, 77, 'Ya', ''],
+    ['t', 'p', 'HMTL', 'r', '0', '1', 'x', '-', 'x', '12,5', 50, 5, 'Ya', '']];
+  const p = parseDataHmd(f, 'form');
+  sama([p.hmd.HIMATEKK.mahasiswa, p.hmd.HIMKA.mahasiswa, p.hmd.HMTL.mahasiswa], [1250, 1250, 12.5]);
+  sama([p.hmd.HIMATEKK.cek, p.hmd.HMTL.cek], [[], ['mahasiswa']]);
+});

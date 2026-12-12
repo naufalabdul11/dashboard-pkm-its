@@ -38,6 +38,10 @@ const mendapatDana = (B) => [...B.didanai.map((t) => ({ ...t, insentif: false })
 export function juaraUmum(B) {
   const pengecualian = [];
   const per = hitungPer(tanpaTakDikenal(mendapatDana(B), 'Tim', pengecualian), (t) => t.hmd);
+  for (const [hmd, ts] of per) {
+    const tanpa = ts.filter((t) => typeof t.nilaiLiga !== 'number').length;
+    if (tanpa) pengecualian.push(`${hmd}: ${tanpa} tim tanpa nilai Liga (tidak cocok ke tim Liga atau belum dinilai) — akumulasi nilai untuk pemecah seri tidak lengkap.`);
+  }
   const baris = [...per].map(([hmd, ts]) => ({ hmd, nilai: ts.length,
     rincian: { tim: ts.length, insentif: ts.filter((t) => t.insentif).length, akumulasiNilai: ts.reduce((s, t) => s + (t.nilaiLiga ?? 0), 0) } }));
   baris.sort((a, b) => b.nilai - a.nilai || b.rincian.akumulasiNilai - a.rincian.akumulasiNilai || urutNama(a, b));
@@ -47,12 +51,14 @@ export function juaraUmum(B) {
 /** 2. HMD tim terbanyak didanai tiap skema (8 skema pendanaan). */
 export function terbanyakPerSkema(B) {
   const pengecualian = [];
+  const tidakDikenal = B.didanai.filter((t) => !t.hmd || t.hmd === TIDAK_DIKENAL);
   const didanai = tanpaTakDikenal(B.didanai, 'Tim didanai', pengecualian);
   return Object.fromEntries(SKEMA_PENDANAAN.map((sk) => {
     const per = hitungPer(didanai.filter((t) => t.bidang === sk), (t) => t.hmd);
     const baris = [...per].map(([hmd, ts]) => ({ hmd, nilai: ts.length, rincian: { tim: ts.length } }));
     baris.sort((a, b) => b.nilai - a.nilai || urutNama(a, b));
-    return [sk, { peringkat: beriPeringkat(baris, (a, b) => a.nilai === b.nilai), pengecualian }];
+    // catatan (HMD tak dikenal) hanya untuk skema timnya, tidak diulang di tiap skema
+    return [sk, { peringkat: beriPeringkat(baris, (a, b) => a.nilai === b.nilai), pengecualian: pengecualian.filter((_, i) => tidakDikenal[i]?.bidang === sk) }];
   }));
 }
 

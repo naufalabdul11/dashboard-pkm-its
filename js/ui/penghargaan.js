@@ -53,7 +53,7 @@ function kelengkapan(s) {
 const kartuJuara = (peringkat, label = (x) => namaHmd(x.hmd), nilai = (x) => x.nilai) => el('div', { class: 'kartu-baris' },
   peringkat.filter((x) => x.peringkat <= 3).map((x) => kartu(GELAR[x.peringkat], label(x), `Nilai: ${typeof nilai(x) === 'number' ? dua(nilai(x)).toLocaleString('id-ID') : nilai(x)}`)));
 const pengecualian = (daftar) => (daftar.length
-  ? el('details', { class: 'pengecualian' }, el('summary', {}, `${daftar.length} catatan / data yang tidak ikut dihitung`), el('ul', {}, [...new Set(daftar)].map((p) => el('li', {}, p))))
+  ? el('details', { class: 'pengecualian' }, el('summary', {}, `${new Set(daftar).size} catatan / data yang tidak ikut dihitung`), el('ul', {}, [...new Set(daftar)].map((p) => el('li', {}, p))))
   : null);
 const bagian = (kunci, judul, keterangan, ...anak) => el('section', { 'data-kategori': kunci, class: 'kategori' }, el('h3', {}, judul), el('p', { class: 'catatan' }, keterangan), ...anak);
 
@@ -109,7 +109,7 @@ export function render(wadah) {
         mt.peringkat.map((x) => ({ peringkat: x.peringkat, hmd: namaHmd(x.hmd), mhs: x.nilai })), { namaUnduh: 'mahasiswa-terbanyak' }),
       pengecualian(mt.pengecualian)),
 
-    bagian('terkontributif', '4. HMD Terkontributif', 'Skor = [0,4 × (kuantitas ÷ kuantitas tertinggi) + 0,6 × kualitas] × 100. Kuantitas = proposal ber-akun Simbelmawa ÷ mahasiswa aktif; kualitas = total nilai Liga ÷ (700 × jumlah proposal).',
+    bagian('terkontributif', '4. HMD Terkontributif', 'Skor = [0,4 × (kuantitas ÷ kuantitas tertinggi) + 0,6 × kualitas] × 100. Kuantitas = proposal ber-akun Simbelmawa ÷ mahasiswa aktif; kualitas = total nilai Liga ÷ (700 × jumlah proposal ber-akun yang punya nilai Liga).',
       kartuJuara(tk.peringkat),
       tabel([{ kunci: 'peringkat', label: 'Peringkat' }, hmdKol, { kunci: 'proposal', label: 'Proposal ber-akun' }, { kunci: 'mahasiswa', label: 'Mahasiswa aktif' },
         { kunci: 'kuantitas', label: 'Kuantitas' }, { kunci: 'relatif', label: 'Kuantitas ÷ tertinggi' }, { kunci: 'total', label: 'Total nilai Liga' },

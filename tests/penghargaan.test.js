@@ -107,3 +107,15 @@ test('juaraUmum dan mahasiswaTerbanyak: tim insentif ikut dihitung sebagai menda
   sama(mahasiswaTerbanyak(B).peringkat.map((x) => [x.hmd, x.nilai]), [['HIMATEKTRO', 2]]);
   sama(terbanyakPerSkema(B).RE.peringkat.map((x) => x.hmd), ['HIMKA']);
 });
+test('juaraUmum: tim tanpa nilai Liga dilaporkan (akumulasi tidak lengkap)', () => {
+  const B = dasar();
+  B.didanai = [tim('HIMKA', 'RE', 600), tim('HMTF', 'RE', null)];
+  const r = juaraUmum(B);
+  benar(r.pengecualian.some((p) => p.includes('HMTF') && p.includes('nilai Liga')), r.pengecualian.join(' | '));
+});
+test('terbanyakPerSkema: catatan tidak digandakan per skema', () => {
+  const B = dasar();
+  B.didanai = [tim('Tidak dikenal', 'RE', 1)];
+  const r = terbanyakPerSkema(B);
+  sama(Object.values(r).flatMap((x) => x.pengecualian).length, 1);
+});

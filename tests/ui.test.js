@@ -348,3 +348,25 @@ test('penghargaan: Hasil Penilaian beda tahun dengan Data Tim diperingatkan', as
   d.remove();
   kosongkan();
 });
+test('unggah: dua PDF Hasil Penilaian tahun sama digabung; ulang berkas sama tidak menggandakan nama; beda tahun diperingatkan', () => {
+  kosongkan();
+  prosesPdf('a.pdf', fpn.penilaian);
+  prosesPdf('b.pdf', fpn.terpecah);
+  sama([ambil().penilaian.proposal.length, ambil().penilaian.berkas], [3, 'a.pdf, b.pdf']);
+  prosesPdf('a.pdf', fpn.penilaian);
+  sama(ambil().penilaian.berkas, 'a.pdf, b.pdf');
+  const lain = fpn.penilaian.map((h) => ({ ...h, butir: h.butir.map((b) => ({ ...b, s: b.s.replace('2024', '2025') })) }));
+  const r = prosesPdf('c.pdf', lain);
+  benar(r.peringatan.some((p) => p.includes('2024') && p.includes('2025')), r.peringatan.join(' | '));
+  sama(ambil().penilaian.tahun, 2025);
+  kosongkan();
+});
+test('unggah: form Data HMD setelah templat mempertahankan nilai poin 1–2 dengan peringatan', () => {
+  kosongkan();
+  prosesWorkbook('t.xlsx', { T: fh.templat });
+  const r = prosesWorkbook('f.xlsx', { F: fh.form });
+  sama(ambil().dataHmd.hmd.HIMATEKK.poin1, 0.7);
+  sama(ambil().dataHmd.hmd.HIMATEKK.mahasiswa, 250);
+  benar(r.peringatan.some((p) => p.includes('poin 1')), r.peringatan.join(' | '));
+  kosongkan();
+});
