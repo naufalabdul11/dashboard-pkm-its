@@ -3,6 +3,10 @@ local/
 .superpowers/
 *.xlsx
 *.xls
+*.xlsm
+*.xlsb
+*.csv
+*.ods
 *.pdf
 !demo/**
 __pycache__/
