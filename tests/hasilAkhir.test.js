@@ -65,3 +65,13 @@ test('rincianHasil: departemen dari NIM ketua di PDF, cadangan dari tim Liga, si
   sama(r.map((x) => [x.nama, x.didanai, x.insentif, x.pimnas]), [['Teknik Fisika', 1, 1, 0], ['Dept Liga', 1, 0, 0], ['Tidak dikenal', 1, 0, 0]]);
   sama(rincianHasil(hasil, perId, 'fakultas').find((x) => x.nama === 'INDSYS').didanai, 1);
 });
+test('prosesPdf: PDF berjenis benar tetapi tanpa tabel rekap ditolak dan tidak menimpa data', () => {
+  kosongkan();
+  prosesPdf('baik.pdf', fp.pendanaan);
+  const kosong = [{ butir: [{ s: 'Daftar Rekap Perguruan Tinggi Skema Pendanaan', x: 20, y: 50, w: 100 }], teks: 'Daftar Rekap Perguruan Tinggi Skema Pendanaan' }];
+  const h = prosesPdf('rusak.pdf', kosong);
+  sama(h.jenis, null);
+  benar(h.peringatan[0].includes('rusak.pdf'));
+  sama(ambil().pendanaan.berkas, 'baik.pdf');
+  kosongkan();
+});

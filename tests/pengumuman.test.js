@@ -50,3 +50,11 @@ test('pengumuman: grand total bertitik ribuan dan grand total dari lampiran daft
   const p = parsePengumuman('insentif', ins.map((h, i) => (i === 1 ? { ...h, butir: h.butir.filter((x) => !(x.y === 190)) } : h)));
   sama(p.grandTotal, { judul: null, dana: 3000000 });
 });
+test('pengumuman: peringatan bila jumlah rekap tidak sama dengan Grand Total, atau daftar judul PT kita tidak lengkap', () => {
+  const pend = fx.pendanaan.map((h) => ({ ...h, butir: h.butir.map((x) => (x.s === '31' && x.y === 160 ? { ...x, s: '30' } : x)) }));
+  const p = parsePengumuman('pendanaan', pend);
+  benar(p.peringatan.some((w) => w.includes('Grand Total')), JSON.stringify(p.peringatan));
+  benar(p.peringatan.some((w) => w.includes('27') && w.includes('1')), JSON.stringify(p.peringatan));
+  const ok = parsePengumuman('insentif', fx.insentif.map((h, i) => (i === 1 ? { ...h, butir: h.butir.filter((x) => x.y !== 190) } : h)));
+  benar(!ok.peringatan.some((w) => w.includes('Grand Total')), 'tanpa Grand Total judul: tidak ada peringatan Grand Total');
+});

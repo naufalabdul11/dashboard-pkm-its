@@ -165,6 +165,15 @@ export function parsePengumuman(jenis, halaman, kodePT = '002002') {
   }
   if (!halRekap) peringatan.push('Tabel rekap perguruan tinggi tidak ditemukan di PDF ini.');
   if (!halJudul) peringatan.push('Tabel daftar judul tidak ditemukan di PDF ini.');
-  if (halRekap && !rekap.some((r) => r.kodePT === kodePT)) peringatan.push(`Kode PT ${kodePT} tidak ditemukan di rekap.`);
+  const kita = rekap.find((r) => r.kodePT === kodePT);
+  if (halRekap && !kita) peringatan.push(`Kode PT ${kodePT} tidak ditemukan di rekap.`);
+  // pemeriksaan jumlah: menangkap baris yang hilang/tergeser saat membaca tabel PDF
+  const jumlahRekap = rekap.reduce((n, r) => n + r.total, 0);
+  if (grandTotal.judul !== null && grandTotal.judul !== jumlahRekap) {
+    peringatan.push(`Jumlah judul di rekap (${jumlahRekap}) tidak sama dengan Grand Total PDF (${grandTotal.judul}); periksa hasil pembacaan.`);
+  }
+  if (kita && halJudul && judulKita.length !== kita.total) {
+    peringatan.push(`Daftar judul PT kita berisi ${judulKita.length} baris, sedangkan rekap mencatat ${kita.total}; periksa hasil pembacaan.`);
+  }
   return { rekap, judulKita, grandTotal, peringatan };
 }

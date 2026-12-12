@@ -26,6 +26,10 @@ export function prosesPdf(namaBerkas, halaman) {
     return { jenis: null, peringatan: [`"${namaBerkas}": jenis PDF tidak dikenali. Gunakan PDF pengumuman skema pendanaan, skema insentif, atau peserta PIMNAS dari Kemdiktisaintek.`] };
   }
   const p = parsePengumuman(jenis, halaman, ambil().kodePT);
+  if (!p.rekap.length) {
+    // jangan menimpa unggahan sebelumnya yang benar dengan hasil kosong
+    return { jenis: null, peringatan: [`"${namaBerkas}": tabel rekap perguruan tinggi tidak terbaca dari PDF ini (mungkin hasil scan atau format berubah). Data sebelumnya tidak diubah.`] };
+  }
   setel(jenis, { berkas: namaBerkas, rekap: p.rekap, judulKita: p.judulKita, grandTotal: p.grandTotal, peringatan: p.peringatan, kodePT: ambil().kodePT });
   return { jenis, peringatan: p.peringatan };
 }
