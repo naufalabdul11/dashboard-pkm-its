@@ -32,3 +32,9 @@ test('barisTabel: butir bersebelahan tanpa jarak disambung tanpa spasi', () => {
 test('barisTabel: halaman tanpa header menghasilkan nol baris', () => {
   sama(barisTabel([{ butir: [{ s: 'Surat pengantar', x: 50, y: 100, w: 60 }, { s: '1', x: 28, y: 120, w: 4 }] }], fx.spek).baris, []);
 });
+test('barisTabel: baris TOTAL huruf kapital juga dikenali sebagai subtotal', () => {
+  const h = [{ butir: [...fx.halaman[0].butir.filter((x) => x.y < 140), { s: 'TOTAL', x: 43, y: 145, w: 20 }, { s: '9', x: 596, y: 145, w: 4 }] }];
+  const t = barisTabel(h, fx.spek);
+  sama(t.total.length, 1);
+  benar(!t.baris.some((r) => Object.values(r).join(' ').includes('TOTAL')));
+});

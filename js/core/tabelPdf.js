@@ -71,7 +71,7 @@ export function barisTabel(halaman, spek) {
       const nomor = sambung(sel[spek.kolomNomor] || []);
       if (/^\d+$/.test(nomor)) {
         segmen[segmen.length - 1].push({ r, sel, jangkar: true });
-      } else if (/\bTotal\b/.test(teksBaris(r))) {
+      } else if (/\btotal\b/i.test(teksBaris(r))) {
         total.push(Object.fromEntries(Object.entries(sel).map(([k, v]) => [k, sambung(v)])));
         segmen.push([]);
       } else {
