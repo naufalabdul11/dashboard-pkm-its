@@ -1,0 +1,76 @@
+// Membaca isi clipboard (tabel yang disalin dari Simbelmawa) menjadi baris tabel.
+// HTML didahulukan karena sel bermultibaris (mis. "NAMA - NIM" + prodi) tetap utuh; teks biasa sebagai cadangan.
+// HTML hanya diurai dengan DOMParser (dokumen terpisah, skrip tidak dijalankan) dan tidak pernah disisipkan ke halaman.
+
+const LABEL = ['No.', 'No', 'Pengusul', 'Judul', 'Isian identitas', 'Bidang', 'Status Submit', 'Validasi dosen', 'Validasi pimpinan',
+  'Skema', 'Laporan Kemajuan', 'Laporan Akhir', 'Validasi Dosen Pendamping', 'Aksi'].map((s) => s.toLowerCase());
+const BLOK = new Set(['DIV', 'P', 'LI', 'UL', 'OL', 'SECTION', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR']);
+
+const rapi = (s) => s.split('\n').map((x) => x.replace(/[ \t ]+/g, ' ').trim()).filter(Boolean).join('\n');
+const tampakHeader = (sel) => sel.filter((c) => LABEL.includes(c.trim().toLowerCase())).length >= 3;
+const awalTim = (c) => /^\d+\.?$/.test((c || '').trim());
+
+function teksSel(el) {
+  let s = '';
+  const jalan = (n) => {
+    if (n.nodeType === 3) { s += n.nodeValue; return; }
+    if (n.nodeType !== 1) return;
+    if (n.tagName === 'BR') { s += '\n'; return; }
+    if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+    const blok = BLOK.has(n.tagName);
+    if (blok) s += '\n';
+    n.childNodes.forEach(jalan);
+    if (blok) s += '\n';
+  };
+  el.childNodes.forEach(jalan);
+  return rapi(s);
+}
+
+function dariHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const tabel = [...doc.querySelectorAll('table')].find((t) => t.querySelector('td'));
+  if (!tabel) return null;
+  let kolom = null;
+  const baris = [];
+  for (const tr of tabel.querySelectorAll('tr')) {
+    const sel = [...tr.children].filter((c) => c.tagName === 'TD' || c.tagName === 'TH');
+    const isi = sel.map(teksSel);
+    if (!isi.some(Boolean)) continue;
+    const semuaTh = sel.every((c) => c.tagName === 'TH');
+    if (!kolom && !baris.length && (semuaTh || tampakHeader(isi))) { kolom = isi; continue; }
+    if (semuaTh || tampakHeader(isi)) continue; // header berulang
+    baris.push(isi);
+  }
+  return { kolom, baris };
+}
+
+function dariTeks(teks) {
+  const garis = String(teks || '').split(/\r?\n/);
+  let kolom = null;
+  const baris = [];
+  let kini = null;
+  for (const g of garis) {
+    if (!g.trim()) continue;
+    const sel = g.split('\t').map((c) => c.trim());
+    if (!kolom && !baris.length && tampakHeader(sel)) { kolom = sel; continue; }
+    if (awalTim(sel[0])) {
+      kini = sel;
+      baris.push(kini);
+    } else if (kini) {
+      // lanjutan sel bermultibaris: sel pertama menyambung sel terakhir, sisanya mengisi kolom berikutnya
+      const [pertama, ...sisa] = sel;
+      if (pertama) kini[kini.length - 1] = kini[kini.length - 1] ? `${kini[kini.length - 1]}\n${pertama}` : pertama;
+      kini.push(...sisa);
+    }
+  }
+  return { kolom, baris: baris.map((b) => b.map(rapi)) };
+}
+
+/** @returns {{kolom: string[]|null, baris: string[][]}} */
+export function bacaTempelan({ html, teks } = {}) {
+  if (html && /<table/i.test(html)) {
+    const h = dariHtml(html);
+    if (h && h.baris.length) return h;
+  }
+  return teks ? dariTeks(teks) : { kolom: null, baris: [] };
+}
