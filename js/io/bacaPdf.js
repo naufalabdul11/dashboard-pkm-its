@@ -6,7 +6,7 @@
  *   y diukur dari ATAS halaman.
  */
 export async function bacaPdf(sumber) {
-  const { pdfjs, pdfjsWorker, PDF_WORKER } = await import('../lib.js');
+  const { pdfjs, pdfjsWorker, PDF_WORKER } = await import('../libPdf.js');
   // pdf.js memakai "fake worker" di thread utama bila globalThis.pdfjsWorker tersedia.
   globalThis.pdfjsWorker ||= pdfjsWorker;
   pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER;

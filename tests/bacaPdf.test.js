@@ -15,3 +15,8 @@ test('bacaPdf: butir kosong dibuang', async () => {
   const h = await bacaPdf(buatPdfMini([{ teks: 'A', x: 10, y: 10 }, { teks: ' ', x: 20, y: 10 }]).buffer);
   benar(h.halaman[0].butir.every((x) => x.s.trim() !== ''));
 });
+test('lib: pustaka Excel/grafik tidak ikut memuat pdf.js (gangguan pdf.js tidak merusak Excel)', async () => {
+  const lib = await import('../js/lib.js');
+  benar(!('pdfjs' in lib) && !('pdfjsWorker' in lib), Object.keys(lib).join(','));
+  benar('XLSX' in lib && 'echarts' in lib);
+});
