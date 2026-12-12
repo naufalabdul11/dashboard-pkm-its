@@ -5,6 +5,8 @@ export const JENIS = {
   dataTim: { label: 'Data Tim (SIM Puspresnas)', wajib: ['ID Tim', 'Judul Luaran', 'Bidang Kompetisi'] },
   review: { label: 'Laporan Review (SIM Puspresnas)', wajib: ['Tim/Judul', 'Review Dosen', 'Nilai Rata-rata'] },
   calonAkun: { label: 'Pengumuman calon akun Simbelmawa (ITS)', wajib: ['Bidang PKM', 'Judul PKM', 'Nama Ketua', 'Departemen Ketua'] },
+  dataHmdTemplat: { label: 'Templat Data HMD (dashboard)', wajib: ['HMD', 'Mahasiswa aktif', 'Nilai poin 1 (0-1)'] },
+  dataHmdForm: { label: 'Form Data HMD (Google Form)', wajib: ['Nama HMD', 'Total jumlah mahasiswa aktif departemen'] },
 };
 
 const BATAS_BARIS_HEADER = 15;
