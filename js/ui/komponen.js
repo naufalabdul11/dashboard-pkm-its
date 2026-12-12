@@ -1,5 +1,5 @@
 // Komponen tampilan kecil. Semua teks dimasukkan lewat textContent (aman dari HTML sisipan).
-import { unduhExcel } from '../io/unduh.js';
+import { unduhExcel, unduhPng } from '../io/unduh.js';
 
 export function el(tag, atribut = {}, ...anak) {
   const e = document.createElement(tag);
@@ -32,4 +32,34 @@ export function kartu(label, nilai, catatan) {
     el('div', { class: 'kartu-label' }, label),
     el('div', { class: 'kartu-nilai' }, nilai === null ? '—' : fmt(nilai)),
     catatan ? el('div', { class: 'kartu-catatan' }, catatan) : null);
+}
+
+/** Grafik ECharts (dimuat saat elemen tampil) dengan tombol "Unduh PNG". */
+export function grafik(opsi, o = {}) {
+  const kanvas = el('div', { class: 'grafik', role: 'img', 'aria-label': o.label || 'Grafik' });
+  if (o.tinggi) kanvas.style.height = `${o.tinggi}px`;
+  let chart = null;
+  let memulai = null;
+  const tombol = o.namaUnduh
+    ? el('button', { class: 'tombol kecil', type: 'button', onclick: () => chart && unduhPng(chart, o.namaUnduh) }, 'Unduh PNG')
+    : null;
+  const ro = new ResizeObserver(() => {
+    if (!kanvas.isConnected || !kanvas.clientWidth) return;
+    if (chart) { chart.resize(); return; }
+    memulai ||= import('../lib.js').then(({ echarts }) => {
+      chart = echarts.init(kanvas, null, { renderer: 'canvas' });
+      chart.setOption(opsi);
+    });
+  });
+  ro.observe(kanvas);
+  return el('div', { class: 'panel' }, tombol ? el('div', { class: 'aksi' }, tombol) : null, kanvas);
+}
+
+export function ajakan(teks, tautan, labelTautan) {
+  return el('div', { class: 'ajakan' }, el('p', {}, teks), el('a', { href: tautan }, labelTautan));
+}
+
+/** replaceChildren yang mengabaikan null/false. */
+export function isi(wadah, ...anak) {
+  wadah.replaceChildren(...anak.flat(Infinity).filter(Boolean));
 }

@@ -1,4 +1,50 @@
-// Diisi pada Task 9.
+// Halaman Liga: rincian per bidang, departemen ketua, dan fakultas.
+import { ambil } from '../state.js';
+import { gabungTim, rincian } from '../core/agregasi.js';
+import { el, tabel, grafik, ajakan, isi } from './komponen.js';
+
+const BAGIAN = [
+  { kunci: 'bidang', judul: 'Per bidang', kolom: 'Bidang', berkas: 'rincian-bidang' },
+  { kunci: 'departemen', judul: 'Per departemen (departemen ketua)', kolom: 'Departemen', berkas: 'rincian-departemen' },
+  { kunci: 'fakultas', judul: 'Per fakultas', kolom: 'Fakultas', berkas: 'rincian-fakultas' },
+];
+
+function opsiBatang(baris, adaReview) {
+  const nama = baris.map((b) => b.nama).reverse();
+  const seri = [{ name: 'Pendaftar (bersih)', type: 'bar', data: baris.map((b) => b.pendaftar).reverse(), itemStyle: { color: '#1d6fd1' } }];
+  if (adaReview) seri.push({ name: 'Nilai ≥ 300', type: 'bar', data: baris.map((b) => b.minimal300).reverse(), itemStyle: { color: '#f2b705' } });
+  return {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { top: 0 },
+    grid: { left: 8, right: 24, top: 32, bottom: 8, containLabel: true },
+    xAxis: { type: 'value' },
+    yAxis: { type: 'category', data: nama, axisLabel: { width: 220, overflow: 'truncate' } },
+    series: seri,
+  };
+}
+
 export function render(wadah) {
-  wadah.textContent = 'Halaman ini sedang disiapkan.';
+  const s = ambil();
+  if (!s.dataTim) {
+    isi(wadah, el('h2', {}, 'Liga PKM'), ajakan('Belum ada data. Unggah Data Tim (dan Laporan Review) terlebih dahulu.', '#unggah', 'Buka halaman Unggah Data →'));
+    return;
+  }
+  const adaReview = Boolean(s.review);
+  const tim = gabungTim(s.dataTim.bersih, s.review?.tim ?? null);
+  isi(wadah,
+    el('h2', {}, 'Liga PKM'),
+    el('p', {}, `${s.dataTim.bersih.length.toLocaleString('id-ID')} tim bersih. Departemen dan fakultas mengikuti departemen ketua tim.`),
+    adaReview ? null : el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' }, 'Laporan Review belum diunggah: departemen, fakultas, dan nilai belum bisa dihitung.')),
+    BAGIAN.map((b) => {
+      const baris = rincian(tim, b.kunci);
+      return [
+        el('h3', {}, b.judul),
+        grafik(opsiBatang(baris, adaReview), { namaUnduh: b.berkas, label: `Grafik ${b.judul.toLowerCase()}`, tinggi: Math.max(280, baris.length * 26 + 80) }),
+        tabel([
+          { kunci: 'nama', label: b.kolom }, { kunci: 'pendaftar', label: 'Pendaftar (bersih)' },
+          { kunci: 'bernilai', label: 'Bernilai' }, { kunci: 'minimal300', label: 'Nilai ≥ 300' },
+          { kunci: 'persen300', label: '% ≥ 300 dari bernilai' },
+        ], baris, { namaUnduh: b.berkas, namaLembar: b.judul }),
+      ];
+    }));
 }
