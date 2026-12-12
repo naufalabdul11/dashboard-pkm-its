@@ -94,3 +94,46 @@ export function lulus300(t) {
  *   anggota: {nrp: string, nama: string, departemen: string}[], ketua: object|null, pembimbing: object|null,
  *   reviewDosen: {nama: string, nilai: number|null, catatan: string}[], reviewKsn: object[], nilaiRata: number|null}} TimReview
  */
+
+/**
+ * Progres review per dosen (docs/aturan-2025.md (e)). Masukan: TimGabung (tim bersih + review).
+ * @returns {{dosen: {nama: string, tugas: number, sudah: number, belum: number, belumUnggah: number, persen: number}[], tanpaReviewer: number}}
+ */
+export function progresDosen(tim) {
+  const m = new Map();
+  let tanpaReviewer = 0;
+  for (const t of tim) {
+    const rv = t.review;
+    if (!rv || rv.reviewDosen.length === 0) { tanpaReviewer++; continue; }
+    for (const r of rv.reviewDosen) {
+      const nama = normTeks(r.nama);
+      if (!m.has(nama)) m.set(nama, { nama, tugas: 0, sudah: 0, belum: 0, belumUnggah: 0, persen: 0 });
+      const d = m.get(nama);
+      d.tugas++;
+      if (typeof r.nilai === 'number' && r.nilai > 0) d.sudah++;
+      else {
+        d.belum++;
+        if (rv.statusUpload !== 'SUDAH') d.belumUnggah++;
+      }
+    }
+  }
+  const dosen = [...m.values()];
+  for (const d of dosen) d.persen = Math.round((d.sudah / d.tugas) * 1000) / 10;
+  dosen.sort((a, b) => a.persen - b.persen || b.tugas - a.tugas || a.nama.localeCompare(b.nama, 'id'));
+  return { dosen, tanpaReviewer };
+}
+
+/**
+ * Tim dengan selisih nilai antar-reviewer dosen > batas (hanya nilai > 0, minimal 2 nilai).
+ * @returns {{id: string, judul: string, bidang: string|null, nilai: number[], selisih: number, nilaiRata: number|null}[]}
+ */
+export function selisihNilai(tim, batas = 100) {
+  const hasil = [];
+  for (const t of tim) {
+    const nilai = (t.review?.reviewDosen || []).map((r) => r.nilai).filter((n) => typeof n === 'number' && n > 0);
+    if (nilai.length < 2) continue;
+    const selisih = Math.max(...nilai) - Math.min(...nilai);
+    if (selisih > batas) hasil.push({ id: t.id, judul: t.judul, bidang: t.bidang, nilai, selisih, nilaiRata: t.review.nilaiRata });
+  }
+  return hasil.sort((a, b) => b.selisih - a.selisih || a.judul.localeCompare(b.judul, 'id'));
+}
