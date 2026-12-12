@@ -26,6 +26,14 @@ export function cariDepartemen(nama, rujukan = RUJUKAN) {
   return r ? { departemen: r.departemen, fakultas: r.fakultas, hmd: r.hmd } : null;
 }
 
+/** Departemen dari nama prodi ("S1 Teknik Elektro", "S.Tr. Teknik Rekayasa Otomasi"); null bila tidak dikenal. */
+export function departemenDariProdi(prodi, rujukan = RUJUKAN) {
+  const p = normTeks(prodi);
+  if (!p) return null;
+  const tanpaJenjang = p.replace(/^(S1|S-1|S2|S3|D3|D4|S\.Tr\.)\s+/i, '');
+  return cariDepartemen(p, rujukan) || cariDepartemen(tanpaJenjang, rujukan);
+}
+
 /**
  * Departemen dari 4 digit awal NRP/NIM lewat tabel kode prodi (dipakai untuk ketua di PDF pengumuman).
  * @returns {{departemen: string, fakultas: string, hmd: string} | null}
@@ -34,7 +42,5 @@ export function departemenDariNrp(nrp, kodeNrp = KODE_NRP, rujukan = RUJUKAN) {
   const awal = normTeks(nrp).slice(0, 4);
   if (!/^\d{4}$/.test(awal)) return null;
   const k = kodeNrp.find((x) => x.kode === awal);
-  if (!k) return null;
-  const tanpaJenjang = normTeks(k.prodi).replace(/^(S1|S-1|S2|S3|D3|D4|S\.Tr\.)\s+/i, '');
-  return cariDepartemen(k.prodi, rujukan) || cariDepartemen(tanpaJenjang, rujukan);
+  return k ? departemenDariProdi(k.prodi, rujukan) : null;
 }

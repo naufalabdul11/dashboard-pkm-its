@@ -241,3 +241,57 @@ test('liga: kolom Didanai, Insentif, PIMNAS', async () => {
   d.remove();
   kosongkan();
 });
+import * as ft from './fixtures/tempelan.js';
+import { prosesTempelan } from '../js/ui/unggah.js';
+import { setelTenggat } from '../js/state.js';
+
+test('simbelmawa: tanpa tempelan menampilkan ajakan', async () => {
+  kosongkan();
+  const d = await gambar('../js/ui/simbelmawa.js');
+  benar(d.querySelector('a[href="#unggah"]'));
+  d.remove();
+});
+test('simbelmawa: kartu tahap, tenggat kosong, tim tertinggal', async () => {
+  kosongkan();
+  prosesTempelan({ html: ft.htmlUsulan });
+  const d = await gambar('../js/ui/simbelmawa.js');
+  sama(nilaiKartu(d), ['3', '2', '2', '2', '1', '—']);
+  const t = d.querySelector('#tabel-tertinggal');
+  sama(t.querySelectorAll('tbody tr').length, 2);
+  benar(t.textContent.includes('Harap melengkapi luaran'));
+  benar(t.textContent.includes('Teknik Elektro'), 'departemen dari NIM');
+  benar(d.querySelectorAll('.grafik').length >= 1);
+  d.remove();
+  kosongkan();
+});
+test('simbelmawa: tenggat lewat dan tenggat mendatang', async () => {
+  kosongkan();
+  prosesTempelan({ html: ft.htmlUsulan });
+  setelTenggat('2020-01-01T00:00');
+  let d = await gambar('../js/ui/simbelmawa.js');
+  sama(nilaiKartu(d)[5], 'Tenggat terlewat');
+  d.remove();
+  const besok = new Date(Date.now() + 26 * 3600000 + 60000);
+  const pad = (n) => String(n).padStart(2, '0');
+  setelTenggat(`${besok.getFullYear()}-${pad(besok.getMonth() + 1)}-${pad(besok.getDate())}T${pad(besok.getHours())}:${pad(besok.getMinutes())}`);
+  d = await gambar('../js/ui/simbelmawa.js');
+  sama(nilaiKartu(d)[5], '1 hari 2 jam');
+  d.remove();
+  kosongkan();
+});
+test('simbelmawa: bagian pelaporan', async () => {
+  kosongkan();
+  prosesTempelan({ html: ft.htmlPelaporan });
+  const d = await gambar('../js/ui/simbelmawa.js');
+  sama(d.querySelectorAll('#tabel-pelaporan-belum tbody tr').length, 1);
+  d.remove();
+  kosongkan();
+});
+test('ringkasan: kartu akun dari tempelan', async () => {
+  kosongkan();
+  prosesTempelan({ html: ft.htmlUsulan });
+  const d = await gambar('../js/ui/ringkasan.js');
+  sama(nilaiKartu(d)[5], '3');
+  d.remove();
+  kosongkan();
+});
