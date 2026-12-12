@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tes — Dashboard PKM ITS</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; }
+  .ok { color: #0a7a2f; } .gagal { color: #b00020; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Tes Dashboard PKM ITS</h1>
+<div id="hasil">Menjalankan…</div>
+<script type="module">
+  const BERKAS_TES = [
+    './runner.test.js',
+  ];
+  const el = document.getElementById('hasil');
+  let runner;
+  try {
+    runner = await import('./runner.js');
+  } catch (e) {
+    el.innerHTML = `<pre class="gagal">Gagal memuat runner.js: ${e.message}\nLULUS: 0\nGAGAL: 1</pre>`;
+    window.__HASIL = { lulus: 0, gagal: 1, detail: [{ nama: 'muat runner.js', ok: false, pesan: e.message }] };
+    throw e;
+  }
+  for (const berkas of BERKAS_TES) {
+    try { await import(berkas); }
+    catch (e) { runner.test(`muat ${berkas}`, () => { throw e; }); }
+  }
+  await runner.jalankan(el);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Data asli dan file lokal — JANGAN di-commit
+local/
+.superpowers/
+*.xlsx
+*.xls
+*.pdf
+!demo/**
+__pycache__/
