@@ -1,5 +1,5 @@
 // Penyimpanan data di memori. Tidak ada yang disimpan ke disk atau dikirim ke mana pun.
-const awal = () => ({ dataTim: null, review: null });
+const awal = () => ({ dataTim: null, review: null, calonAkun: null });
 let data = awal();
 const pelanggan = new Set();
 
@@ -9,7 +9,7 @@ export function ambil() {
   return data;
 }
 
-/** Ganti data satu jenis ('dataTim' | 'review'). Data jenis yang sama selalu diganti, tidak ditambah. */
+/** Ganti data satu jenis ('dataTim' | 'review' | 'calonAkun'). Data jenis yang sama selalu diganti, tidak ditambah. */
 export function setel(jenis, isi) {
   if (!(jenis in data)) throw new Error(`Jenis data tidak dikenal: ${jenis}`);
   data = { ...data, [jenis]: isi };

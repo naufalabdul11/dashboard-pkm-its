@@ -8,7 +8,7 @@ export const TIDAK_DIKENAL = 'Tidak dikenal';
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 
 /** Gabungkan tim bersih dengan data review (kunci: ID Tim); departemen dari ketua. */
-export function gabungTim(bersih, review, rujukan = RUJUKAN) {
+export function gabungTim(bersih, review, rujukan = RUJUKAN, calonCocokIds = null) {
   const perId = new Map((review || []).map((t) => [t.id, t]));
   return (bersih || []).map((t) => {
     const rv = perId.get(t.id) || null;
@@ -19,6 +19,7 @@ export function gabungTim(bersih, review, rujukan = RUJUKAN) {
       departemen: d?.departemen ?? TIDAK_DIKENAL,
       fakultas: d?.fakultas ?? TIDAK_DIKENAL,
       hmd: d?.hmd ?? TIDAK_DIKENAL,
+      calonAkun: calonCocokIds ? calonCocokIds.has(t.id) : false,
     };
   });
 }
@@ -35,7 +36,7 @@ export function departemenTakDikenal(bersih, review, rujukan = RUJUKAN) {
 }
 
 /** @returns {{kunci: string, label: string, nilai: number|null}[]} */
-export function hitungFunnel({ mentah, bersih, review }) {
+export function hitungFunnel({ mentah, bersih, review, calon }) {
   let nBernilai = null;
   let n300 = null;
   if (bersih && review) {
@@ -49,6 +50,7 @@ export function hitungFunnel({ mentah, bersih, review }) {
     { kunci: 'bersih', label: 'Setelah pembersihan', nilai: bersih ? bersih.length : null },
     { kunci: 'bernilai', label: 'Bernilai', nilai: nBernilai },
     { kunci: 'minimal300', label: 'Nilai ≥ 300', nilai: n300 },
+    { kunci: 'calonAkun', label: 'Calon akun Simbelmawa', nilai: calon ? calon.length : null },
   ];
 }
 
@@ -60,17 +62,18 @@ const namaKelompok = (t, kunci) => {
 /**
  * @param {ReturnType<typeof gabungTim>} tim
  * @param {'bidang'|'departemen'|'fakultas'} kunci
- * @returns {{nama: string, pendaftar: number, bernilai: number, minimal300: number, persen300: number}[]}
+ * @returns {{nama: string, pendaftar: number, bernilai: number, minimal300: number, persen300: number, calonAkun: number}[]}
  */
 export function rincian(tim, kunci) {
   const m = new Map();
   for (const t of tim) {
     const nama = namaKelompok(t, kunci);
-    if (!m.has(nama)) m.set(nama, { nama, pendaftar: 0, bernilai: 0, minimal300: 0, persen300: 0 });
+    if (!m.has(nama)) m.set(nama, { nama, pendaftar: 0, bernilai: 0, minimal300: 0, persen300: 0, calonAkun: 0 });
     const r = m.get(nama);
     r.pendaftar++;
     if (bernilai(t.review)) r.bernilai++;
     if (lulus300(t.review)) r.minimal300++;
+    if (t.calonAkun) r.calonAkun++;
   }
   const hasil = [...m.values()];
   for (const r of hasil) r.persen300 = r.bernilai ? Math.round((r.minimal300 / r.bernilai) * 1000) / 10 : 0;

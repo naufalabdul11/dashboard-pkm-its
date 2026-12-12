@@ -4,6 +4,7 @@ import { normTeks } from './teks.js';
 export const JENIS = {
   dataTim: { label: 'Data Tim (SIM Puspresnas)', wajib: ['ID Tim', 'Judul Luaran', 'Bidang Kompetisi'] },
   review: { label: 'Laporan Review (SIM Puspresnas)', wajib: ['Tim/Judul', 'Review Dosen', 'Nilai Rata-rata'] },
+  calonAkun: { label: 'Pengumuman calon akun Simbelmawa (ITS)', wajib: ['Bidang PKM', 'Judul PKM', 'Nama Ketua', 'Departemen Ketua'] },
 };
 
 const BATAS_BARIS_HEADER = 15;
@@ -32,14 +33,17 @@ export function jenisSheet(baris) {
  */
 export function deteksiWorkbook(sheets) {
   let hasil = { jenis: null, sheet: null, peringatan: [] };
+  const takDikenal = [];
   for (const [nama, baris] of Object.entries(sheets || {})) {
     const jenis = jenisSheet(baris);
-    if (!jenis) continue;
+    if (!jenis) { takDikenal.push(nama); continue; }
     if (!hasil.sheet) {
       hasil = { jenis, sheet: nama, peringatan: [] };
     } else {
       hasil.peringatan.push(`Sheet "${nama}" juga berformat ${JENIS[jenis].label} dan diabaikan; yang dipakai sheet "${hasil.sheet}".`);
     }
   }
+  // Pengumuman calon akun sering memuat lampiran lain; sebutkan supaya pengguna tahu.
+  if (hasil.jenis === 'calonAkun') takDikenal.forEach((n) => hasil.peringatan.push(`Sheet "${n}" tidak dikenali dan diabaikan.`));
   return hasil;
 }
