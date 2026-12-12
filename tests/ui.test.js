@@ -58,3 +58,25 @@ test('liga: tanpa Data Tim menampilkan ajakan', async () => {
   benar(d.querySelector('a[href="#unggah"]'));
   d.remove();
 });
+test('ringkasan: review tanpa satu pun tim bernilai tidak crash', async () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  const nol = review.map((r, i) => (i >= 2 && r[1] ? r.map((c, j) => (j === 16 ? 0 : c)) : r));
+  prosesWorkbook('r.xlsx', { R: nol });
+  const d = await gambar('../js/ui/ringkasan.js');
+  sama(nilaiKartu(d), ['11', '8', '0', '0']);
+  benar(!d.textContent.includes('gagal'));
+  d.remove();
+  kosongkan();
+});
+
+test('liga: departemen tak dikenal diperingatkan dengan namanya', async () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  prosesWorkbook('r.xlsx', { R: review });
+  const d = await gambar('../js/ui/liga.js');
+  benar(d.textContent.includes('Departemen Contoh Satu'), 'nama departemen tak dikenal harus muncul');
+  benar(d.textContent.includes('js/data/rujukan.js'));
+  d.remove();
+  kosongkan();
+});

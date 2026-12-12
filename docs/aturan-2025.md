@@ -7,7 +7,7 @@ Dokumen ini hanya berisi aturan dan angka, tanpa data pribadi.
 
 Sebuah tim dianggap uji coba jika **seluruh judulnya** berbentuk kata yang diawali `test`
 (tanpa membedakan huruf besar/kecil), diikuti paling banyak 2 kata lain.
-Ekspresi reguler: `^\s*test\w*(\s+\w+){0,2}\s*$` (case-insensitive).
+Ekspresi reguler: `^\s*test\w*(\s+\w+){0,2}\s*$` (case-insensitive; `\w` hanya huruf/angka ASCII dan garis bawah, sama di JS dan Python).
 
 Contoh yang dibuang: "Testtt", "test upload", "TEST2 part 1", "Test 2".
 Contoh yang **tidak** dibuang: "Strip Test Biosensor …" (tidak diawali "test"),

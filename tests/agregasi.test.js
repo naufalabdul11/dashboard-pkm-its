@@ -4,7 +4,7 @@ import { review } from './fixtures/review.js';
 import { parseDataTim } from '../js/core/dataTim.js';
 import { bersihkan } from '../js/core/bersih.js';
 import { parseReview } from '../js/core/review.js';
-import { hitungFunnel, gabungTim, rincian, TIDAK_DIKENAL } from '../js/core/agregasi.js';
+import { hitungFunnel, gabungTim, rincian, TIDAK_DIKENAL, departemenTakDikenal } from '../js/core/agregasi.js';
 
 const p = parseDataTim(dataTim);
 const b = bersihkan(p.tim);
@@ -52,4 +52,9 @@ test('rincian per fakultas: urut menurun dan persen 0 bila belum bernilai', () =
   const rf = rincian(gabungTim(b.bersih, r.tim, RJ), 'fakultas');
   sama(rf.map((x) => x.nama), ['Fakultas A', 'Fakultas B', TIDAK_DIKENAL]);
   sama(rf.find((x) => x.nama === TIDAK_DIKENAL).persen300, 0);
+});
+
+test('departemen tak dikenal: nama asli dan jumlah tim disebutkan', () => {
+  sama(departemenTakDikenal(b.bersih, r.tim, RJ), [{ nama: 'Departemen Contoh Dua', jumlah: 1 }]);
+  sama(departemenTakDikenal(b.bersih, null, RJ), []);
 });

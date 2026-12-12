@@ -22,7 +22,14 @@ BERKAS_DAFTAR = FASE1 / "Rekap Pendaftar Liga PKM 2025.xlsx"
 BERKAS_REVIEW = FASE1 / "RANKING LIGA.xlsx"
 
 # --- aturan (harus identik dengan js/core) -------------------------------------
-RE_UJI = re.compile(r"\s*test\w*(\s+\w+){0,2}\s*", re.IGNORECASE)
+# \w di JS hanya ASCII; \s di keduanya mencakup spasi Unicode.
+RE_UJI = re.compile(r"\s*test[A-Za-z0-9_]*(\s+[A-Za-z0-9_]+){0,2}\s*", re.IGNORECASE)
+
+# port persis dari js/core/bidang.js
+BIDANG_KUNCI = [("RE", "riset eksakta"), ("RSH", "riset sosial humaniora"), ("K", "kewirausahaan"),
+                ("PM", "pengabdian"), ("PI", "penerapan"), ("KC", "karsa cipta"), ("KI", "karya inovatif"),
+                ("VGK", "video gagasan"), ("GFT", "gagasan futuristik"), ("AI", "artikel ilmiah")]
+KODE = {k for k, _ in BIDANG_KUNCI}
 
 
 def norm_teks(s):
@@ -31,6 +38,21 @@ def norm_teks(s):
 
 def norm_judul(s):
     return norm_teks(s).lower()
+
+
+def norm_bidang(nama):
+    t = norm_teks(nama)
+    if not t:
+        return None
+    besar = t.upper()
+    m = re.search(r"\[\s*PKM[-\s]?([A-Z]+)\s*\]", besar)
+    if m and m.group(1) in KODE:
+        return m.group(1)
+    m = re.fullmatch(r"(?:PKM[-\s]?)?([A-Z]+)", besar)
+    if m and m.group(1) in KODE:
+        return m.group(1)
+    kecil = t.lower()
+    return next((k for k, kunci in BIDANG_KUNCI if kunci in kecil), None)
 
 
 def uji_coba(judul):
@@ -61,7 +83,8 @@ def baca_data_tim():
     for r in it:
         if not r or all(norm_teks(c) == "" for c in r):
             continue
-        out.append({"id": r[ix["ID Tim"]], "judul": r[ix["Judul Luaran"]], "bidang": norm_teks(r[ix["Bidang Kompetisi"]])})
+        asli = norm_teks(r[ix["Bidang Kompetisi"]])
+        out.append({"id": r[ix["ID Tim"]], "judul": r[ix["Judul Luaran"]], "bidangAsli": asli, "kode": norm_bidang(asli)})
     return out, wb
 
 
@@ -87,10 +110,11 @@ def main():
     tanpa_uji = [t for t in mentah if not uji_coba(t["judul"])]
     kelompok = collections.OrderedDict()
     for t in tanpa_uji:
-        kelompok.setdefault((norm_judul(t["judul"]), t["bidang"]), []).append(t)
+        kelompok.setdefault((norm_judul(t["judul"]), t["kode"] or "?" + t["bidangAsli"]), []).append(t)
     duplikat = [t for g in kelompok.values() for t in g[1:]]
     id_dup = {t["id"] for t in duplikat}
-    bersih = [t for t in tanpa_uji if t["id"] not in id_dup]
+    baris_dup = {id(t) for t in duplikat}  # per baris, sama seperti JS (ID ganda tidak ikut terbuang)
+    bersih = [t for t in tanpa_uji if id(t) not in baris_dup]
 
     # bandingkan dengan olahan manual
     def ids(sh):
@@ -111,7 +135,7 @@ def main():
     bernilai = [t for t in rv if (t["rata"] or 0) > 0]
     minimal300 = [t for t in bernilai if t["rata"] >= 300]
 
-    per_bidang = collections.Counter(t["bidang"] for t in bersih)
+    per_kode = collections.Counter(t["kode"] or "?" for t in bersih)
     per_dept = collections.Counter(review[t["id"]]["dept_ketua"] if t["id"] in review else "" for t in bersih)
 
     acuan = {
@@ -121,7 +145,7 @@ def main():
         "setelahDuplikat": len(bersih),
         "bernilai": len(bernilai),
         "minimal300": len(minimal300),
-        "perBidangBersih": dict(sorted(per_bidang.items())),
+        "perKodeBidangBersih": dict(sorted(per_kode.items())),
         "perDepartemenKetuaBersih": dict(sorted(per_dept.items())),
         "idUjiCoba": sorted(t["id"] for t in uji),
         "idDuplikat": sorted(id_dup),

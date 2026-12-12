@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "local" / "config.json"
 HOST, PORT = "127.0.0.1", 8000
+HOST_SAH = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}  # tolak Host lain (cegah DNS rebinding)
 
 
 def folder_asli():
@@ -29,6 +30,20 @@ def folder_asli():
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def _host_sah(self):
+        if (self.headers.get("Host") or "").lower() in HOST_SAH:
+            return True
+        self.send_error(403, "Host tidak diizinkan")
+        return False
+
+    def do_GET(self):
+        if self._host_sah():
+            super().do_GET()
+
+    def do_HEAD(self):
+        if self._host_sah():
+            super().do_HEAD()
 
     def translate_path(self, path):
         path = urllib.parse.unquote(urllib.parse.urlsplit(path).path)

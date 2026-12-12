@@ -1,6 +1,6 @@
 // Halaman Liga: rincian per bidang, departemen ketua, dan fakultas.
 import { ambil } from '../state.js';
-import { gabungTim, rincian } from '../core/agregasi.js';
+import { gabungTim, rincian, departemenTakDikenal } from '../core/agregasi.js';
 import { el, tabel, grafik, ajakan, isi } from './komponen.js';
 
 const BAGIAN = [
@@ -35,6 +35,14 @@ export function render(wadah) {
     el('h2', {}, 'Liga PKM'),
     el('p', {}, `${s.dataTim.bersih.length.toLocaleString('id-ID')} tim bersih. Departemen dan fakultas mengikuti departemen ketua tim.`),
     adaReview ? null : el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' }, 'Laporan Review belum diunggah: departemen, fakultas, dan nilai belum bisa dihitung.')),
+    (() => {
+      const tak = departemenTakDikenal(s.dataTim.bersih, s.review?.tim ?? null);
+      if (!tak.length) return null;
+      return el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' },
+        `Departemen ketua yang belum ada di tabel rujukan (dihitung sebagai "Tidak dikenal"): `,
+        tak.map((d) => `${d.nama} (${d.jumlah} tim)`).join('; '),
+        '. Tambahkan namanya ke js/data/rujukan.js.'));
+    })(),
     BAGIAN.map((b) => {
       const baris = rincian(tim, b.kunci);
       return [

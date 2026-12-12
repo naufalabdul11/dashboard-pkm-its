@@ -23,6 +23,17 @@ export function gabungTim(bersih, review, rujukan = RUJUKAN) {
   });
 }
 
+/** Nama departemen ketua (apa adanya) yang tidak ada di tabel rujukan, beserta jumlah tim bersih. */
+export function departemenTakDikenal(bersih, review, rujukan = RUJUKAN) {
+  const perId = new Map((review || []).map((t) => [t.id, t]));
+  const m = new Map();
+  for (const t of bersih || []) {
+    const nama = perId.get(t.id)?.ketua?.departemen;
+    if (nama && !cariDepartemen(nama, rujukan)) m.set(nama, (m.get(nama) || 0) + 1);
+  }
+  return [...m].map(([nama, jumlah]) => ({ nama, jumlah })).sort((a, b) => b.jumlah - a.jumlah || a.nama.localeCompare(b.nama, 'id'));
+}
+
 /** @returns {{kunci: string, label: string, nilai: number|null}[]} */
 export function hitungFunnel({ mentah, bersih, review }) {
   let nBernilai = null;

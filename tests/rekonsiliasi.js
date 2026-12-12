@@ -45,8 +45,9 @@ async function main() {
   cek('idDuplikat (himpunan)', b.dibuang.filter((d) => d.alasan === 'duplikat').map((d) => d.tim.id).sort(), acuan.idDuplikat);
 
   const perBidang = {};
-  for (const t of b.bersih) perBidang[t.bidangAsli] = (perBidang[t.bidangAsli] || 0) + 1;
-  for (const k of Object.keys(acuan.perBidangBersih)) cek(`bidang: ${k}`, perBidang[k] ?? 0, acuan.perBidangBersih[k]);
+  for (const t of b.bersih) perBidang[t.bidang ?? '?'] = (perBidang[t.bidang ?? '?'] || 0) + 1;
+  cek('kode bidang (himpunan)', Object.keys(perBidang).sort(), Object.keys(acuan.perKodeBidangBersih ?? {}).sort());
+  for (const k of Object.keys(acuan.perKodeBidangBersih ?? {})) cek(`bidang: ${k}`, perBidang[k] ?? 0, acuan.perKodeBidangBersih[k]);
 
   const perId = new Map(rv.tim.map((t) => [t.id, t]));
   const perDept = {};

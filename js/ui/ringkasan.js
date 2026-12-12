@@ -41,7 +41,7 @@ export function render(wadah) {
       kartu('Pendaftar', pendaftar, `Ekspor: ${s.dataTim.berkas}`),
       kartu('Setelah pembersihan', bersih, `${fmt(pendaftar - bersih)} entri dibuang`),
       kartu('Bernilai', bernilai, bernilai === null ? tanpaReview : 'Nilai rata-rata > 0'),
-      kartu('Nilai ≥ 300', min300, min300 === null ? tanpaReview : `${persen.toLocaleString('id-ID')}% dari yang bernilai`)),
+      kartu('Nilai ≥ 300', min300, min300 === null ? tanpaReview : persen === null ? 'Belum ada tim yang bernilai' : `${persen.toLocaleString('id-ID')}% dari yang bernilai`)),
     el('h3', {}, 'Funnel Liga PKM'),
     grafik(opsi, { namaUnduh: 'funnel-liga-pkm', label: 'Funnel tahap Liga PKM', tinggi: 380 }));
 }
