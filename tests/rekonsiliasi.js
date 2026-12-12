@@ -3,7 +3,9 @@ import { XLSX } from '../js/lib.js';
 import { deteksiWorkbook } from '../js/core/deteksi.js';
 import { parseDataTim } from '../js/core/dataTim.js';
 import { bersihkan } from '../js/core/bersih.js';
-import { parseReview } from '../js/core/review.js';
+import { parseReview, progresDosen, selisihNilai } from '../js/core/review.js';
+import { rankingPerBidang } from '../js/core/ranking.js';
+import { parseCalonAkun, cocokkanCalon } from '../js/core/calonAkun.js';
 import { hitungFunnel, gabungTim, rincian, TIDAK_DIKENAL } from '../js/core/agregasi.js';
 
 const el = document.getElementById('hasil');
@@ -56,6 +58,32 @@ async function main() {
     perDept[d] = (perDept[d] || 0) + 1;
   }
   for (const k of Object.keys(acuan.perDepartemenKetuaBersih)) cek(`departemen ketua: ${k || '(kosong)'}`, perDept[k] ?? 0, acuan.perDepartemenKetuaBersih[k]);
+
+  // --- tahap 2: review, selisih, ranking, calon akun
+  const g = gabungTim(b.bersih, rv.tim);
+  const pd = progresDosen(g);
+  cek('tugasReview', pd.dosen.reduce((n, d) => n + d.tugas, 0), acuan.tugasReview);
+  cek('sudahReview', pd.dosen.reduce((n, d) => n + d.sudah, 0), acuan.sudahReview);
+  cek('timTanpaReviewer', pd.tanpaReviewer, acuan.timTanpaReviewer);
+  cek('jumlahDosen', pd.dosen.length, acuan.jumlahDosen);
+  cek('selisihLebih100', selisihNilai(g, 100).length, acuan.selisihLebih100);
+  const rk = rankingPerBidang(g);
+  cek('kode bidang ranking', Object.keys(rk).sort(), Object.keys(acuan.peringkat1PerBidang).sort());
+  for (const [k, ids] of Object.entries(acuan.peringkat1PerBidang)) {
+    cek(`peringkat 1: ${k}`, (rk[k] || []).filter((t) => t.peringkat === 1).map((t) => t.id).sort(), ids);
+    cek(`bernilai per bidang: ${k}`, (rk[k] || []).length, acuan.bernilaiPerBidang[k]);
+  }
+  const wbCalon = await bukuKerja(`1. Fase 1 (Liga PKM ITS)/${acuan.sumber.calon}`);
+  const dC = deteksiWorkbook(wbCalon);
+  cek('sheet calon terdeteksi', [dC.jenis, dC.sheet], ['calonAkun', 'Lampiran 1']);
+  const calon = parseCalonAkun(wbCalon[dC.sheet]).calon;
+  cek('calonAkun', calon.length, acuan.calonAkun);
+  const m = cocokkanCalon(calon, b.bersih);
+  const per = { judulBidang: 0, judul: 0, ketuaBidang: 0 };
+  const NAMA = { 'judul+bidang': 'judulBidang', judul: 'judul', 'ketua+bidang': 'ketuaBidang' };
+  for (const x of m.cocok) per[NAMA[x.cara]]++;
+  cek('calonCocok per cara', per, acuan.calonCocok);
+  cek('calonTakCocok', m.takCocok.length, acuan.calonTakCocok);
 
   const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
   cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);
