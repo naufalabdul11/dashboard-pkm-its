@@ -5,6 +5,8 @@ import { bersihkan } from '../core/bersih.js';
 import { parseReview } from '../core/review.js';
 import { parseCalonAkun } from '../core/calonAkun.js';
 import { turunan } from './turunan.js';
+import { bacaTempelan } from '../core/tempelan.js';
+import { kenaliTempelan, normalkanBaris, gabungTempelan } from '../core/simbelmawa.js';
 import { BIDANG } from '../core/bidang.js';
 import { ambil, setel, kosongkan } from '../state.js';
 import { bacaFile } from '../io/bacaFile.js';
@@ -18,6 +20,21 @@ export const LABEL_PDF = {
   insentif: 'PDF pengumuman skema insentif (Kemdiktisaintek)',
   pimnas: 'PDF pengumuman peserta PIMNAS (Kemdiktisaintek)',
 };
+
+/** Tempelan tabel dari Simbelmawa (daftar usulan atau pelaporan): digabung ke tempelan sebelumnya. */
+export function prosesTempelan({ html, teks } = {}) {
+  const tabel = bacaTempelan({ html, teks });
+  const jenis = kenaliTempelan(tabel);
+  if (!jenis) return { jenis: null, jumlah: 0, peringatan: ['Teks yang ditempel bukan tabel Simbelmawa (daftar usulan atau pelaporan).'] };
+  const n = normalkanBaris(jenis, tabel);
+  const lama = ambil().simbelmawa || { usulan: [], pelaporan: [] };
+  setel('simbelmawa', { ...lama, [jenis]: gabungTempelan(lama[jenis], n.baris) });
+  return { jenis, jumlah: n.baris.length, peringatan: n.peringatan };
+}
+
+export function kosongkanTempelan() {
+  setel('simbelmawa', null);
+}
 
 /** Kenali dan baca PDF pengumuman, simpan ke state. Dari daftar judul hanya baris PT kita yang disimpan. */
 export function prosesPdf(namaBerkas, halaman) {
@@ -158,6 +175,21 @@ export function render(wadah) {
       el('h3', {}, 'Laporan Pembersihan'),
       laporanPembersihan(s.dataTim),
       laporanCalon(s),
+      el('h3', {}, 'Tempel dari Simbelmawa'),
+      el('p', { class: 'catatan' }, 'Di Simbelmawa, seleksi baris tabel daftar usulan (per bidang) atau halaman pelaporan, tekan Ctrl+C, lalu klik kotak di bawah dan tekan Ctrl+V. Tempel per bidang boleh berulang; tim yang sama diperbarui, tidak digandakan.'),
+      el('textarea', { id: 'tempel-simbel', class: 'kotak-tempel', rows: '3', placeholder: 'Klik di sini lalu tekan Ctrl+V…', 'aria-label': 'Kotak tempel Simbelmawa',
+        onpaste: (e) => {
+          e.preventDefault();
+          const cd = e.clipboardData;
+          const h = prosesTempelan({ html: cd?.getData('text/html') || '', teks: cd?.getData('text/plain') || '' });
+          pesanTerakhir = h.jenis
+            ? [{ jenis: 'ok', teks: `${h.jumlah} baris ${h.jenis === 'usulan' ? 'daftar usulan' : 'pelaporan'} Simbelmawa ditempel.` }, ...h.peringatan.map((t) => ({ jenis: 'peringatan', teks: t }))]
+            : h.peringatan.map((t) => ({ jenis: 'galat', teks: t }));
+          gambar();
+        } }),
+      s.simbelmawa ? el('div', { class: 'baris-isian' },
+        el('span', {}, `${s.simbelmawa.usulan.length} tim usulan, ${s.simbelmawa.pelaporan.length} tim pelaporan tersimpan.`),
+        el('button', { class: 'tombol kecil', type: 'button', onclick: () => { kosongkanTempelan(); gambar(); } }, 'Kosongkan tempelan')) : null,
       el('div', { class: 'aksi-bawah' },
         el('button', { class: 'tombol bahaya', type: 'button', onclick: () => { pesanTerakhir = []; kosongkan(); gambar(); } }, 'Hapus semua data')),
     ].filter(Boolean));

@@ -36,7 +36,7 @@ export function departemenTakDikenal(bersih, review, rujukan = RUJUKAN) {
 }
 
 /** @returns {{kunci: string, label: string, nilai: number|null}[]} */
-export function hitungFunnel({ mentah, bersih, review, calon }) {
+export function hitungFunnel({ mentah, bersih, review, calon, akun }) {
   let nBernilai = null;
   let n300 = null;
   if (bersih && review) {
@@ -51,7 +51,7 @@ export function hitungFunnel({ mentah, bersih, review, calon }) {
     { kunci: 'bernilai', label: 'Bernilai', nilai: nBernilai },
     { kunci: 'minimal300', label: 'Nilai ≥ 300', nilai: n300 },
     { kunci: 'calonAkun', label: 'Calon akun Simbelmawa', nilai: calon ? calon.length : null },
-    { kunci: 'akun', label: 'Akun Simbelmawa', nilai: null }, // diisi dari tempelan Simbelmawa (tahap 4)
+    { kunci: 'akun', label: 'Akun Simbelmawa', nilai: akun ?? null }, // jumlah tim di tempelan daftar usulan Simbelmawa
   ];
 }
 

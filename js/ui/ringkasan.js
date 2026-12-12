@@ -11,12 +11,12 @@ const fmt = (n) => n.toLocaleString('id-ID');
 
 export function render(wadah) {
   const s = ambil();
-  if (!s.dataTim && !s.calonAkun && !s.pendanaan && !s.insentif && !s.pimnas) {
+  if (!s.dataTim && !s.calonAkun && !s.pendanaan && !s.insentif && !s.pimnas && !s.simbelmawa) {
     isi(wadah, el('h2', {}, 'Ringkasan'),
       ajakan('Mulai dengan mengunggah Data Tim dari SIM Puspresnas. Semua pengolahan terjadi di browser Anda.', '#unggah', 'Buka halaman Unggah Data →'));
     return;
   }
-  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: s.review?.tim ?? null, calon: s.calonAkun?.calon ?? null });
+  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: s.review?.tim ?? null, calon: s.calonAkun?.calon ?? null, akun: s.simbelmawa?.usulan.length || null });
   const [pendaftar, bersih, bernilai, min300, calon, akun] = f.map((x) => x.nilai);
   const hasil = hasilAkhir(s);
   const persen = bernilai ? Math.round((min300 / bernilai) * 1000) / 10 : null;
@@ -49,7 +49,7 @@ export function render(wadah) {
       kartu('Nilai ≥ 300', min300, min300 === null ? tanpaReview : persen === null ? 'Belum ada tim yang bernilai' : `${persen.toLocaleString('id-ID')}% dari yang bernilai`),
       kartu('Calon akun Simbelmawa', calon, calon === null ? 'Pengumuman calon akun belum diunggah'
         : cocok ? `${fmt(cocok.cocok.length)} cocok dengan Data Tim` : 'Unggah Data Tim untuk mencocokkan'),
-      kartu('Akun Simbelmawa', akun, 'Dari teks tempelan Simbelmawa (segera hadir)')),
+      kartu('Akun Simbelmawa', akun, akun === null ? 'Tempel daftar usulan dari Simbelmawa' : 'Tim terdaftar, dari tempelan Simbelmawa')),
     el('h3', {}, 'Funnel Liga PKM'),
     grafik(opsi, { namaUnduh: 'funnel-liga-pkm', label: 'Funnel tahap Liga PKM', tinggi: 380 }),
     el('h3', {}, 'Hasil akhir'),

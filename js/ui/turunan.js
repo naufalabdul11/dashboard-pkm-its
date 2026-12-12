@@ -25,7 +25,8 @@ export function turunan(s) {
     const pdf = s[k === 'didanai' ? 'pendanaan' : k];
     hasilPdf[k] = pdf && bersih ? cocokkanKeTim(pdf.judulKita, bersih, { nrpKetua, nrpAnggota }) : null;
   }
-  const tandai = Object.fromEntries(Object.entries(hasilPdf).map(([k, h]) => [k, new Set(h ? h.cocok.map((x) => x.tim.id) : [])]));
+  hasilPdf.simbelmawa = s.simbelmawa?.usulan.length && bersih ? cocokkanKeTim(s.simbelmawa.usulan, bersih, { nrpKetua, nrpAnggota }) : null;
+  const tandai = Object.fromEntries(Object.entries(hasilPdf).filter(([k]) => k !== 'simbelmawa').map(([k, h]) => [k, new Set(h ? h.cocok.map((x) => x.tim.id) : [])]));
   const tim = bersih
     ? gabungTim(bersih, s.review?.tim ?? null, undefined, ids).map((t) => ({
       ...t, didanai: tandai.didanai.has(t.id), insentif: tandai.insentif.has(t.id), pimnas: tandai.pimnas.has(t.id),

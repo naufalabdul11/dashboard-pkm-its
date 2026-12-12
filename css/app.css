@@ -61,3 +61,5 @@ td.angka { text-align: right; font-variant-numeric: tabular-nums; }
 .panel .aksi { display: flex; justify-content: flex-end; margin-bottom: .4rem; }
 p.kecil { font-size: .85rem; color: var(--kuning); margin: 0 0 .5rem; min-height: 1em; }
 p.catatan { color: var(--teks-redup); font-size: .9rem; margin: -.2rem 0 .8rem; }
+.kotak-tempel { width: 100%; font: inherit; padding: .8rem; border: 2px dashed var(--biru-muda); border-radius: 10px; background: #fff; resize: vertical; }
+.kotak-tempel:focus { outline: none; background: var(--biru-pucat); }
