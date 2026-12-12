@@ -31,14 +31,16 @@ dan ketuanya juga sama — pendaftaran ganda yang terlewat saat olahan manual.
 
 ## (c) Bernilai dan ≥300
 
-- Sumber: ekspor Laporan Review SIM Puspresnas. Untuk 2025 dipakai `RANKING LIGA.xlsx`
-  sheet `Data Review PKM` (file yang dipakai untuk perangkingan akun Simbelmawa).
+- Sumber: ekspor Laporan Review SIM Puspresnas. Untuk 2025 dipakai `BISMILLAH INI BENAR.xlsx`
+  sheet `Data Review PKM` — versi paling lengkap (3.871 nilai reviewer terisi, dibanding 3.792 di
+  `RANKING LIGA.xlsx`). Keputusan pemilik, 13 Des 2026.
+- Kolom dipetakan dari baris subjudul, bukan posisi tetap (posisi kolom berbeda antar-file).
 - Hanya tim bersih (lolos aturan a dan b) yang dihitung. Jika satu ID muncul di dua blok, blok pertama yang dipakai.
 - **Bernilai** = kolom `Nilai Rata-rata` berupa angka **> 0**. Nilai 0, kosong, atau `#N/A` = belum bernilai
   (umumnya proposal belum diunggah atau belum dinilai).
 - **≥300** = bernilai dan `Nilai Rata-rata` ≥ 300 (batas kewajiban PKM, Panduan §4.2).
 
-2025: **2.044** bernilai (125 tim bersih bernilai 0), **1.534** ≥300 (75,0%).
+2025: **2.044** bernilai (125 tim bersih bernilai 0), **1.516** ≥300 (74,2% dari yang bernilai).
 
 ## (d) Selisih dengan angka 2025 yang pernah dilaporkan
 
@@ -52,4 +54,29 @@ memakai aturan di atas. Ringkasan:
 | Setelah uji coba dibuang | 2.223 | 2.223 | — |
 | Setelah duplikat dibuang | 2.182 | 2.169 | 13 pendaftaran ganda beda kapital/spasi (b) |
 | Bernilai | 2.183 | 2.044 | definisi nilai > 0 pada tim bersih (c) |
-| ≥300 | 1.531 | 1.534 | sumber ekspor berbeda (c) |
+| ≥300 | 1.531 | 1.516 | sumber ekspor berbeda (c) |
+
+## (e) Progres review, selisih nilai, dan ranking
+
+- Dihitung hanya untuk **tim bersih**.
+- **Penugasan** = setiap entri di grup "Review Dosen" sebuah tim. **Sudah** = nilainya > 0; **belum** = kosong atau 0.
+  "Belum unggah" = penugasan yang belum dinilai pada tim berstatus upload selain `SUDAH`.
+- **Selisih** = nilai tertinggi − terendah di antara reviewer dosen yang nilainya > 0 (minimal 2 nilai).
+  Diperingatkan bila **> 100** (batas bisa diubah di dashboard).
+- **Ranking per bidang**: tim bernilai, urut `Nilai Rata-rata` menurun; nilai sama = peringkat sama (1, 2, 2, 4).
+
+2025: 4.163 penugasan, 3.826 sudah dinilai, 54 dosen, 125 tim bersih tanpa reviewer,
+922 tim dengan selisih > 100. (Sheet manual `Auk dah (2)` mencatat 823 "LEBIH" dari snapshot dan
+cakupan yang berbeda — semua tim, hanya dua reviewer pertama.)
+
+## (f) Calon akun Simbelmawa
+
+- Sumber: Excel pengumuman ITS "calon penerima akun Simbelmawa" (sheet berheader
+  `Bidang PKM, Judul PKM, Nama Ketua, Departemen Ketua`). Sheet berformat lain (mis. "Lampiran 2",
+  saran pindah bidang) diabaikan dengan peringatan.
+- Tahap funnel "Calon akun" = jumlah baris calon (yang judulnya terisi).
+- Pencocokan ke tim bersih, berurutan: (1) judul ternormalisasi + kode bidang, (2) judul saja,
+  (3) nama ketua + kode bidang. Satu tim hanya dipakai sekali. Yang tidak cocok tetap dihitung dan didaftar.
+- Angka akun final (311 pada 2025) datang dari teks tempelan Simbelmawa (tahap 4).
+
+2025: **426** calon; 415 cocok lewat judul + bidang, 10 lewat ketua + bidang, 1 tidak cocok.

@@ -16,7 +16,7 @@ Dashboard dibuat pada Desember 2026 sebagai proyek mandiri untuk KSN ITS, berdas
 ## 2. Sasaran, bukan sasaran, anti-sasaran
 
 **Sasaran**
-- Funnel 8 tahap: pendaftar → setelah pembersihan → dinilai → nilai ≥300 → akun Simbelmawa → didanai (skema pendanaan) dan insentif (AI/GFT) → PIMNAS.
+- Funnel 9 tahap: pendaftar → setelah pembersihan → bernilai → nilai ≥300 → calon akun Simbelmawa (pengumuman ITS) → akun Simbelmawa (dari tempelan Simbelmawa) → didanai (skema pendanaan) dan insentif (AI/GFT) → PIMNAS. *(Diperbarui 13 Des 2026.)*
 - Rincian per bidang, departemen/HMD, dan fakultas.
 - Progres review per dosen, plus peringatan selisih nilai antar-reviewer.
 - Progres unggah Simbelmawa terhadap tenggat.
@@ -63,7 +63,7 @@ Semua file dikenali otomatis dari tanda kolomnya, bukan dari nama file.
 | **Data Tim** (ekspor SIM Puspresnas) | Kolom `ID Tim, Judul Luaran, Nama Ketua, Bidang Kompetisi, Tahapan Kompetisi, Tanggal Dibuat, Terakhir Diperbarui` | Pendaftar dan pembersihan. Tidak ada kolom departemen. |
 | **Laporan Review** (ekspor SIM Puspresnas) | Baris 1 berisi `Bidang, Tim/Judul, Status Upload, Mahasiswa, Dosen, Review Mahasiswa, Review Dosen, Nilai Rata-rata, ID Tim`; baris 2 adalah subjudul (NRP, Nama, Departemen, …) | Format bertingkat: satu baris tim, lalu baris lanjutan untuk anggota lain dan reviewer kedua. **Anggota di baris pertama = ketua.** Dari sini diambil departemen ketua, nilai 2 dosen penalaran, nilai format KSN, dan status upload. |
 | **Perangkingan / Berkas** (ekspor SIM Puspresnas) | Ditentukan setelah melihat contoh ekspornya | Cadangan/pelengkap. Belum ada contoh mentah di `_spreadsheets`. |
-| **Daftar akun Simbelmawa** | Daftar tim penerima akun (311 pada 2025) | Tahap "akun Simbelmawa". Bisa berupa Excel pengumuman ITS (Lampiran 1: `No, Bidang PKM, Judul PKM, Nama Ketua, Departemen Ketua, Dosen Pembimbing`). |
+| **Pengumuman calon akun Simbelmawa** (ITS) | Header `Bidang PKM, Judul PKM, Nama Ketua, Departemen Ketua` | Tahap "calon akun" (426 pada 2025). Angka akun final (311) diambil dari teks tempelan Simbelmawa di tahap 4. Lihat `docs/aturan-2025.md` (f). |
 | **PDF pengumuman pendanaan** (Kemdiktisaintek) | PDF teks (bukan scan). Lampiran 1 = rekap per PT (`No, LLDikti/PTN, kelas, Kode PT, Perguruan Tinggi, K, KC, KI, PI, PM, RE, RSH, VGK, Judul, Pendanaan`); Lampiran 2 = daftar judul (`…, Bidang, Judul, NIM, Nama Ketua, Pendanaan`) | Posisi ITS dan daftar tim ITS yang didanai. Dibaca dengan pdf.js berdasarkan posisi x/y teks. Baris subtotal ("… Total") dibuang. |
 | **PDF/Excel insentif dan PIMNAS** | Ditentukan setelah melihat contoh | Tahap insentif dan PIMNAS. Belum ada contoh PDF daftar finalis PIMNAS. |
 | **Teks tempel Simbelmawa** | Kolom `No., Pengusul, Judul, Isian identitas, Bidang, Status Submit, Validasi dosen, Validasi pimpinan, Aksi` | Progres unggah per tahap. Bentuk teks tempelan yang persis dicek bersama pemilik di Chrome saat tahap 4. |
@@ -117,7 +117,7 @@ Setiap tabel punya tombol Excel dan setiap grafik punya tombol PNG.
 - **Logika inti** (pembaca file, pembersihan, agregasi, rumus penghargaan) berupa fungsi murni di `js/core/`. Fungsi-fungsi ini tidak menyentuh DOM.
 - **`tests.html`** menjalankan tes di browser terhadap fixture sintetis yang jawabannya sudah diketahui, termasuk contoh rumus di panduan.
 - **Rekonsiliasi data asli, lokal saja**: `tools/rekonsiliasi.py` membaca `_spreadsheets` dan menulis angka acuan ke `local/acuan.json` (masuk `.gitignore`). Kalau file itu ada, `tests.html` memuat file asli yang dipilih pengguna dan membandingkan setiap angka dengan acuan. Hasilnya dicetak sebagai tabel cocok/tidak cocok.
-- **Angka wajib cocok**: 2.244 / 2.223 / 2.182 pendaftar; 2.183 bernilai; 1.531 (70%) ≥300; 311 akun; 44 didanai; 12 PIMNAS 38. Angka 13 insentif berasal dari rekap tracking (57 lolos − 44 didanai) dan diperlakukan sebagai acuan sementara sampai dikonfirmasi dari daftar insentif resmi. Untuk penghargaan, yang dicocokkan adalah **bahan hitungnya** (jumlah proposal, total nilai, jumlah mahasiswa per HMD, nilai juri nasional), sedangkan skor akhirnya dicocokkan dengan rumus panduan.
+- **Angka wajib cocok** (diperbarui sesuai keputusan pemilik, lihat `docs/aturan-2025.md`): 2.244 / 2.223 / 2.169 pendaftar; 2.044 bernilai; 1.516 ≥300; 426 calon akun; 311 akun; 44 didanai; 12 PIMNAS 38. Angka 13 insentif berasal dari rekap tracking (57 lolos − 44 didanai) dan diperlakukan sebagai acuan sementara sampai dikonfirmasi dari daftar insentif resmi. Untuk penghargaan, yang dicocokkan adalah **bahan hitungnya** (jumlah proposal, total nilai, jumlah mahasiswa per HMD, nilai juri nasional), sedangkan skor akhirnya dicocokkan dengan rumus panduan.
 - Selisih 2.183 bernilai vs 2.182 bersih harus dijelaskan oleh tes: proposal mana dan mengapa.
 
 ## 10. Privasi dan data sintetis

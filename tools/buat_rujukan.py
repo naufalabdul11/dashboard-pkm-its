@@ -68,7 +68,7 @@ def baca_rujukan():
 
 
 def dept_review():
-    wb = openpyxl.load_workbook(ASLI / "1. Fase 1 (Liga PKM ITS)" / "RANKING LIGA.xlsx", read_only=True, data_only=True)
+    wb = openpyxl.load_workbook(ASLI / "1. Fase 1 (Liga PKM ITS)" / "BISMILLAH INI BENAR.xlsx", read_only=True, data_only=True)
     rows = list(wb["Data Review PKM"].iter_rows(values_only=True))
     h0 = [norm(c) for c in rows[0]]
     c_judul, c_dep = h0.index("Tim/Judul"), h0.index("Mahasiswa") + 2

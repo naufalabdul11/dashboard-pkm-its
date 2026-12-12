@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "local" / "config.json").read_text(encoding="utf-8"))
 FASE1 = Path(CFG["folder_asli"]) / "1. Fase 1 (Liga PKM ITS)"
 BERKAS_DAFTAR = FASE1 / "Rekap Pendaftar Liga PKM 2025.xlsx"
-BERKAS_REVIEW = FASE1 / "RANKING LIGA.xlsx"
+BERKAS_REVIEW = FASE1 / "BISMILLAH INI BENAR.xlsx"  # versi final (keputusan pemilik 13 Des 2026)
+BERKAS_CALON = FASE1 / "Data Mentah Pengumuman Calon Penerima Akun Simbelmawa.xlsx"
 
 # --- aturan (harus identik dengan js/core) -------------------------------------
 # \w di JS hanya ASCII; \s di keduanya mencakup spasi Unicode.
@@ -78,30 +79,99 @@ def baca_data_tim():
     wb = openpyxl.load_workbook(BERKAS_DAFTAR, read_only=True, data_only=True)
     it = wb["Data Tim"].iter_rows(values_only=True)
     h = [norm_teks(c) for c in next(it)]
-    ix = {k: h.index(k) for k in ("ID Tim", "Judul Luaran", "Bidang Kompetisi")}
+    ix = {k: h.index(k) for k in ("ID Tim", "Judul Luaran", "Bidang Kompetisi", "Nama Ketua")}
     out = []
     for r in it:
         if not r or all(norm_teks(c) == "" for c in r):
             continue
         asli = norm_teks(r[ix["Bidang Kompetisi"]])
-        out.append({"id": r[ix["ID Tim"]], "judul": r[ix["Judul Luaran"]], "bidangAsli": asli, "kode": norm_bidang(asli)})
+        out.append({"id": r[ix["ID Tim"]], "judul": r[ix["Judul Luaran"]], "bidangAsli": asli, "kode": norm_bidang(asli),
+                    "ketua": norm_teks(r[ix["Nama Ketua"]])})
     return out, wb
+
+
+GRUP = ["Bidang", "Tim/Judul", "Status Upload", "Mahasiswa", "Dosen", "Review Mahasiswa", "Review Dosen", "Nilai Rata-rata", "ID Tim"]
+
+
+def peta_kolom(h0, h1):
+    """Sama dengan petaKolom() di js/core/review.js: grup dari baris 0, subjudul dari baris 1."""
+    awal = sorted((h0.index(g), g) for g in GRUP if g in h0)
+    peta = {}
+    for n, (i, g) in enumerate(awal):
+        akhir = awal[n + 1][0] if n + 1 < len(awal) else i + 1
+        peta[g] = {"": i}
+        for c in range(i, akhir):
+            sub = norm_teks(h1[c]) if c < len(h1) else ""
+            if sub and sub not in peta[g]:
+                peta[g][sub] = c
+    return peta
 
 
 def baca_review():
     wb = openpyxl.load_workbook(BERKAS_REVIEW, read_only=True, data_only=True)
     R = list(wb["Data Review PKM"].iter_rows(values_only=True))
-    h0 = [norm_teks(c) for c in R[0]]
-    c_judul, c_dept, c_rata, c_id = h0.index("Tim/Judul"), h0.index("Mahasiswa") + 2, h0.index("Nilai Rata-rata"), h0.index("ID Tim")
-    assert norm_teks(R[1][c_dept]) == "Departemen", "kolom departemen mahasiswa tidak di posisi yang diharapkan"
-    tim, cur = [], None
+    peta = peta_kolom([norm_teks(c) for c in R[0]], list(R[1]))
+    sel = lambda r, g, sub="": r[peta[g][sub]] if sub in peta.get(g, {}) and peta[g][sub] < len(r) else None
+    tim, sudah, cur = [], set(), None
     for r in R[2:]:
-        if r is None:
+        if r is None or all(norm_teks(c) == "" for c in r):
             continue
-        if norm_teks(r[c_judul]) != "":
-            cur = {"id": r[c_id], "rata": angka(r[c_rata]), "dept_ketua": norm_teks(r[c_dept])}
+        if norm_teks(sel(r, "Tim/Judul")) != "":
+            i = norm_teks(sel(r, "ID Tim"))
+            if i in sudah:
+                cur = None
+                continue
+            sudah.add(i)
+            cur = {"id": i, "rata": angka(sel(r, "Nilai Rata-rata")), "status": norm_teks(sel(r, "Status Upload")).upper(),
+                   "dept_ketua": None, "rev": []}
             tim.append(cur)
-    return tim
+        if cur is None:
+            continue
+        if cur["dept_ketua"] is None and (norm_teks(sel(r, "Mahasiswa", "NRP")) or norm_teks(sel(r, "Mahasiswa", "Nama"))):
+            cur["dept_ketua"] = norm_teks(sel(r, "Mahasiswa", "Departemen"))
+        nama, nilai = norm_teks(sel(r, "Review Dosen", "Nama")), angka(sel(r, "Review Dosen", "Nilai"))
+        if nama or nilai is not None:
+            cur["rev"].append((nama, nilai))
+    for t in tim:
+        t["dept_ketua"] = t["dept_ketua"] or ""
+    return tim, wb
+
+
+def baca_calon():
+    wb = openpyxl.load_workbook(BERKAS_CALON, read_only=True, data_only=True)
+    R = list(wb["Lampiran 1"].iter_rows(values_only=True))
+    wajib = ["Bidang PKM", "Judul PKM", "Nama Ketua", "Departemen Ketua"]
+    iH = next(i for i, r in enumerate(R[:15]) if r and all(w in [norm_teks(c) for c in r] for w in wajib))
+    h = [norm_teks(c) for c in R[iH]]
+    ix = {w: h.index(w) for w in wajib}
+    out = []
+    for r in R[iH + 1:]:
+        if not r or all(norm_teks(c) == "" for c in r) or not norm_teks(r[ix["Judul PKM"]]):
+            continue
+        out.append({"judul": r[ix["Judul PKM"]], "kode": norm_bidang(r[ix["Bidang PKM"]]), "ketua": norm_teks(r[ix["Nama Ketua"]])})
+    return out
+
+
+def cocokkan_calon(calon, bersih):
+    """Sama dengan cocokkanCalon() di js/core/calonAkun.js."""
+    k1, k2, k3 = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
+    for t in bersih:
+        k1[(norm_judul(t["judul"]), t["kode"])].append(t)
+        k2[norm_judul(t["judul"])].append(t)
+        k3[(t["ketua"].lower(), t["kode"])].append(t)
+    terpakai, hasil, tak = set(), collections.Counter(), 0
+    for c in calon:
+        for cara, kandidat in (("judulBidang", k1[(norm_judul(c["judul"]), c["kode"])]),
+                               ("judul", k2[norm_judul(c["judul"])]),
+                               ("ketuaBidang", k3[(c["ketua"].lower(), c["kode"])])):
+            t = next((t for t in kandidat if id(t) not in terpakai), None)
+            if t is not None:
+                terpakai.add(id(t))
+                hasil[cara] += 1
+                break
+        else:
+            tak += 1
+    return {"judulBidang": hasil["judulBidang"], "judul": hasil["judul"], "ketuaBidang": hasil["ketuaBidang"]}, tak
 
 
 def main():
@@ -128,7 +198,8 @@ def main():
     terlewat = sorted(manual_dup - id_dup)
 
     review = {}
-    for t in baca_review():
+    daftar_review, wb_review = baca_review()
+    for t in daftar_review:
         review.setdefault(t["id"], t)  # blok pertama per ID
     id_bersih = {t["id"] for t in bersih}
     rv = [review[i] for i in id_bersih if i in review]
@@ -138,8 +209,50 @@ def main():
     per_kode = collections.Counter(t["kode"] or "?" for t in bersih)
     per_dept = collections.Counter(review[t["id"]]["dept_ketua"] if t["id"] in review else "" for t in bersih)
 
+    # --- tahap 2: review, selisih, ranking (hanya tim bersih) ---
+    tugas = sudah_r = tanpa_rev = 0
+    dosen = set()
+    selisih100 = 0
+    for t in bersih:
+        rv_t = review.get(t["id"])
+        revs = rv_t["rev"] if rv_t else []
+        if not revs:
+            tanpa_rev += 1
+        for nama, nilai in revs:
+            tugas += 1
+            dosen.add(nama)
+            if (nilai or 0) > 0:
+                sudah_r += 1
+        vals = [n for _, n in revs if n and n > 0]
+        if len(vals) >= 2 and max(vals) - min(vals) > 100:
+            selisih100 += 1
+    per_bidang_nilai = collections.defaultdict(list)
+    for t in bersih:
+        rv_t = review.get(t["id"])
+        if t["kode"] and rv_t and (rv_t["rata"] or 0) > 0:
+            per_bidang_nilai[t["kode"]].append((rv_t["rata"], t["id"]))
+    peringkat1 = {k: sorted(i for v, i in L if v == max(x for x, _ in L)) for k, L in per_bidang_nilai.items()}
+    calon = baca_calon()
+    calon_cocok, calon_tak = cocokkan_calon(calon, bersih)
+
+    # pembanding informatif dari olahan manual
+    def jumlah_status(sh, kolom="STATUS"):
+        rows = list(wb_review[sh].iter_rows(values_only=True))
+        i = [norm_teks(c) for c in rows[0]].index(kolom)
+        return dict(collections.Counter(norm_teks(r[i]) for r in rows[1:] if r and len(r) > i and norm_teks(r[i])))
+
     acuan = {
-        "sumber": {"daftar": BERKAS_DAFTAR.name, "review": BERKAS_REVIEW.name},
+        "sumber": {"daftar": BERKAS_DAFTAR.name, "review": BERKAS_REVIEW.name, "calon": BERKAS_CALON.name},
+        "tugasReview": tugas,
+        "sudahReview": sudah_r,
+        "timTanpaReviewer": tanpa_rev,
+        "jumlahDosen": len(dosen),
+        "selisihLebih100": selisih100,
+        "peringkat1PerBidang": dict(sorted(peringkat1.items())),
+        "bernilaiPerBidang": {k: len(v) for k, v in sorted(per_bidang_nilai.items())},
+        "calonAkun": len(calon),
+        "calonCocok": calon_cocok,
+        "calonTakCocok": calon_tak,
         "pendaftar": len(mentah),
         "setelahUjiCoba": len(tanpa_uji),
         "setelahDuplikat": len(bersih),
@@ -159,6 +272,9 @@ def main():
     print(f"uji coba cocok manual: {uji_ok} | duplikat: {len(id_dup)} (manual {len(manual_dup)}, "
           f"tambahan {len(tambahan)}, terlewat {len(terlewat)})")
     print(f"tim bersih tanpa data review: {len(id_bersih - set(review))} | nilai 0/kosong: {len(rv) - len(bernilai)}")
+    print(f"calonAkun={len(calon)} cocok={calon_cocok} takCocok={calon_tak}")
+    print(f"review: tugas={tugas} sudah={sudah_r} timTanpaReviewer={tanpa_rev} dosen={len(dosen)} selisih>100={selisih100}")
+    print(f"pembanding manual (semua tim, snapshot berbeda): Auk dah (2) {jumlah_status('Auk dah (2)')}")
     return 0 if uji_ok and not terlewat else 1
 
 
