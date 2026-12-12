@@ -63,3 +63,10 @@ p.kecil { font-size: .85rem; color: var(--kuning); margin: 0 0 .5rem; min-height
 p.catatan { color: var(--teks-redup); font-size: .9rem; margin: -.2rem 0 .8rem; }
 .kotak-tempel { width: 100%; font: inherit; padding: .8rem; border: 2px dashed var(--biru-muda); border-radius: 10px; background: #fff; resize: vertical; }
 .kotak-tempel:focus { outline: none; background: var(--biru-pucat); }
+ul.kelengkapan { list-style: none; padding: 0; margin: 0 0 .6rem; }
+ul.kelengkapan li { padding: .15rem 0; }
+ul.kelengkapan li.ok { color: #1a7f37; }
+ul.kelengkapan li.kurang { color: #b42318; }
+section.kategori { border-top: 1px solid #e3e7ee; margin-top: 1.6rem; padding-top: .4rem; }
+details.pengecualian { margin: .6rem 0; font-size: .9rem; }
+p.pesan-peringatan { background: #fff4e5; border-left: 4px solid #f2b705; padding: .5rem .8rem; }

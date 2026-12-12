@@ -1,6 +1,6 @@
 // Penyimpanan data di memori. Tidak ada yang disimpan ke disk atau dikirim ke mana pun.
 const KODE_PT_AWAL = '002002'; // ITS
-const awal = () => ({ dataTim: null, review: null, calonAkun: null, pendanaan: null, insentif: null, pimnas: null, simbelmawa: null, tenggat: null, kodePT: KODE_PT_AWAL });
+const awal = () => ({ dataTim: null, review: null, calonAkun: null, pendanaan: null, insentif: null, pimnas: null, simbelmawa: null, dataHmd: null, penilaian: null, tenggat: null, kodePT: KODE_PT_AWAL });
 let data = awal();
 const pelanggan = new Set();
 
@@ -10,7 +10,7 @@ export function ambil() {
   return data;
 }
 
-/** Ganti data satu jenis ('dataTim' | 'review' | 'calonAkun' | 'pendanaan' | 'insentif' | 'pimnas'). Data jenis yang sama selalu diganti, tidak ditambah. */
+/** Ganti data satu jenis ('dataTim' | 'review' | 'calonAkun' | 'pendanaan' | 'insentif' | 'pimnas' | 'simbelmawa' | 'dataHmd' | 'penilaian'). Data jenis yang sama selalu diganti, tidak ditambah. */
 export function setel(jenis, isi) {
   if (!(jenis in data) || jenis === 'kodePT' || jenis === 'tenggat') throw new Error(`Jenis data tidak dikenal: ${jenis}`);
   data = { ...data, [jenis]: isi };

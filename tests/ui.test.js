@@ -295,3 +295,56 @@ test('ringkasan: kartu akun dari tempelan', async () => {
   d.remove();
   kosongkan();
 });
+import * as fh from './fixtures/hmd.js';
+import * as fpn from './fixtures/penilaian.js';
+import { ambil } from '../js/state.js';
+import { barisTemplat } from '../js/ui/penghargaan.js';
+import { TEMPLAT_KOLOM } from '../js/core/hmd.js';
+
+test('penghargaan: tanpa Data Tim menampilkan ajakan', async () => {
+  kosongkan();
+  const d = await gambar('../js/ui/penghargaan.js');
+  benar(d.querySelector('a[href="#unggah"]'));
+  d.remove();
+});
+test('penghargaan: enam kategori tampil, kelengkapan menandai Data HMD belum ada', async () => {
+  muatSemua();
+  muatPdf();
+  const d = await gambar('../js/ui/penghargaan.js');
+  sama(d.querySelectorAll('[data-kategori]').length, 6);
+  const k = d.querySelector('#kelengkapan');
+  benar(/✗[^✓✗]*Data HMD/.test(k.textContent), k.textContent);
+  benar(/✓[^✓✗]*Pengumuman skema pendanaan/.test(k.textContent), k.textContent);
+  benar(d.querySelector('#unduh-templat-hmd'));
+  d.remove();
+  kosongkan();
+});
+test('unggah: templat/form Data HMD dan PDF Hasil Penilaian masuk state', () => {
+  kosongkan();
+  sama(prosesWorkbook('hmd.xlsx', { Templat: fh.templat }).jenis, 'dataHmdTemplat');
+  sama(Object.keys(ambil().dataHmd.hmd).sort(), ['HIMATEKK', 'HMTB', 'HMTL']);
+  sama(prosesWorkbook('form.xlsx', { Form: fh.form }).jenis, 'dataHmdForm');
+  sama(ambil().dataHmd.jenis, 'form');
+  const p = prosesPdf('hp.pdf', fpn.penilaian);
+  sama([p.jenis, ambil().penilaian.tahun, ambil().penilaian.proposal.length], ['penilaian', 2024, 2]);
+  kosongkan();
+});
+test('templat Data HMD: semua HMD rujukan, terisi dari Data HMD yang dimuat', () => {
+  kosongkan();
+  prosesWorkbook('hmd.xlsx', { Templat: fh.templat });
+  const b = barisTemplat(ambil());
+  sama(Object.keys(b[0]), TEMPLAT_KOLOM);
+  benar(b.length >= 39, String(b.length));
+  sama(b.find((r) => r.HMD === 'HIMATEKK')['Mahasiswa aktif'], 720);
+  sama(b.find((r) => r.HMD === 'HMTL')['Nilai poin 1 (0-1)'], null);
+  sama(b.find((r) => r.HMD === 'HIMKA')['Database PKM (Ya/Tidak)'], null);
+  kosongkan();
+});
+test('penghargaan: Hasil Penilaian beda tahun dengan Data Tim diperingatkan', async () => {
+  muatSemua();
+  prosesPdf('hp.pdf', fpn.penilaian);
+  const d = await gambar('../js/ui/penghargaan.js');
+  benar(d.querySelector('.pesan-peringatan')?.textContent.includes('PKM 2024'));
+  d.remove();
+  kosongkan();
+});

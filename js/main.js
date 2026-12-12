@@ -1,4 +1,4 @@
-// Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #unggah.
+// Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #penghargaan, #unggah.
 import { langgan } from './state.js';
 
 const RUTE = {
@@ -8,6 +8,7 @@ const RUTE = {
   review: () => import('./ui/review.js'),
   simbelmawa: () => import('./ui/simbelmawa.js'),
   pendanaan: () => import('./ui/pendanaan.js'),
+  penghargaan: () => import('./ui/penghargaan.js'),
 };
 const wadah = document.getElementById('isi');
 

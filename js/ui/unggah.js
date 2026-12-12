@@ -12,6 +12,8 @@ import { ambil, setel, kosongkan } from '../state.js';
 import { bacaFile } from '../io/bacaFile.js';
 import { bacaPdf } from '../io/bacaPdf.js';
 import { deteksiPdf, parsePengumuman } from '../core/pengumuman.js';
+import { deteksiPenilaian, parsePenilaian } from '../core/penilaian.js';
+import { parseDataHmd } from '../core/hmd.js';
 import { el, tabel } from './komponen.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
@@ -19,6 +21,7 @@ export const LABEL_PDF = {
   pendanaan: 'PDF pengumuman skema pendanaan (Kemdiktisaintek)',
   insentif: 'PDF pengumuman skema insentif (Kemdiktisaintek)',
   pimnas: 'PDF pengumuman peserta PIMNAS (Kemdiktisaintek)',
+  penilaian: 'PDF Hasil Penilaian (Simbelmawa)',
 };
 
 /** Tempelan tabel dari Simbelmawa (daftar usulan atau pelaporan): digabung ke tempelan sebelumnya. */
@@ -39,9 +42,19 @@ export function kosongkanTempelan() {
 
 /** Kenali dan baca PDF pengumuman, simpan ke state. Dari daftar judul hanya baris PT kita yang disimpan. */
 export function prosesPdf(namaBerkas, halaman) {
+  if (deteksiPenilaian(halaman)) {
+    const p = parsePenilaian(halaman);
+    if (!p.proposal.length) return { jenis: null, peringatan: [`"${namaBerkas}": tidak ada proposal yang terbaca dari PDF Hasil Penilaian ini. Data sebelumnya tidak diubah.`] };
+    const lama = ambil().penilaian;
+    // PDF pendanaan dan insentif dari Simbelmawa terpisah: gabungkan (NIM yang sama diganti)
+    const per = new Map([...(lama && lama.tahun === p.tahun ? lama.proposal : []), ...p.proposal].map((x) => [x.nim, x]));
+    const berkas = lama && lama.tahun === p.tahun ? `${lama.berkas}, ${namaBerkas}` : namaBerkas;
+    setel('penilaian', { berkas, tahun: p.tahun, proposal: [...per.values()], peringatan: p.peringatan });
+    return { jenis: 'penilaian', peringatan: p.peringatan };
+  }
   const jenis = deteksiPdf(halaman);
   if (!jenis) {
-    return { jenis: null, peringatan: [`"${namaBerkas}": jenis PDF tidak dikenali. Gunakan PDF pengumuman skema pendanaan, skema insentif, atau peserta PIMNAS dari Kemdiktisaintek.`] };
+    return { jenis: null, peringatan: [`"${namaBerkas}": jenis PDF tidak dikenali. Gunakan PDF pengumuman skema pendanaan, skema insentif, atau peserta PIMNAS dari Kemdiktisaintek, atau PDF Hasil Penilaian dari Simbelmawa.`] };
   }
   const p = parsePengumuman(jenis, halaman, ambil().kodePT);
   if (!p.rekap.length) {
@@ -56,7 +69,7 @@ export function prosesPdf(namaBerkas, halaman) {
 export function prosesWorkbook(namaBerkas, sheets) {
   const d = deteksiWorkbook(sheets);
   if (!d.jenis) {
-    return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, atau Excel pengumuman calon akun Simbelmawa.`] };
+    return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, Excel pengumuman calon akun Simbelmawa, atau templat/form Data HMD.`] };
   }
   const baris = sheets[d.sheet];
   if (d.jenis === 'dataTim') {
@@ -67,6 +80,12 @@ export function prosesWorkbook(namaBerkas, sheets) {
       judulBedaBidang: b.judulBedaBidang, peringatan: [...d.peringatan, ...p.peringatan],
     });
     return { jenis: d.jenis, peringatan: [...d.peringatan, ...p.peringatan] };
+  }
+  if (d.jenis === 'dataHmdTemplat' || d.jenis === 'dataHmdForm') {
+    const jenis = d.jenis === 'dataHmdTemplat' ? 'templat' : 'form';
+    const h = parseDataHmd(baris, jenis);
+    setel('dataHmd', { berkas: namaBerkas, sheet: d.sheet, jenis, hmd: h.hmd, peringatan: [...d.peringatan, ...h.peringatan] });
+    return { jenis: d.jenis, peringatan: [...d.peringatan, ...h.peringatan] };
   }
   if (d.jenis === 'calonAkun') {
     const c = parseCalonAkun(baris);
@@ -109,6 +128,8 @@ function daftarDimuat(s) {
   if (s.dataTim) baris.push({ jenis: JENIS.dataTim.label, berkas: s.dataTim.berkas, sheet: s.dataTim.sheet, jumlah: s.dataTim.mentah.length });
   if (s.review) baris.push({ jenis: JENIS.review.label, berkas: s.review.berkas, sheet: s.review.sheet, jumlah: s.review.tim.length });
   if (s.calonAkun) baris.push({ jenis: JENIS.calonAkun.label, berkas: s.calonAkun.berkas, sheet: s.calonAkun.sheet, jumlah: s.calonAkun.calon.length });
+  if (s.dataHmd) baris.push({ jenis: s.dataHmd.jenis === 'templat' ? JENIS.dataHmdTemplat.label : JENIS.dataHmdForm.label, berkas: s.dataHmd.berkas, sheet: s.dataHmd.sheet, jumlah: Object.keys(s.dataHmd.hmd).length });
+  if (s.penilaian) baris.push({ jenis: LABEL_PDF.penilaian, berkas: s.penilaian.berkas, sheet: `PKM ${s.penilaian.tahun ?? '?'}`, jumlah: s.penilaian.proposal.length });
   for (const k of ['pendanaan', 'insentif', 'pimnas']) {
     if (s[k]) baris.push({ jenis: LABEL_PDF[k], berkas: s[k].berkas, sheet: `${s[k].rekap.length} PT`, jumlah: s[k].judulKita.length });
   }
@@ -164,8 +185,8 @@ export function render(wadah) {
       ondragleave: () => zona.classList.remove('aktif'),
       ondrop: (e) => { e.preventDefault(); zona.classList.remove('aktif'); terimaFile([...e.dataTransfer.files], gambar); } },
       el('strong', {}, 'Seret file ke sini'), el('span', {}, 'atau klik untuk memilih file (.xlsx). Bisa beberapa sekaligus.'),
-      el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review (SIM Puspresnas), Excel calon akun Simbelmawa, dan PDF pengumuman pendanaan, insentif, serta PIMNAS (Kemdiktisaintek).'));
-    const peringatan = ['dataTim', 'review', 'calonAkun', 'pendanaan', 'insentif', 'pimnas'].flatMap((k) => s[k]?.peringatan || []);
+      el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review (SIM Puspresnas), Excel calon akun Simbelmawa, templat/form Data HMD, PDF pengumuman pendanaan, insentif, serta PIMNAS (Kemdiktisaintek), dan PDF Hasil Penilaian (Simbelmawa).'));
+    const peringatan = ['dataTim', 'review', 'calonAkun', 'pendanaan', 'insentif', 'pimnas', 'dataHmd', 'penilaian'].flatMap((k) => s[k]?.peringatan || []);
     wadah.replaceChildren(...[
       el('h2', {}, 'Unggah Data'),
       zona, input,
