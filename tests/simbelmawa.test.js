@@ -15,7 +15,7 @@ test('simbel: kenali jenis tempelan, dengan atau tanpa header', () => {
 test('simbel: normalisasi baris usulan', () => {
   const u = normalkanBaris('usulan', tUsulan).baris;
   sama(u.length, 3);
-  sama([u[0].ketua, u[0].nim, u[0].prodi, u[0].bidang], ['ANDI CONTOH', '5001211001', 'S1 Fisika', 'KC']);
+  sama([u[0].ketua, u[0].nim, u[0].prodi, u[0].bidang], ['ANDI CONTOH', '5001219001', 'S1 Fisika', 'KC']);
   sama([u[0].isianLengkap, u[0].submit, u[0].validasiDosen, u[0].validasiPimpinan], [true, true, 'Disetujui', 'Belum Diproses']);
   sama(u[1].kekurangan, ['Harap melengkapi luaran', 'Harap melengkapi biaya proposal']);
   sama([u[1].isianLengkap, u[1].submit], [false, false]);
@@ -24,24 +24,24 @@ test('simbel: normalisasi baris usulan', () => {
 test('simbel: normalisasi baris pelaporan (pengusul tiga baris, skema PKM-xx)', () => {
   const l = normalkanBaris('pelaporan', tLapor).baris;
   sama(l.map((x) => [x.ketua, x.nim, x.prodi, x.bidang, x.validasiDosen]),
-    [['ANDI CONTOH', '5001211001', 'S1 Fisika', 'KC', 'Disetujui'], ['HANA CONTOH', '5009211003', 'S1 Teknik Fisika', 'RSH', 'Belum Diproses']]);
+    [['ANDI CONTOH', '5001219001', 'S1 Fisika', 'KC', 'Disetujui'], ['HANA CONTOH', '5009219003', 'S1 Teknik Fisika', 'RSH', 'Belum Diproses']]);
 });
 test('simbel: tempelan tanpa header memakai urutan kolom bawaan', () => {
   sama(normalkanBaris('usulan', { kolom: null, baris: tUsulan.baris }).baris[1].submit, false);
 });
 test('simbel: gabung tempelan mengganti tim yang sama, menambah yang baru', () => {
   const a = normalkanBaris('usulan', tUsulan).baris;
-  const baru = a.map((x) => (x.nim === '5005211008' ? { ...x, submit: true } : x));
+  const baru = a.map((x) => (x.nim === '5005219008' ? { ...x, submit: true } : x));
   const g = gabungTempelan(gabungTempelan([], a.slice(0, 2)), baru);
   sama(g.length, 3);
-  sama(g.find((x) => x.nim === '5005211008').submit, true);
-  sama(g.map((x) => x.nim), ['5001211001', '5005211008', '5009211003']);
+  sama(g.find((x) => x.nim === '5005219008').submit, true);
+  sama(g.map((x) => x.nim), ['5001219001', '5005219008', '5009219003']);
 });
 test('simbel: ringkasan usulan per bidang dan tim tertinggal', () => {
   const r = ringkasUsulan(normalkanBaris('usulan', tUsulan).baris);
   sama(r.total, 3);
   sama(r.perBidang.KC, { total: 2, isian: 1, submit: 1, validasiDosen: 1, validasiPimpinan: 0 });
-  sama(r.tertinggal.map((x) => [x.nim, x.tahap]), [['5005211008', 'Isian belum lengkap'], ['5001211001', 'Disetujui dosen']]);
+  sama(r.tertinggal.map((x) => [x.nim, x.tahap]), [['5005219008', 'Isian belum lengkap'], ['5001219001', 'Disetujui dosen']]);
 });
 test('simbel: ringkasan pelaporan', () => {
   const r = ringkasPelaporan(normalkanBaris('pelaporan', tLapor).baris);
@@ -59,7 +59,7 @@ test('teks biasa: NIM di baris sendiri (pelaporan) tidak memecah tim', () => {
   const t = bacaTempelan({ teks: fx.teksPelaporan });
   sama(t.baris.length, 2);
   const l = normalkanBaris(kenaliTempelan(t), t).baris;
-  sama(l.map((x) => [x.ketua, x.nim, x.bidang, x.validasiDosen]), [['ANDI CONTOH', '5001211001', 'KC', 'Disetujui'], ['HANA CONTOH', '5009211003', 'RSH', 'Belum Diproses']]);
+  sama(l.map((x) => [x.ketua, x.nim, x.bidang, x.validasiDosen]), [['ANDI CONTOH', '5001219001', 'KC', 'Disetujui'], ['HANA CONTOH', '5009219003', 'RSH', 'Belum Diproses']]);
 });
 test('teks biasa: judul terbungkus ke baris berisi angka tahun tidak membuat tim baru', () => {
   const t = bacaTempelan({ teks: fx.teksJudulAngka });

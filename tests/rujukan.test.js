@@ -30,8 +30,8 @@ import { KODE_NRP } from '../js/data/kodeNrp.js';
 test('rujukan: departemen dari 4 digit awal NRP', () => {
   const kode = [{ kode: '5049', prodi: 'S1 Contoh Kedokteran' }, { kode: '2040', prodi: 'S.Tr. Contoh Sipil' }];
   const rj = [{ departemen: 'Contoh Kedokteran', fakultas: 'F', hmd: 'H', alias: [] }, { departemen: 'Contoh Sipil Terapan', fakultas: 'V', hmd: 'S', alias: ['S.Tr. Contoh Sipil'] }];
-  sama(departemenDariNrp('5049231001', kode, rj)?.departemen, 'Contoh Kedokteran');
-  sama(departemenDariNrp('2040221010', kode, rj)?.departemen, 'Contoh Sipil Terapan');
+  sama(departemenDariNrp('5049239001', kode, rj)?.departemen, 'Contoh Kedokteran');
+  sama(departemenDariNrp('2040229010', kode, rj)?.departemen, 'Contoh Sipil Terapan');
   sama(departemenDariNrp('9999000000', kode, rj), null);
   sama(departemenDariNrp('', kode, rj), null);
 });

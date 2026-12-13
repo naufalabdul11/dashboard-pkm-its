@@ -123,8 +123,9 @@ Setiap tabel punya tombol Excel dan setiap grafik punya tombol PNG.
 ## 10. Privasi dan data sintetis
 
 - Repo tidak pernah berisi data asli. `.gitignore` menutup `local/`, `*.xlsx` di luar `demo/`, dan `*.pdf` di luar `demo/`.
-- `tools/buat_data_sintetis.py` membuat file demo dengan **struktur kolom identik** ekspor asli: nama, NRP, dan judul acak buatan; distribusi bidang dan nilai menyerupai 2025. Ditambah satu PDF pengumuman tiruan **tanpa kop surat resmi**, dengan tanda "DATA SINTETIS – CONTOH".
-- Situs demo punya tombol "Muat data contoh".
+- `tools/buat_data_sintetis.py` membuat file demo di `demo/` dengan **struktur kolom identik** ekspor asli: Data Tim, Laporan Review, calon akun, Data HMD (xlsx); pengumuman pendanaan, insentif, peserta PIMNAS, dan Hasil Penilaian (PDF tiruan **tanpa kop surat resmi**, bertanda "DATA SINTETIS – CONTOH"); serta tabel tempelan Simbelmawa. Nama, NRP (urut 9000–9999), dan judul buatan; PT lain "Universitas Contoh NNN". Angka yang seharusnya muncul ada di `demo/acuan-demo.json` dan dicocokkan oleh tes.
+- Situs demo punya tombol "Muat data contoh" (juga lewat alamat `?contoh=1`) dengan spanduk "DATA CONTOH".
+- `tools/cek_privasi.py` (lokal) memastikan tidak ada nama, NRP/NIDN, email, nomor HP, atau judul dari data asli di file yang dilacak git.
 
 ## 11. Urutan pengerjaan (tiap tahap diuji dengan data asli lalu ditunjukkan ke pemilik)
 
@@ -141,10 +142,12 @@ Setiap tabel punya tombol Excel dan setiap grafik punya tombol PNG.
 - Batas awal selisih nilai: 100.
 - Grafik funnel: ECharts funnel; didanai dan insentif berdampingan.
 
-## 13. Masih terbuka (dijawab saat tahapnya tiba)
+## 13. Masih terbuka
 
-- Sumber nilai juri nasional (tahap 5).
-- Contoh ekspor "Perangkingan"/"Berkas" dari SIM Puspresnas (tahap 2, opsional).
-- Contoh PDF/daftar insentif dan finalis PIMNAS (tahap 3).
-- Bentuk persis teks tempelan Simbelmawa (tahap 4).
-- Lokasi folder repo di laptop (sebelum mulai membangun).
+Semua butir yang dulu terbuka sudah terjawab:
+- sumber nilai juri nasional (PDF Hasil Penilaian Simbelmawa, tahap 5);
+- contoh PDF insentif dan peserta PIMNAS (tahap 3);
+- bentuk teks tempelan Simbelmawa (tahap 4, dari salinan 2025; perlu dicoba sekali saat periode PKM berikutnya dibuka);
+- lokasi repo (folder sesi ini; dipindah ke repo GitHub terpisah saat publikasi).
+
+Ekspor "Perangkingan"/"Berkas" SIM Puspresnas tidak dipakai, karena datanya sudah tercakup Laporan Review.

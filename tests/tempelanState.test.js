@@ -44,7 +44,7 @@ test('turunan: tim usulan dicocokkan ke tim Liga', () => {
   prosesTempelan({ html: fx.htmlUsulan });
   const h = turunan(ambil()).hasil.simbelmawa;
   sama(h.cocok.map((x) => [x.item.nim, x.tim.id, x.cara]),
-    [['5001211001', 'id-01', 'nim'], ['5005211008', 'id-08', 'judul+bidang'], ['5009211003', 'id-09', 'judul+bidang']]);
+    [['5001219001', 'id-01', 'nim'], ['5005219008', 'id-08', 'judul+bidang'], ['5009219003', 'id-09', 'judul+bidang']]);
   kosongkan();
 });
 test('unggah: event paste di kotak tempel memproses HTML clipboard', async () => {

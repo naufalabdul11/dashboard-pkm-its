@@ -7,7 +7,7 @@ const S = [null, null, null, 'NRP', 'Nama', 'Departemen', null, 'NIDN', 'Nama', 
 const _ = null;
 export const review = [
   G, S,
-  ['PKM Karsa Cipta', 'Sistem Irigasi Pintar Berbasis Sensor', 'SUDAH', 5001211001, 'Andi Contoh', 'Departemen Contoh Satu', 'xx',
+  ['PKM Karsa Cipta', 'Sistem Irigasi Pintar Berbasis Sensor', 'SUDAH', 5001219001, 'Andi Contoh', 'Departemen Contoh Satu', 'xx',
     1001, 'Dr. Pembimbing Satu', 'Departemen Contoh Satu', 'KSN Satu', 90, 'format rapi', 'Dr. Reviewer A', '567,5', 'bagus', 583.75, 'id-01'],
   [_, _, _, 5002, 'Anggota Dua', 'Departemen Contoh Dua', 'xx', _, _, _, _, _, _, 'Dr. Reviewer B', 600, 'baik', _, _],
   [_, _, _, 5003, 'Anggota Tiga', 'Departemen Contoh Satu', 'xx', _, _, _, _, _, _, _, _, _, _, _],

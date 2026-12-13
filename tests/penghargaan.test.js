@@ -34,8 +34,8 @@ test('mahasiswaTerbanyak: departemen tiap mahasiswa (NRP), HMD dua departemen di
   const B = dasar();
   // 5022 = Teknik Elektro, 5048 = Teknik Telekomunikasi (keduanya HIMATEKTRO), 5004 = Kimia (HIMKA)
   B.didanai = [
-    tim('HIMKA', 'RE', 1, { anggota: ['5004211001', '5022211002', '5048211003'] }),
-    tim('HIMATEKTRO', 'KC', 1, { anggota: ['5022211004', '5022211005'] }),
+    tim('HIMKA', 'RE', 1, { anggota: ['5004219001', '5022219002', '5048219003'] }),
+    tim('HIMATEKTRO', 'KC', 1, { anggota: ['5022219004', '5022219005'] }),
     tim('HMTF', 'K', 1),
   ];
   const r = mahasiswaTerbanyak(B);
@@ -86,15 +86,15 @@ test('medali: didanai + insentif dengan nilai nasional, per skema; tanpa nilai n
 test('bahanPenghargaan: HMD didanai dari NIM ketua di PDF, anggota dari Liga, akun dari tempelan Simbelmawa', () => {
   const tLiga = (id, hmd, nilaiRata, nrp) => ({ id, bidang: 'RE', judul: id, hmd, departemen: '-', review: { nilaiRata, anggota: nrp.map((n) => ({ nrp: n })) } });
   const d = {
-    tim: [tLiga('a', 'HIMKA', 600, ['5004211001', '5022211002']), tLiga('b', 'HMTF', 400, ['5009211003'])],
+    tim: [tLiga('a', 'HIMKA', 600, ['5004219001', '5022219002']), tLiga('b', 'HMTF', 400, ['5009219003'])],
     hasil: {
-      didanai: { cocok: [{ item: { nim: '5022211002', bidang: 'RE', judul: 'a' }, tim: { id: 'a' } }], takCocok: [{ nim: '5009211009', bidang: 'K', judul: 'x' }] },
+      didanai: { cocok: [{ item: { nim: '5022219002', bidang: 'RE', judul: 'a' }, tim: { id: 'a' } }], takCocok: [{ nim: '5009219009', bidang: 'K', judul: 'x' }] },
       insentif: null,
-      simbelmawa: { cocok: [{ item: { nim: '5009211003' }, tim: { id: 'b' } }], takCocok: [] },
+      simbelmawa: { cocok: [{ item: { nim: '5009219003' }, tim: { id: 'b' } }], takCocok: [] },
     },
   };
-  const B = bahanPenghargaan({ dataHmd: null, penilaian: { proposal: [{ nim: '5022211002', totalNilai: 1100 }] }, calonAkun: null }, d);
-  sama(B.didanai.map((t) => [t.hmd, t.nilaiLiga, t.anggota, t.nilaiNasional]), [['HIMATEKTRO', 600, ['5004211001', '5022211002'], 1100], ['HMTF', null, null, null]]);
+  const B = bahanPenghargaan({ dataHmd: null, penilaian: { proposal: [{ nim: '5022219002', totalNilai: 1100 }] }, calonAkun: null }, d);
+  sama(B.didanai.map((t) => [t.hmd, t.nilaiLiga, t.anggota, t.nilaiNasional]), [['HIMATEKTRO', 600, ['5004219001', '5022219002'], 1100], ['HMTF', null, null, null]]);
   sama([B.sumberAkun, B.akun], ['simbelmawa', [{ hmd: 'HMTF', nilai: 400 }]]);
   sama(B.timLiga.map((t) => t.hmd), ['HIMKA', 'HMTF']);
   sama(B.mhsLiga, { HIMKA: 1, HIMATEKTRO: 1, HMTF: 1 });
@@ -102,7 +102,7 @@ test('bahanPenghargaan: HMD didanai dari NIM ketua di PDF, anggota dari Liga, ak
 test('juaraUmum dan mahasiswaTerbanyak: tim insentif ikut dihitung sebagai mendapat pendanaan (praktik 2025)', () => {
   const B = dasar();
   B.didanai = [tim('HIMKA', 'RE', 600), tim('HIMKA', 'RE', 500), tim('HIMATEKTRO', 'KC', 400)];
-  B.insentif = [tim('HIMATEKTRO', 'GFT', 450, { anggota: ['5022211001', '5022211002'] }), tim('HIMATEKTRO', 'GFT', 300)];
+  B.insentif = [tim('HIMATEKTRO', 'GFT', 450, { anggota: ['5022219001', '5022219002'] }), tim('HIMATEKTRO', 'GFT', 300)];
   sama(juaraUmum(B).peringkat.map((x) => [x.hmd, x.nilai, x.rincian.insentif]), [['HIMATEKTRO', 3, 2], ['HIMKA', 2, 0]]);
   sama(mahasiswaTerbanyak(B).peringkat.map((x) => [x.hmd, x.nilai]), [['HIMATEKTRO', 2]]);
   sama(terbanyakPerSkema(B).RE.peringkat.map((x) => x.hmd), ['HIMKA']);

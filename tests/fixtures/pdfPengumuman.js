@@ -32,7 +32,7 @@ export const pendanaan = [
     b('011055 Total', 114, 118), b('6.000.000', 736, 118),
     b('Sistem Irigasi Pintar', 318, 128), b('ANDI CONTOH', 622, 131),
     b('2', 21, 135), b('PTN', 62, 135), b('dikti', 82, 135), b('002002', 114, 135), b('Institut Teknologi Sepuluh Nopember', 154, 135),
-    b('PKMKC', 277, 135), b('Berbasis Sensor', 318, 135), b('5001211001', 542, 135), b('7.250.000', 736, 135),
+    b('PKMKC', 277, 135), b('Berbasis Sensor', 318, 135), b('5001219001', 542, 135), b('7.250.000', 736, 135),
     b('002002 Total', 114, 148), b('7.250.000', 736, 148),
   ]),
 ];
@@ -55,7 +55,7 @@ export const insentif = [
     b('No', 19, 82), b('Kode PT', 43, 82), b('Perguruan Tinggi', 89, 82), b('Bidang', 179, 82), b('Judul', 226, 82), b('Nama Ketua', 402, 82),
     b('Nim Ketua', 487, 82), b('Insentif (Rp.)', 564, 82), b('Pph5% (Rp.)', 633, 82), b('Penerimaan (Rp.)', 698, 82),
     b('Gagasan Kota Pintar', 226, 92), b('Institut Teknologi', 89, 97), b('HANA CONTOH', 402, 97),
-    b('1', 28, 102), b('002002', 43, 102), b('PKMGFT', 179, 102), b('Masa Depan', 226, 102), b('5001211009', 487, 102),
+    b('1', 28, 102), b('002002', 43, 102), b('PKMGFT', 179, 102), b('Masa Depan', 226, 102), b('5001219009', 487, 102),
     b('1.500.000', 596, 102), b('75.000', 671, 102), b('1.425.000', 736, 102), b('Sepuluh Nopember', 89, 107),
     b('TOTAL', 43, 122), b('1.500.000', 596, 122),
     b('2', 28, 140), b('1001', 43, 140), b('Politeknik Contoh', 89, 140), b('PKMAI', 179, 140), b('Artikel Lain', 226, 140),
@@ -78,7 +78,7 @@ export const pimnas = [
     b('No', 82, 115), b('Bidang', 121, 115), b('Perguruan Tinggi (Kode PT)', 183, 115), b('Nama Ketua (NIM)', 355, 115), b('Judul', 609, 115),
     b('Robot Pembersih', 479, 134), b('Institut Teknologi Sepuluh Nopember', 179, 140), b('GITA CONTOH', 334, 140),
     b('1', 86, 146), b('PKMKC', 108, 146), b('Panel Surya', 479, 146),
-    b('(002002)', 179, 153), b('(5001211008)', 334, 153),
+    b('(002002)', 179, 153), b('(5001219008)', 334, 153),
     b('Universitas Lain (001001)', 179, 182), b('2', 86, 188), b('PKMGFT', 108, 188), b('NAMA LAIN (123)', 334, 188), b('Judul Lain', 479, 188),
   ]),
 ];

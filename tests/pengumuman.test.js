@@ -18,7 +18,7 @@ test('pendanaan: rekap per PT, kode, nama dua baris, dana', () => {
 });
 test('pendanaan: daftar judul hanya baris PT kita', () => {
   sama(parsePengumuman('pendanaan', fx.pendanaan).judulKita,
-    [{ bidang: 'KC', judul: 'Sistem Irigasi Pintar Berbasis Sensor', ketua: 'ANDI CONTOH', nim: '5001211001', dana: 7250000 }]);
+    [{ bidang: 'KC', judul: 'Sistem Irigasi Pintar Berbasis Sensor', ketua: 'ANDI CONTOH', nim: '5001219001', dana: 7250000 }]);
 });
 test('insentif: kode tanpa nol di depan diisi 6 digit, AI/GFT', () => {
   const p = parsePengumuman('insentif', fx.insentif);
@@ -26,13 +26,13 @@ test('insentif: kode tanpa nol di depan diisi 6 digit, AI/GFT', () => {
   const its = p.rekap[1];
   sama([its.perBidang, its.total, its.dana], [{ AI: 8, GFT: 5 }, 13, 19500000]);
   sama(p.grandTotal, { judul: 16, dana: 24000000 });
-  sama(p.judulKita, [{ bidang: 'GFT', judul: 'Gagasan Kota Pintar Masa Depan', ketua: 'HANA CONTOH', nim: '5001211009', dana: 1500000 }]);
+  sama(p.judulKita, [{ bidang: 'GFT', judul: 'Gagasan Kota Pintar Masa Depan', ketua: 'HANA CONTOH', nim: '5001219009', dana: 1500000 }]);
 });
 test('pimnas: kode PT dari dalam sel nama, NIM dari dalam sel ketua', () => {
   const p = parsePengumuman('pimnas', fx.pimnas);
   sama(p.rekap.map((r) => [r.kodePT, r.nama, r.total]), [['002002', 'Institut Teknologi Sepuluh Nopember', 6], ['001001', 'Universitas Lain', 1]]);
   sama(p.rekap[0].perBidang.GFT, 2);
-  sama(p.judulKita, [{ bidang: 'KC', judul: 'Robot Pembersih Panel Surya', ketua: 'GITA CONTOH', nim: '5001211008', dana: null }]);
+  sama(p.judulKita, [{ bidang: 'KC', judul: 'Robot Pembersih Panel Surya', ketua: 'GITA CONTOH', nim: '5001219008', dana: null }]);
 });
 test('pengumuman: kode PT asing -> judulKita kosong tanpa galat', () => {
   const p = parsePengumuman('pendanaan', fx.pendanaan, '999999');
