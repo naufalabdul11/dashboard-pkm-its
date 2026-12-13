@@ -8,8 +8,10 @@ export const ATRIBUSI = 'Dashboard ini dibuat pada Desember 2026 sebagai proyek 
   + 'Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.';
 
 const CONTOH = [
-  ['Data Tim (contoh).xlsx', 'ekspor Data Tim SIM Puspresnas'],
-  ['Laporan Review (contoh).xlsx', 'ekspor Laporan Review SIM Puspresnas'],
+  ['Data Tim (contoh).xlsx', 'ekspor "Unduh Data Tim" SIM Puspresnas (format terbaru, ketua per tim)'],
+  ['Laporan Review (contoh).xlsx', 'ekspor "Unduh Laporan Berkas" (Laporan Review) SIM Puspresnas'],
+  ['Perangkingan (contoh).xlsx', 'ekspor "Unduh Perangkingan" SIM Puspresnas'],
+  ['Data Tim format lama (contoh).xlsx', 'ekspor Data Tim format 2025 (masih didukung)'],
   ['Calon Akun Simbelmawa (contoh).xlsx', 'pengumuman calon akun'],
   ['Data HMD (contoh).xlsx', 'templat Data HMD'],
   ['Pengumuman Pendanaan (contoh).pdf', 'PDF pengumuman skema pendanaan'],

@@ -26,7 +26,7 @@ test('data contoh: semua berkas dikenali dan angka sama dengan demo/acuan-demo.j
     { juaraUmum: acuan.juara.juaraUmum, mahasiswaTerbanyak: acuan.juara.mahasiswaTerbanyak, terkontributif: acuan.juara.terkontributif, terprogresif: acuan.juara.terprogresif });
   const md = medali(B);
   sama(Object.fromEntries(Object.keys(acuan.juara.medaliEmas).map((k) => [k, md[k].peringkat.filter((x) => x.peringkat === 1).map((x) => normJudul(x.tim.judul)).sort()])), acuan.juara.medaliEmas);
-  benar(BERKAS.length === 9);
+  benar(BERKAS.length === 10);
   kosongkan();
 });
 import { muatContoh, perbaruiSpanduk } from '../js/ui/contoh.js';

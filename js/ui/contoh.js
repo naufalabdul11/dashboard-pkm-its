@@ -2,7 +2,7 @@
 import { bacaFile } from '../io/bacaFile.js';
 import { bacaPdf } from '../io/bacaPdf.js';
 import { prosesWorkbook, prosesPdf, prosesTempelan } from './unggah.js';
-import { ambil, kosongkan, setelContoh } from '../state.js';
+import { ambil, kosongkan, setelContoh, setelTahun } from '../state.js';
 
 const keBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
@@ -39,8 +39,9 @@ export function muatContoh(opsi = {}) {
   kosongkan();
   setelContoh(true); // spanduk tampil sejak awal pemuatan
   memuat = (async () => {
-    const { BERKAS } = await import('../../demo/data-contoh.js');
+    const { BERKAS, TAHUN } = await import('../../demo/data-contoh.js');
     await muatBerkas(BERKAS);
+    if (TAHUN) setelTahun(TAHUN); // ekspor Data Tim terbaru tidak mencantumkan tahun
     return true;
   })().finally(() => { memuat = null; });
   return memuat;

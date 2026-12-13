@@ -227,11 +227,39 @@ def tulis_xlsx(nama, lembar):
     wb.save(DEMO / nama)
 
 
+def xlsx_data_tim_ringkas(d):
+    """Ekspor "Unduh Data Tim" SIM terbaru (daftar-summary-pkm): bertingkat, satu baris per tim (ketua + pembimbing)."""
+    G = ["Bidang", "Tim/Judul", "Status Upload", "Mahasiswa", None, None, "Dosen", None, None, "ID Tim"]
+    S = [None, None, None, "NRP", "Nama", "Departemen", "NIDN", "Nama", "Departemen", None]
+    rows = [G, S]
+    for t in d["baris_tim"]:
+        k = t["anggota"][0]
+        rows.append([NAMA_BIDANG[t["bidang"]], t["judul"], t["status"], k["nrp"], k["nama"], f"Departemen {k['dept']}",
+                     t["pembimbing"][0], t["pembimbing"][1], "Departemen Contoh", t["id"]])
+    tulis_xlsx("Data Tim (contoh).xlsx", [("Data Tim PKM", rows)])
+
+
+def xlsx_perangkingan(d):
+    """Ekspor "Unduh Perangkingan" SIM: datar, satu baris per tim yang mengunggah proposal."""
+    H = ["ID Tim", "Bidang", "Judul", "Nilai Rata-rata", "Nama Ketua Tim", "NRP Ketua Tim", "Departemen Ketua Tim", "Pembimbing Utama",
+         "NIDN Pembimbing", "Departemen Pembimbing", "Reviewer Dosen 1", "Nilai Dosen 1", "Catatan Dosen 1", "Reviewer Dosen 2", "Nilai Dosen 2", "Catatan Dosen 2"]
+    rows = [H]
+    for t in d["baris_tim"]:
+        if t.get("uji") or t["status"] != "SUDAH":
+            continue
+        k = t["anggota"][0]
+        rv = list(t["nilai"]) + [(None, None)] * (2 - len(t["nilai"]))
+        rows.append([t["id"], NAMA_BIDANG[t["bidang"]], t["judul"], t["rata"] if t["rata"] is not None else 0, k["nama"], k["nrp"], f"Departemen {k['dept']}",
+                     t["pembimbing"][1], t["pembimbing"][0], "Departemen Contoh",
+                     rv[0][0], rv[0][1], "catatan reviewer contoh" if rv[0][1] else None, rv[1][0], rv[1][1], "catatan reviewer contoh" if rv[1][1] else None])
+    tulis_xlsx("Perangkingan (contoh).xlsx", [("Data Review PKM", rows)])
+
+
 def xlsx_data_tim(d):
     H = ["ID Tim", "Judul Luaran", "Nama Ketua", "Bidang Kompetisi", "Tahapan Kompetisi", "Tanggal Dibuat", "Terakhir Diperbarui"]
     rows = [H] + [[t["id"], t["judul"], t["anggota"][0]["nama"], NAMA_BIDANG[t["bidang"]], f"LIGA PKM ITS {TAHUN} (CONTOH)", t["tanggal"], t["tanggal"]]
                   for t in d["baris_tim"]]
-    tulis_xlsx("Data Tim (contoh).xlsx", [("Data Tim", rows)])
+    tulis_xlsx("Data Tim format lama (contoh).xlsx", [("Data Tim", rows)])
 
 
 def xlsx_review(d):
@@ -549,19 +577,21 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     DEMO.mkdir(exist_ok=True)
     d = bangun()
-    xlsx_data_tim(d); xlsx_review(d); xlsx_calon(d)
+    xlsx_data_tim(d); xlsx_data_tim_ringkas(d); xlsx_perangkingan(d); xlsx_review(d); xlsx_calon(d)
     hmd = data_hmd(d); xlsx_hmd(d, hmd)
     rekap_dana = pdf_pendanaan(d); rekap_ins = pdf_insentif(d); pimnas_kita = pdf_pimnas(d); pdf_penilaian(d)
     html_tempel(d)
     a = acuan(d, hmd, rekap_dana, rekap_ins, pimnas_kita)
     (DEMO / "acuan-demo.json").write_text(json.dumps(a, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     berkas = []
-    for nama, jenis in [("Data Tim (contoh).xlsx", "xlsx"), ("Laporan Review (contoh).xlsx", "xlsx"), ("Calon Akun Simbelmawa (contoh).xlsx", "xlsx"),
+    for nama, jenis in [("Data Tim (contoh).xlsx", "xlsx"), ("Laporan Review (contoh).xlsx", "xlsx"), ("Perangkingan (contoh).xlsx", "xlsx"),
+                        ("Calon Akun Simbelmawa (contoh).xlsx", "xlsx"),
                         ("Data HMD (contoh).xlsx", "xlsx"), ("Pengumuman Pendanaan (contoh).pdf", "pdf"), ("Pengumuman Insentif (contoh).pdf", "pdf"),
                         ("Peserta PIMNAS (contoh).pdf", "pdf"), ("Hasil Penilaian (contoh).pdf", "pdf"), ("Tempel Simbelmawa (contoh).html", "tempel")]:
         berkas.append({"nama": nama, "jenis": jenis, "base64": base64.b64encode((DEMO / nama).read_bytes()).decode()})
     (DEMO / "data-contoh.js").write_text(
         "// DIBUAT OTOMATIS oleh tools/buat_data_sintetis.py — DATA SINTETIS, bukan data asli. Jangan diedit manual.\n"
+        f"export const TAHUN = {TAHUN};\n"
         f"export const BERKAS = {json.dumps(berkas, ensure_ascii=False)};\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in a.items() if k != "juara"}, ensure_ascii=False))
     print("juara:", json.dumps(a["juara"], ensure_ascii=False)[:400])

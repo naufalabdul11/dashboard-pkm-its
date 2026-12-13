@@ -15,6 +15,8 @@ import { bacaTempelan } from '../js/core/tempelan.js';
 import { kenaliTempelan, normalkanBaris, gabungTempelan, ringkasUsulan, ringkasPelaporan } from '../js/core/simbelmawa.js';
 import { hitungFunnel, gabungTim, rincian, rincianHasil, TIDAK_DIKENAL } from '../js/core/agregasi.js';
 import { kodeHmd } from '../js/core/hmd.js';
+import { parsePerangkingan } from '../js/core/perangkingan.js';
+import { parseDataTimRingkas } from '../js/core/dataTimRingkas.js';
 import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, terkontributif, terprogresif, medali } from '../js/core/penghargaan.js';
 
 const el = document.getElementById('hasil');
@@ -266,6 +268,34 @@ async function main() {
   const md = medali(B);
   const samaMedali = Object.entries(h25.medali).filter(([sk, juara]) => kanonJson(md[sk].peringkat.filter((x) => x.peringkat <= 3).map((x) => normJudul(x.tim.judul))) === kanonJson([1, 2, 3].map((i) => normJudul(juara[i] ?? '')))).map(([sk]) => sk);
   info.push(`penghargaan: medali dari data dashboard sama dengan 2025 di ${samaMedali.length}/10 skema (${samaMedali.join(', ') || '-'}); sisanya karena "Nilai Dosen ITS" 2025 tidak sama dengan rata-rata nilai Liga di file review final untuk sebagian tim`);
+
+  // --- tahap 7: ekspor SIM format baru (Perangkingan, Data Tim ringkas)
+  const fb = acuan.formatBaru || {};
+  const bukuBerkas = async (k) => { const r = await fetch(`/_asli_berkas/${k}`); if (!r.ok) return null; const w = XLSX.read(await r.arrayBuffer());
+    return Object.fromEntries(w.SheetNames.map((n) => [n, XLSX.utils.sheet_to_json(w.Sheets[n], { header: 1, defval: null, raw: true, blankrows: true })])); };
+  const wbP = fb.perangkingan ? await bukuBerkas('perangkingan2025') : null;
+  if (wbP) {
+    const d = deteksiWorkbook(wbP);
+    cek('perangkingan: jenis terdeteksi', d.jenis, 'perangkingan');
+    const pr = parsePerangkingan(wbP[d.sheet]);
+    const bern = pr.tim.filter((t) => t.nilaiRata > 0);
+    cek('perangkingan: tim / bernilai / >=300', [pr.tim.length, bern.length, bern.filter((t) => t.nilaiRata >= 300).length], [fb.perangkingan.tim, fb.perangkingan.bernilai, fb.perangkingan.minimal300]);
+    const perB = pr.tim.reduce((m, t) => ((m[t.bidang ?? '?'] = (m[t.bidang ?? '?'] || 0) + 1), m), {});
+    cek('perangkingan: per bidang', perB, fb.perangkingan.perBidang);
+    const rvId = new Map(rv.tim.map((t) => [t.id, t.nilaiRata ?? 0]));
+    cek('perangkingan: nilai sama dengan BISMILLAH INI BENAR', pr.tim.filter((t) => rvId.has(t.id) && Math.abs((t.nilaiRata ?? 0) - rvId.get(t.id)) < 1e-9).length, fb.perangkingan.nilaiSamaDenganBenar);
+  } else info.push('Perangkingan asli tidak tersedia (local/config.json berkas_asli) — dilewati.');
+  const wbR = fb.dataTimRingkas ? await bukuBerkas('dataTimRingkas2025') : null;
+  if (wbR) {
+    const d = deteksiWorkbook(wbR);
+    cek('data tim ringkas: jenis terdeteksi', d.jenis, 'dataTimRingkas');
+    const rk = parseDataTimRingkas(wbR[d.sheet]);
+    const status = rk.tim.reduce((m, t) => ((m[t.statusUpload] = (m[t.statusUpload] || 0) + 1), m), {});
+    cek('data tim ringkas: tim / status', [rk.tim.length, status], [fb.dataTimRingkas.tim, fb.dataTimRingkas.status]);
+    const lama = new Set(p.tim.map((t) => t.id));
+    cek('data tim ringkas: irisan dengan Data Tim lama', rk.tim.filter((t) => lama.has(t.id)).length, fb.dataTimRingkas.irisanDataTimLama);
+    cek('data tim ringkas: ketua per tim', [...rk.anggota.values()].filter((a) => a.length === 1).length, rk.tim.length - [...rk.anggota.values()].filter((a) => a.length === 0).length);
+  } else info.push('Data Tim ringkas asli tidak tersedia — dilewati.');
 
   const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
   cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);

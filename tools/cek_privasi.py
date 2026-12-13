@@ -11,6 +11,7 @@ Nama yang seluruh katanya berasal dari kosakata generator data sintetis (tools/b
 kebetulan sama, bukan kebocoran: generator tidak pernah membaca data asli. Jumlahnya tetap dilaporkan.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -46,7 +47,7 @@ def norm(s):
 GELAR = set("dr drs dra ir prof s t si sc m mt st msc phd pd kom ak se sh mm ssi ssos spd mpd ds dipl eng rer nat mars mba ".split())
 UMUM = set("nama ketua tim dosen pembimbing review reviewer mahasiswa isian identitas anggota pkm departemen universitas institut "
            "contoh data sudah belum submit disetujui diproses status bidang judul nilai catatan total jumlah lampiran daftar "
-           "tidak ada harap melengkapi luaran biaya proposal google form".split())
+           "tidak ada harap melengkapi luaran biaya proposal google form tahapan pelaksanaan kegiatan".split())
 
 
 def jalur(f):
@@ -81,6 +82,8 @@ def kumpulkan_asli(cfg):
     nama, angka, email, judul = set(), set(), set(), set()
     akar = Path(cfg["folder_asli"])
     berkas = sorted(list(akar.rglob("*.xlsx")) + list(akar.rglob("*.xlsm")) + list(akar.rglob("*.csv")))
+    # ekspor asli lain yang terdaftar untuk rekonsiliasi lokal (mis. unduhan SIM terbaru di Downloads)
+    berkas += [Path(v) for v in cfg.get("berkas_asli", {}).values() if str(v).lower().endswith((".xlsx", ".csv")) and Path(v).exists()]
     tak_terbaca = [f.name for f in akar.rglob("*") if f.suffix.lower() in (".xls", ".xlsb", ".ods")]
     for f in berkas:
         try:
@@ -89,7 +92,8 @@ def kumpulkan_asli(cfg):
                 with open(jalur(f), encoding="utf-8-sig", errors="replace", newline="") as h:
                     lembar = [list(csv.reader(h))]
             else:
-                wb = openpyxl.load_workbook(jalur(f), read_only=True, data_only=True)
+                # ekspor SIM menulis dimensi sheet yang salah: mode read_only hanya membaca 1 baris -> pakai mode penuh (< 20 MB)
+                wb = openpyxl.load_workbook(jalur(f), read_only=os.stat(jalur(f)).st_size > 20_000_000, data_only=True)
                 lembar = [list(ws.iter_rows(values_only=True)) for ws in wb.worksheets]
         except Exception:
             tak_terbaca.append(f.name)

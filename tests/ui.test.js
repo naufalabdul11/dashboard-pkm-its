@@ -412,7 +412,8 @@ test('tentang: atribusi persis, DPTSI ITS, unduhan contoh, versi pustaka', async
   sama(ATRIBUSI, 'Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.');
   benar(d.textContent.includes(ATRIBUSI));
   const unduh = [...d.querySelectorAll('a[download]')].map((a) => decodeURI(a.getAttribute('href')));
-  sama(unduh.sort(), BERKAS.map((b) => `demo/${b.nama}`).sort());
+  benar(BERKAS.every((b) => unduh.includes(`demo/${b.nama}`)), 'semua berkas contoh bisa diunduh');
+  benar(unduh.includes('demo/Data Tim format lama (contoh).xlsx'));
   benar(['0.20.3', '5.5.1', '4.10.38'].every((v) => d.textContent.includes(v)));
   benar(d.querySelector('#tombol-contoh-tentang'));
   d.remove();

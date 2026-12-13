@@ -15,7 +15,14 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
 
 ### 1. Liga PKM ITS (Januari–Februari)
 
-1. Dari **SIM Puspresnas ITS**, unduh ekspor **Data Tim** dan **Laporan Review** kompetisi Liga PKM dalam format Excel.
+1. Dari **SIM Puspresnas ITS** (akun admin), unduh tiga ekspor Excel. **Pilih dulu Filter Kompetisi tahun yang
+   diinginkan**, karena ekspor tidak mencantumkan tahun:
+   - menu **Daftar Tim PKM → Unduh Data Tim** (daftar tim, ketua, pembimbing);
+   - menu **Daftar Berkas Tim → Unduh Perangkingan** (nilai 2 reviewer per tim; wajib pilih tahun, tahapan kompetisi
+     "LIGA PKM ITS <tahun>", dan tahapan pelatihan "Upload Proposal");
+   - menu **Alokasi Reviewer → Unduh Laporan Berkas** (Laporan Review: anggota tim lengkap dan semua reviewer).
+
+   Lalu isi **Tahun data** di halaman Unggah Data bila belum tepat.
    Nama menu bisa berubah antar-tahun. Yang penting, file Data Tim berkolom *ID Tim, Judul Luaran, Nama Ketua, Bidang
    Kompetisi, …* dan Laporan Review berisi blok tim dengan kolom Mahasiswa, Dosen, Review Dosen, dan Nilai Rata-rata.
 2. Buka **Unggah Data**, lalu seret kedua file ke kotak unggah. Jenis file dikenali otomatis.
@@ -32,8 +39,12 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
 ### 2. Akun Simbelmawa
 
 1. Unggah Excel **pengumuman calon penerima akun Simbelmawa** dari panitia Liga. Tahap "Calon akun" di funnel akan terisi.
-2. Di **Simbelmawa** (menu Usulan Baru → Identitas Usulan), tampilkan daftar usulan per bidang. Seleksi seluruh tabel dengan
-   mouse, lalu tekan **Ctrl+C**.
+2. Di **Simbelmawa** (akun operator PT), salin tabel dari halaman berikut — seleksi seluruh tabel dengan mouse, tekan
+   **Ctrl+C**:
+   - **Beranda** → Rekap Tahapan (ringkasan per bidang dan kuota);
+   - **Usulan Baru → Identitas Usulan**, per bidang (ubah "Per Halaman" agar semua tim tampil);
+   - **Usulan Didanai → Pelaksanaan Kegiatan** dan **Pelaporan Kegiatan** (setelah pendanaan);
+   - **PIMNAS → Registrasi Peserta** (menjelang PIMNAS).
 3. Di **Unggah Data**, klik kotak **Tempel dari Simbelmawa** dan tekan **Ctrl+V**. Ulangi untuk setiap bidang. Tim yang
    sama tidak digandakan.
 4. Di halaman **Simbelmawa**, isi **tenggat** untuk melihat sisa waktu dan daftar tim yang tertinggal beserta kekurangannya

@@ -177,3 +177,37 @@ didanai dan insentif.
 Proposal ber-akun per HMD sama dengan sheet `Rank HMD Terkontributif` untuk 13 dari 21 HMD (setelah aturan (c2)).
 Selisih terbesar HIMASTA/HIMADATA (3/7 dan 7/3: tertukar di olahan manual; teks SIM dan kode NRP sama-sama menunjukkan
 pembagian dashboard); sisanya selisih 1–2 proposal. Sheet `Juara Umum` tidak lengkap (240 proposal) sehingga tidak dipakai sebagai pembanding.
+
+## (j) Ekspor SIM format terbaru dan tempelan Simbelmawa 2026
+
+Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-pengembangan-lanjutan-design.md`).
+
+- **Unduh Data Tim** (`daftar-summary-pkm_<tanggal>.xlsx`, sheet "Data Tim PKM"): bertingkat, **satu baris per tim berisi
+  ketua dan pembimbing** (anggota lain tidak ikut), **tanpa kolom tahun atau tahapan**. Ekspor mengikuti Filter Kompetisi
+  di SIM: pilih tahun dulu, karena tanpa filter isinya semua tahun dan dashboard memberi peringatan bila > 3.500 tim.
+  Pembersihan (a) dan (b) berlaku sama. Departemen ketua dihitung dari NRP (c2).
+- **Unduh Perangkingan** (`template-rangking-pkm_<tanggal>.xlsx`, sheet "Data Review PKM"): datar, satu baris per tim,
+  berisi nilai 2 reviewer dosen dan nilai rata-rata. Ekspor ini wajib difilter tahun + tahapan + pelatihan di SIM. Bila
+  dimuat bersama Laporan Review, **nilai dari Perangkingan yang dipakai**, anggota lengkap dari Laporan Review, dan tim
+  yang hanya ada di salah satu sumber tetap ikut. Dashboard menyebut jumlah ID yang nilainya berbeda.
+- **Tahun dataset:** isian di Unggah Data. Bila kosong, diambil dari kolom Tahapan Data Tim format lama ("LIGA PKM ITS
+  2025"); bila tidak ada, tahun berjalan (+1 mulai Oktober).
+- **Tempelan Simbelmawa 2026:**
+  - Rekap Tahapan (Beranda operator) — angka per bidang;
+  - Pelaksanaan Kegiatan — persentase capaian, sisa dana, waktu kegiatan;
+  - Pelaporan Kegiatan — status laporan kemajuan/akhir berupa **ikon centang**, sehingga hanya terbaca dari tempelan
+    HTML; tempelan teks biasa diberi peringatan;
+  - PIMNAS → Registrasi Peserta — keanggotaan, kehadiran, pendamping.
+
+  Bila daftar usulan belum ditempel, funnel "Akun Simbelmawa" memakai total kolom Usulan di Rekap Tahapan.
+- **PDF pengumuman** menyimpan daftar judul **semua PT** (data publik). Daftar PT kita dihitung dari kode PT yang sedang
+  aktif, jadi mengganti kode PT tidak perlu unggah ulang.
+- **Fakultas** ditampilkan dengan nama lengkap dan julukannya; FKK menjadi **MEDICS**.
+
+2025 (dicocokkan dengan skrip Python independen):
+
+| Ekspor | Hasil |
+|---|---|
+| Perangkingan (LIGA PKM ITS 2025, pelatihan Upload Proposal) | 1.644 tim; 1.453 bernilai; 935 ≥300; nilai sama dengan BISMILLAH INI BENAR untuk 1.469 dari 1.640 ID yang ada di keduanya |
+| Data Tim ringkas (filter PKM 2025) | 2.303 tim (SUDAH 2.095, BELUM 208), mencakup semua 2.244 ID Data Tim format lama |
+| PDF pengumuman | daftar judul semua PT = jumlah rekap (pendanaan 1.590) |

@@ -92,10 +92,10 @@ docs/aturan-2025.md         (h) Simbelmawa
 const h = bacaTempelan({ html: fx.htmlUsulan });
 sama(h.kolom.slice(0, 3), ['No.', 'Pengusul', 'Judul']);
 sama(h.baris.length, 3);
-sama(h.baris[0][1], 'ANDI CONTOH - 5001211001\nS1 Fisika');
+sama(h.baris[0][1], 'ANDI CONTOH - 5001219001\nS1 Fisika');
 const t = bacaTempelan({ teks: fx.teksUsulan });
 sama(t.baris.length, 3);
-sama(t.baris[0][1], 'ANDI CONTOH - 5001211001\nS1 Fisika');
+sama(t.baris[0][1], 'ANDI CONTOH - 5001219001\nS1 Fisika');
 sama(t.baris.map((b) => b[0]), ['1.', '2.', '3.']);
 sama(bacaTempelan({ teks: 'Halo, ini email biasa.\nTerima kasih.' }).baris, []);
 ```
@@ -117,7 +117,7 @@ sama(bacaTempelan({ teks: 'Halo, ini email biasa.\nTerima kasih.' }).baris, []);
 - Produces: `sisaWaktu(tenggatIso, sekarang = new Date()) -> {lewat: boolean, hari: number, jam: number} | null`. `null` bila tenggat kosong atau tidak valid.
 
 - [ ] **Step 1: Tulis tes.** Isinya:
-  - pengusul usulan → `{ketua: 'ANDI CONTOH', nim: '5001211001', prodi: 'S1 Fisika'}`, dan pengusul pelaporan tiga baris;
+  - pengusul usulan → `{ketua: 'ANDI CONTOH', nim: '5001219001', prodi: 'S1 Fisika'}`, dan pengusul pelaporan tiga baris;
   - kekurangan `'1. Harap melengkapi luaran, 2. Harap melengkapi biaya proposal'` → 2 butir;
   - bidang `'PKM Riset Eksakta'` → `RE`;
   - gabung dua kali tempelan yang sama → jumlah tetap, dan status versi baru dipakai;
