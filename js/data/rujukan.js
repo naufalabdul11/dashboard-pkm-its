@@ -275,13 +275,13 @@ export const RUJUKAN = [
   },
   {
     "departemen": "Teknologi Kedokteran",
-    "fakultas": "FKK",
+    "fakultas": "MEDICS",
     "hmd": "HMTK",
     "alias": []
   },
   {
     "departemen": "Kedokteran",
-    "fakultas": "FKK",
+    "fakultas": "MEDICS",
     "hmd": "HMTK",
     "alias": []
   }

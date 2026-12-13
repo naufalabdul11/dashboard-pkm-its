@@ -44,3 +44,20 @@ export function departemenDariNrp(nrp, kodeNrp = KODE_NRP, rujukan = RUJUKAN) {
   const k = kodeNrp.find((x) => x.kode === awal);
   return k ? departemenDariProdi(k.prodi, rujukan) : null;
 }
+
+// Julukan fakultas ITS -> nama lengkap (kode di data = julukan).
+export const FAKULTAS = {
+  SCIENTICS: 'Fakultas Sains dan Analitika Data',
+  INDSYS: 'Fakultas Teknologi Industri dan Rekayasa Sistem',
+  CIVPLAN: 'Fakultas Teknik Sipil, Perencanaan, dan Kebumian',
+  MARTECH: 'Fakultas Teknologi Kelautan',
+  ELECTICS: 'Fakultas Teknologi Elektro dan Informatika Cerdas',
+  CREABIZ: 'Fakultas Desain Kreatif dan Bisnis Digital',
+  VOCATION: 'Fakultas Vokasi',
+  MEDICS: 'Fakultas Kedokteran dan Kesehatan',
+};
+
+/** "MEDICS" -> "Fakultas Kedokteran dan Kesehatan (MEDICS)"; kode lain dikembalikan apa adanya. */
+export function namaFakultas(kode) {
+  return FAKULTAS[kode] ? `${FAKULTAS[kode]} (${kode})` : kode;
+}

@@ -1,7 +1,7 @@
 // Halaman "Pendanaan & PIMNAS": posisi PT kita di pengumuman Kemdiktisaintek dan daftar tim PT kita.
 import { ambil, setelKodePT } from '../state.js';
 import { hasilAkhir, rincianHasil, TIDAK_DIKENAL } from '../core/agregasi.js';
-import { departemenDariNrp } from '../core/rujukan.js';
+import { departemenDariNrp, namaFakultas } from '../core/rujukan.js';
 import { peringkatPT } from '../core/peringkat.js';
 import { BIDANG } from '../core/bidang.js';
 import { el, kartu, tabel, grafik, ajakan, isi } from './komponen.js';
@@ -76,7 +76,7 @@ export function render(wadah) {
   // --- rincian per departemen / fakultas
   // per departemen/fakultas ketua saat pengumuman (dari NIM di PDF), termasuk judul yang tidak cocok dengan tim Liga
   const hasilSemua = Object.fromEntries(ada.map((x) => [x.kunci, cocok[x.kunci] || { cocok: [], takCocok: judulPT(s, x.pdf) }]));
-  const rinci = (k) => rincianHasil(hasilSemua, perId, k);
+  const rinci = (k) => rincianHasil(hasilSemua, perId, k).map((r) => (k === 'fakultas' ? { ...r, nama: namaFakultas(r.nama) } : r));
   const KOLOM_RINCI = (label) => [{ kunci: 'nama', label }, { kunci: 'didanai', label: 'Didanai' }, { kunci: 'insentif', label: 'Insentif' }, { kunci: 'pimnas', label: 'PIMNAS' }];
 
   isi(wadah,

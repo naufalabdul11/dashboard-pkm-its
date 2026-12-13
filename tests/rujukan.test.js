@@ -41,3 +41,13 @@ test('rujukan: kode NRP bawaan untuk prodi yang induknya jelas terpetakan', () =
     2042: 'Teknik Instrumentasi', 5010: 'Teknik Sistem dan Industri', 5049: 'Teknologi Kedokteran', 5050: 'Kimia', 5009: 'Teknik Fisika' };
   for (const [kode, dep] of Object.entries(harapan)) sama(departemenDariNrp(`${kode}221001`)?.departemen, dep, kode);
 });
+import { namaFakultas } from '../js/core/rujukan.js';
+import { RUJUKAN as RUJ6 } from '../js/data/rujukan.js';
+test('fakultas: nama lengkap + julukan; FKK menjadi MEDICS', () => {
+  sama(namaFakultas('MEDICS'), 'Fakultas Kedokteran dan Kesehatan (MEDICS)');
+  sama(namaFakultas('SCIENTICS'), 'Fakultas Sains dan Analitika Data (SCIENTICS)');
+  sama(namaFakultas('Tidak dikenal'), 'Tidak dikenal');
+  sama(RUJ6.filter((r) => r.fakultas === 'FKK').length, 0);
+  benar(RUJ6.some((r) => r.fakultas === 'MEDICS'));
+  sama([...new Set(RUJ6.map((r) => r.fakultas))].filter((f) => namaFakultas(f) === f), []);
+});

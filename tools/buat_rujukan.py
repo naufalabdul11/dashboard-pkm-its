@@ -48,6 +48,10 @@ def norm(s):
     return re.sub(r"\s+", " ", str(s or "")).strip()
 
 
+# kode fakultas = julukan resmi ITS (FKK dikenal sebagai MEDICS)
+JULUKAN_FAKULTAS = {"FKK": "MEDICS"}
+
+
 def baca_rujukan():
     wb = openpyxl.load_workbook(ASLI / "Link Rekap HMD.xlsx", read_only=True, data_only=True)
     rows = list(wb["Data HMD"].iter_rows(values_only=True))
@@ -56,7 +60,7 @@ def baca_rujukan():
     hasil, fakultas = [], None
     for r in rows[1:]:
         if norm(r[i_fak]):
-            fakultas = norm(r[i_fak])
+            fakultas = JULUKAN_FAKULTAS.get(norm(r[i_fak]), norm(r[i_fak]))
         dep, hmd = norm(r[i_dep]), norm(r[i_hmd])
         if not dep or not hmd:
             continue
@@ -114,11 +118,11 @@ def main():
           "// Boleh diedit manual bila ada departemen/HMD baru.\n"
           "export const RUJUKAN = " + json.dumps(rujukan, ensure_ascii=False, indent=2) + ";\n")
     (ROOT / "js" / "data").mkdir(parents=True, exist_ok=True)
-    (ROOT / "js" / "data" / "rujukan.js").write_text(js, encoding="utf-8")
+    (ROOT / "js" / "data" / "rujukan.js").write_text(js, encoding="utf-8", newline="\n")
     kode_nrp = baca_kode_nrp()
     (ROOT / "js" / "data" / "kodeNrp.js").write_text(
         "// Dibuat oleh tools/buat_rujukan.py dari sheet \"Kode Prodi\" (4 digit awal NRP -> prodi; informasi organisasi).\n"
-        "export const KODE_NRP = " + json.dumps(kode_nrp, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
+        "export const KODE_NRP = " + json.dumps(kode_nrp, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8", newline="\n")
     dikenal = {kunci(r["departemen"]) for r in rujukan} | {kunci(a) for r in rujukan for a in r["alias"]}
     belum = [d for d in dept_review() if kunci(d) not in dikenal]
     print(f"rujukan: {len(rujukan)} departemen, {len({r['hmd'] for r in rujukan})} HMD, "

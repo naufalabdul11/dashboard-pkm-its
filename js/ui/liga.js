@@ -2,6 +2,7 @@
 import { ambil } from '../state.js';
 import { rincian, departemenTakDikenal } from '../core/agregasi.js';
 import { turunan, timReview } from './turunan.js';
+import { namaFakultas } from '../core/rujukan.js';
 import { el, tabel, grafik, ajakan, isi } from './komponen.js';
 
 const BAGIAN = [
@@ -45,7 +46,7 @@ export function render(wadah) {
         '. Tambahkan namanya ke js/data/rujukan.js.'));
     })(),
     BAGIAN.map((b) => {
-      const baris = rincian(tim, b.kunci);
+      const baris = rincian(tim, b.kunci).map((r) => (b.kunci === 'fakultas' ? { ...r, nama: namaFakultas(r.nama) } : r));
       return [
         el('h3', {}, b.judul),
         grafik(opsiBatang(baris, adaReview), { namaUnduh: b.berkas, label: `Grafik ${b.judul.toLowerCase()}`, tinggi: Math.max(280, baris.length * 26 + 80) }),

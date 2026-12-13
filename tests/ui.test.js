@@ -433,3 +433,10 @@ test('cetak: pendanaan ada tetapi Data Tim belum -> yang disebut kurang adalah D
   benar(c.textContent.includes('Penghargaan: Data Tim belum diunggah'), c.textContent.slice(-300));
   kosongkan();
 });
+test('liga: rincian per fakultas memakai nama lengkap fakultas', async () => {
+  muatSemua();
+  const d = await gambar('../js/ui/liga.js');
+  benar(d.textContent.includes('Fakultas Sains dan Analitika Data (SCIENTICS)'), 'nama fakultas lengkap tampil');
+  d.remove();
+  kosongkan();
+});
