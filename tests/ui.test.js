@@ -405,3 +405,20 @@ test('ringkasan kosong: tombol Muat data contoh', async () => {
   benar(d.querySelector('#tombol-contoh')?.textContent.includes('Muat data contoh'));
   d.remove();
 });
+import { ATRIBUSI } from '../js/ui/tentang.js';
+import { BERKAS } from '../demo/data-contoh.js';
+test('tentang: atribusi persis, DPTSI ITS, unduhan contoh, versi pustaka', async () => {
+  const d = await gambar('../js/ui/tentang.js');
+  sama(ATRIBUSI, 'Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.');
+  benar(d.textContent.includes(ATRIBUSI));
+  const unduh = [...d.querySelectorAll('a[download]')].map((a) => decodeURI(a.getAttribute('href')));
+  sama(unduh.sort(), BERKAS.map((b) => `demo/${b.nama}`).sort());
+  benar(['0.20.3', '5.5.1', '4.10.38'].every((v) => d.textContent.includes(v)));
+  benar(d.querySelector('#tombol-contoh-tentang'));
+  d.remove();
+});
+test('index: menu memuat Tentang dan semua path relatif', async () => {
+  const html = await (await fetch('../index.html')).text();
+  benar(html.includes('href="#tentang"'));
+  sama(html.match(/(src|href)="\/[^/]/g), null);
+});

@@ -1,6 +1,6 @@
-// Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #penghargaan, #unggah.
+// Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #penghargaan, #unggah, #tentang.
 import { langgan, ambil } from './state.js';
-import { perbaruiSpanduk } from './ui/contoh.js';
+import { perbaruiSpanduk, muatContoh } from './ui/contoh.js';
 
 const RUTE = {
   ringkasan: () => import('./ui/ringkasan.js'),
@@ -10,6 +10,7 @@ const RUTE = {
   simbelmawa: () => import('./ui/simbelmawa.js'),
   pendanaan: () => import('./ui/pendanaan.js'),
   penghargaan: () => import('./ui/penghargaan.js'),
+  tentang: () => import('./ui/tentang.js'),
 };
 const wadah = document.getElementById('isi');
 
@@ -31,3 +32,5 @@ const spanduk = document.getElementById('spanduk-contoh');
 langgan((s) => { perbaruiSpanduk(spanduk, s); if (location.hash !== '#unggah') tampil(); });
 perbaruiSpanduk(spanduk, ambil());
 tampil();
+// ?contoh=1 di alamat: langsung muat data contoh (tautan demo)
+if (new URLSearchParams(location.search).has('contoh')) muatContoh({ tanpaKonfirmasi: true });

@@ -30,7 +30,7 @@ export function tabel(kolom, baris, opsi = {}) {
 export function kartu(label, nilai, catatan) {
   return el('div', { class: `kartu${nilai === null ? ' redup' : ''}` },
     el('div', { class: 'kartu-label' }, label),
-    el('div', { class: 'kartu-nilai' }, nilai === null ? '—' : fmt(nilai)),
+    el('div', { class: `kartu-nilai${typeof nilai === 'string' && nilai.length > 14 ? ' teks' : ''}` }, nilai === null ? '—' : fmt(nilai)),
     catatan ? el('div', { class: 'kartu-catatan' }, catatan) : null);
 }
 

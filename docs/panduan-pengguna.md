@@ -1,0 +1,96 @@
+# Panduan Pengguna — Dashboard Data PKM ITS
+
+Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup buka situs dashboard di Chrome atau Edge.
+
+## Sebelum mulai
+
+- **Privasi.** File yang Anda pilih **tidak diunggah ke server**. Semuanya diolah di browser Anda dan hilang saat tab
+  ditutup. Karena itu, simpan sendiri hasil unduhan (Excel, PNG, PDF) yang ingin dipakai lagi.
+- **Mencoba dulu.** Klik **Muat data contoh** di halaman Ringkasan atau Tentang. Data contoh sepenuhnya buatan, dan selama
+  aktif ada spanduk kuning "DATA CONTOH". Klik **Hapus data contoh** sebelum memakai data asli.
+- **Satu file per jenis.** Mengunggah file sejenis lagi akan **mengganti** data sebelumnya, tidak menambah. Pengecualiannya
+  tempelan Simbelmawa (ditambahkan per bidang) dan PDF Hasil Penilaian tahun yang sama (digabung).
+
+## Alur per tahap PKM
+
+### 1. Liga PKM ITS (Januari–Februari)
+
+1. Dari **SIM Puspresnas ITS**, unduh ekspor **Data Tim** dan **Laporan Review** kompetisi Liga PKM dalam format Excel.
+   Nama menu bisa berubah antar-tahun. Yang penting, file Data Tim berkolom *ID Tim, Judul Luaran, Nama Ketua, Bidang
+   Kompetisi, …* dan Laporan Review berisi blok tim dengan kolom Mahasiswa, Dosen, Review Dosen, dan Nilai Rata-rata.
+2. Buka **Unggah Data**, lalu seret kedua file ke kotak unggah. Jenis file dikenali otomatis.
+3. Baca **Laporan Pembersihan**. Dashboard membuang entri uji coba (judul seperti "test", "Testtt") dan pendaftaran ganda
+   (judul dan bidang sama, tanpa memperhatikan huruf besar dan spasi). Dari pendaftaran ganda, yang disimpan adalah yang
+   sudah dinilai. Semua yang dibuang didaftar beserta alasannya.
+4. Pantau halaman **Review**:
+   - progres per dosen (sudah dan belum dinilai);
+   - daftar proposal yang belum dinilai;
+   - peringatan **selisih nilai** antar-reviewer. Batas awalnya 100 dan bisa diubah.
+5. Halaman **Liga** menampilkan jumlah per bidang, departemen, dan fakultas, persentase ≥300, serta ranking per bidang.
+   Departemen tim mengikuti **ketua tim**, dan ditentukan dari 4 digit awal NRP-nya.
+
+### 2. Akun Simbelmawa
+
+1. Unggah Excel **pengumuman calon penerima akun Simbelmawa** dari panitia Liga. Tahap "Calon akun" di funnel akan terisi.
+2. Di **Simbelmawa** (menu Usulan Baru → Identitas Usulan), tampilkan daftar usulan per bidang. Seleksi seluruh tabel dengan
+   mouse, lalu tekan **Ctrl+C**.
+3. Di **Unggah Data**, klik kotak **Tempel dari Simbelmawa** dan tekan **Ctrl+V**. Ulangi untuk setiap bidang. Tim yang
+   sama tidak digandakan.
+4. Di halaman **Simbelmawa**, isi **tenggat** untuk melihat sisa waktu dan daftar tim yang tertinggal beserta kekurangannya
+   (misalnya "Harap melengkapi luaran").
+5. Untuk memantau laporan kemajuan atau akhir, salin tabel dari menu **Pelaporan Kegiatan** dengan cara yang sama.
+
+> Bentuk tabel Simbelmawa bisa berubah. Kalau tempelan ditolak, coba seleksi ulang tabelnya, termasuk baris judul kolom.
+> Kalau masih gagal, laporkan ke pengelola repositori.
+
+### 3. Pengumuman pendanaan dan PIMNAS
+
+1. Unduh PDF pengumuman resmi Kemdiktisaintek: **skema pendanaan**, **skema insentif**, dan **peserta PIMNAS**.
+2. Seret PDF ke **Unggah Data**. Dari daftar judul se-Indonesia, hanya baris ITS (kode PT 002002) yang disimpan.
+3. Halaman **Pendanaan & PIMNAS** menampilkan:
+   - peringkat ITS secara total dan per bidang;
+   - 10 besar perguruan tinggi;
+   - daftar tim ITS yang dicocokkan ke tim Liga, lewat NIM ketua, NIM anggota, atau judul.
+4. Kalau dashboard memberi peringatan bahwa jumlah tidak sama dengan Grand Total, kemungkinan PDF berubah format. Periksa
+   angkanya secara manual.
+
+### 4. Penghargaan Liga
+
+1. Di halaman **Penghargaan**, klik **Unduh templat Data HMD**. Isi untuk setiap HMD: mahasiswa aktif, total pengurus,
+   pengurus yang ikut PKM, database PKM (Ya/Tidak), dan **nilai poin 1–2** dari panitia (0–1). Lalu unggah kembali.
+   Ekspor Google Form "Pengumpulan Data HMD" juga bisa diunggah langsung; angka yang meragukan ditandai "perlu dicek".
+2. Unggah PDF **Hasil Penilaian** Simbelmawa untuk nilai juri nasional, yang dipakai di kategori medali.
+3. Periksa daftar **Kelengkapan bahan** (✓/✗) di bagian atas. Setiap kategori menampilkan juara 1–3, tabel lengkap, dan
+   langkah hitung per HMD. Rumusnya mengikuti Panduan Liga PKM ITS (lihat [aturan-2025.md](aturan-2025.md) bagian i).
+
+### 5. Laporan
+
+- **Unduh Excel** di setiap tabel dan **Unduh PNG** di setiap grafik.
+- **Unduh ringkasan PDF** di halaman Ringkasan membuka dialog cetak. Pilih printer **Simpan sebagai PDF**. Ringkasannya
+  muat dalam satu halaman A4.
+
+## Arti angka utama
+
+| Angka | Arti |
+|---|---|
+| Pendaftar | Semua baris Data Tim apa adanya. |
+| Setelah pembersihan | Tanpa entri uji coba dan pendaftaran ganda. |
+| Bernilai | Tim bersih dengan nilai rata-rata Liga lebih dari 0. |
+| Nilai ≥ 300 | Tim bernilai dengan rata-rata minimal 300 (batas kewajiban PKM). Persentasenya dihitung dari yang bernilai. |
+| Calon akun / Akun Simbelmawa | Dari Excel pengumuman / dari tempelan daftar usulan Simbelmawa. |
+| Didanai / Insentif / PIMNAS | Dari PDF pengumuman Kemdiktisaintek untuk kode PT kita. |
+
+## Pertanyaan umum
+
+**Ada departemen atau HMD "Tidak dikenal".** Departemen, prodi, atau nama HMD itu belum ada di tabel rujukan. Pengelola
+repositori bisa menambahkannya di `js/data/rujukan.js` atau `js/data/kodeNrp.js`. Peringatannya menyebut nama yang
+tidak dikenal itu.
+
+**Angkanya berbeda dengan olahan manual.** Periksa dulu Laporan Pembersihan. Perbedaan dengan olahan manual 2025
+dijelaskan satu per satu di [aturan-2025.md](aturan-2025.md).
+
+**Apakah aman memakai data asli?** Ya. Data tidak keluar dari browser Anda, dan halaman ini secara teknis dikunci supaya
+tidak bisa mengirim data ke mana pun.
+
+**Kode PT kita bukan 002002.** Ganti di halaman Pendanaan & PIMNAS. Dashboard bisa dipakai untuk perguruan tinggi lain,
+tetapi tabel departemen dan kode NRP-nya tetap milik ITS.

@@ -1,13 +1,96 @@
 # Dashboard Data PKM ITS
 
-Dashboard web statis untuk merangkum data PKM ITS (Liga PKM ITS, Simbelmawa, pendanaan, PIMNAS).
-Semua pengolahan berjalan di browser; tidak ada data yang dikirim ke server.
+Dashboard web statis untuk merangkum data Program Kreativitas Mahasiswa (PKM) ITS: Liga PKM ITS, akun dan unggahan
+Simbelmawa, pengumuman pendanaan dan insentif, PIMNAS, serta penghargaan Liga. File ekspor diolah langsung di browser,
+dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 
-> README lengkap dan panduan pengguna menyusul di tahap akhir.
+> Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.
 
-## Pengembangan lokal
+**Demo dengan data sintetis:** buka situs dengan `?contoh=1` di akhir alamat, atau klik **Muat data contoh** di halaman Ringkasan.
+
+![Ringkasan](docs/gambar/ringkasan.png)
+
+## Fitur
+
+| Halaman | Isi |
+|---|---|
+| **Ringkasan** | Funnel pendaftar → pembersihan → bernilai → ≥300 → calon akun → akun Simbelmawa; hasil akhir (didanai, insentif, PIMNAS); ringkasan satu halaman yang bisa disimpan sebagai PDF. |
+| **Liga** | Rincian per bidang, departemen, dan fakultas; persentase ≥300; ranking per bidang. |
+| **Review** | Progres penilaian per dosen, proposal belum dinilai, dan peringatan selisih nilai antar-reviewer. |
+| **Simbelmawa** | Progres isian identitas → submit → validasi dosen → validasi pimpinan, sisa waktu menuju tenggat, tim tertinggal, dan validasi laporan. |
+| **Pendanaan & PIMNAS** | Posisi ITS di antara semua perguruan tinggi pada pengumuman Kemdiktisaintek, peringkat per bidang, dan daftar tim ITS. |
+| **Penghargaan** | Enam kategori penghargaan Liga sesuai Panduan Liga PKM ITS 2025, dengan langkah hitung per HMD. |
+| **Unggah Data** | Seret file (jenisnya dikenali otomatis), kotak tempel Simbelmawa, dan laporan pembersihan data. |
+| **Tentang** | Atribusi, privasi, panduan singkat, dan file contoh. |
+
+Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG.
+
+| | |
+|---|---|
+| ![Liga](docs/gambar/liga.png) | ![Review](docs/gambar/review.png) |
+| ![Pendanaan & PIMNAS](docs/gambar/pendanaan.png) | ![Penghargaan](docs/gambar/penghargaan.png) |
+
+## Sumber data yang diolah
+
+1. **Excel SIM Puspresnas ITS**: ekspor Data Tim dan Laporan Review Liga PKM.
+2. **Excel pengumuman calon akun Simbelmawa** dari panitia Liga, dan **Data HMD** (templat dashboard atau ekspor Google Form).
+3. **PDF Kemdiktisaintek**: pengumuman skema pendanaan, skema insentif, dan peserta PIMNAS. Ditambah PDF Hasil Penilaian dari Simbelmawa.
+4. **Teks tempelan dari Simbelmawa** (salin tabel, lalu tempel). Dashboard tidak melakukan login otomatis atau *scraping*.
+
+Cara mengambil setiap file dijelaskan di [docs/panduan-pengguna.md](docs/panduan-pengguna.md). Aturan pembersihan dan
+perhitungan, termasuk perbedaannya dengan olahan manual 2025, ada di [docs/aturan-2025.md](docs/aturan-2025.md).
+
+## Privasi
+
+- Semua pengolahan berjalan di browser pengguna. Halaman dikunci dengan Content Security Policy (`connect-src 'none'`),
+  sehingga tidak dapat mengirim data ke server mana pun.
+- Data hanya ada di memori tab dan hilang saat tab ditutup.
+- Repositori ini **tidak berisi data asli**. Semua isi `demo/` adalah data sintetis buatan
+  [`tools/buat_data_sintetis.py`](tools/buat_data_sintetis.py): nama, NRP (urut 9000–9999), dan judul buatan, serta
+  "Universitas Contoh" untuk perguruan tinggi lain.
+
+## Teknologi
+
+HTML, CSS, dan JavaScript murni (ES modules), **tanpa langkah build**. Pustaka dimuat dari CDN dengan versi terkunci dan
+pemeriksaan integritas (SRI): [SheetJS](https://sheetjs.com) 0.20.3, [Apache ECharts](https://echarts.apache.org) 5.5.1,
+dan [pdf.js](https://mozilla.github.io/pdf.js/) 4.10.38. Python 3 hanya dipakai untuk skrip bantu lokal.
+
+## Menjalankan dan menguji secara lokal
 
 ```
-python tools/serve.py          # http://127.0.0.1:8000
-python tools/jalankan_tes.py   # menjalankan tests/ di Edge/Chrome headless
+python tools/serve.py                 # http://127.0.0.1:8000
+python tools/jalankan_tes.py          # tes unit di Edge/Chrome headless
+python tools/jalankan_tes.py --cetak  # ringkasan cetak harus tepat 1 halaman A4
 ```
+
+Tes memakai data sintetis di `tests/fixtures/` dan `demo/`.
+
+Pencocokan dengan data asli 2025 hanya dijalankan di laptop pengelola dan tidak pernah di-commit:
+1. `python -I tools/turunkan_aturan.py` menulis angka acuan ke `local/acuan.json`.
+2. Buka `tests/rekonsiliasi.html` untuk mencocokkan angka dashboard dengan acuan itu.
+3. `python -I tools/cek_privasi.py` memastikan tidak ada data asli yang ikut ke repositori.
+
+Lokasi data asli diatur di `local/config.json`, yang masuk `.gitignore`.
+
+## Struktur folder
+
+```
+index.html, css/        halaman dan gaya
+js/core/                logika murni: pembaca file, pembersihan, agregasi, rumus penghargaan (diuji)
+js/ui/                  halaman-halaman dashboard
+js/io/                  membaca Excel/PDF, unduhan Excel/PNG
+js/data/                tabel rujukan departemen–fakultas–HMD dan kode prodi NRP (boleh diedit)
+demo/                   data sintetis untuk demo
+docs/                   panduan pengguna, aturan perhitungan, rancangan
+tests/                  tes unit, fixture sintetis, rekonsiliasi lokal
+tools/                  skrip bantu Python
+```
+
+## Memperbarui tabel rujukan
+
+Kalau ada departemen, HMD, atau prodi baru, edit `js/data/rujukan.js` (departemen → fakultas → HMD, beserta alias nama)
+atau `js/data/kodeNrp.js` (4 digit awal NRP → prodi). Kedua file itu berupa data biasa, jadi tidak perlu langkah build.
+
+## Lisensi
+
+[MIT](LICENSE).

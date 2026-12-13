@@ -91,3 +91,4 @@ p.pesan-peringatan { background: #fff4e5; border-left: 4px solid #f2b705; paddin
 }
 .spanduk-contoh { background: #f2b705; color: #1d2433; text-align: center; padding: .45rem 1rem; }
 .spanduk-contoh[hidden] { display: none; }
+.kartu-nilai.teks { font-size: 1.15rem; line-height: 1.3; }
