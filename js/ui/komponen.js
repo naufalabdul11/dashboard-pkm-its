@@ -1,5 +1,20 @@
 // Komponen tampilan kecil. Semua teks dimasukkan lewat textContent (aman dari HTML sisipan).
 import { unduhExcel, unduhPng } from '../io/unduh.js';
+import { ikon } from './ikon.js';
+
+/** Token warna (sama dengan css/app.css). Emas hanya untuk pencapaian: PIMNAS, medali, juara, sorotan PT kita. */
+export const WARNA = {
+  zirah: '#0C2D5E', kesatria: '#1F5FBF', kesatriaMuda: '#7FA6DE', langit: '#EDF2F9', garis: '#D6E0EE', baja: '#8A99AF',
+  emas: '#C99A2E', emasMuda: '#F6EBCF', hijau: '#1F7A55', merah: '#B4412E',
+};
+/** Urutan warna seri grafik: biru dulu; emas di belakang supaya tidak terpakai untuk seri biasa. */
+export const PALET = [WARNA.kesatria, WARNA.zirah, WARNA.kesatriaMuda, WARNA.hijau, WARNA.baja, WARNA.emas];
+const HURUF = '"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif';
+
+/** Opsi ECharts dengan palet dan huruf dashboard (opsi halaman tetap menang). */
+export function opsiGrafik(opsi) {
+  return { color: PALET, textStyle: { fontFamily: HURUF, color: '#14233B' }, ...opsi };
+}
 
 export function el(tag, atribut = {}, ...anak) {
   const e = document.createElement(tag);
@@ -27,9 +42,9 @@ export function tabel(kolom, baris, opsi = {}) {
     baris.length ? null : el('p', { class: 'kosong' }, 'Tidak ada data.'));
 }
 
-export function kartu(label, nilai, catatan) {
-  return el('div', { class: `kartu${nilai === null ? ' redup' : ''}` },
-    el('div', { class: 'kartu-label' }, label),
+export function kartu(label, nilai, catatan, opsi = {}) {
+  return el('div', { class: `kartu${nilai === null ? ' redup' : ''}${opsi.kelas ? ` ${opsi.kelas}` : ''}` },
+    el('div', { class: 'kartu-label' }, opsi.ikon ? ikon(opsi.ikon) : null, label),
     el('div', { class: `kartu-nilai${typeof nilai === 'string' && nilai.length > 14 ? ' teks' : ''}` }, nilai === null ? '—' : fmt(nilai)),
     catatan ? el('div', { class: 'kartu-catatan' }, catatan) : null);
 }
@@ -48,15 +63,30 @@ export function grafik(opsi, o = {}) {
     if (chart) { chart.resize(); return; }
     memulai ||= import('../lib.js').then(({ echarts }) => {
       chart = echarts.init(kanvas, null, { renderer: 'canvas' });
-      chart.setOption(opsi);
+      chart.setOption(opsiGrafik(opsi));
     });
   });
   ro.observe(kanvas);
   return el('div', { class: 'panel' }, tombol ? el('div', { class: 'aksi' }, tombol) : null, kanvas);
 }
 
+/** Keadaan kosong: siluet lambang KSN, penjelasan, dan tautan tindakan (tanpa panah). */
 export function ajakan(teks, tautan, labelTautan) {
-  return el('div', { class: 'ajakan' }, el('p', {}, teks), el('a', { href: tautan }, labelTautan));
+  return el('div', { class: 'ajakan' },
+    el('img', { class: 'siluet', src: 'assets/lambang-ksn.png', alt: '' }),
+    el('div', {}, el('p', {}, teks), el('a', { href: tautan, class: 'tombol' }, String(labelTautan).replace(/\s*→\s*$/, ''))));
+}
+
+/** Panel berjudul dengan ikon: bagian('Per bidang', 'liga', ...isi). */
+export function bagian(judul, namaIkon, ...anak) {
+  return el('section', { class: 'panel bagian' }, el('h2', {}, namaIkon ? ikon(namaIkon) : null, judul), ...anak);
+}
+
+/** Judul halaman: h1, satu kalimat penjelas, dan tombol aksi opsional di kanan. */
+export function judulHalaman(judul, penjelas, ...aksi) {
+  return el('header', { class: 'judul-halaman' },
+    el('div', {}, el('h1', {}, judul), penjelas ? el('p', {}, penjelas) : null),
+    aksi.length ? el('div', { class: 'aksi-judul' }, ...aksi) : null);
 }
 
 /** replaceChildren yang mengabaikan null/false. */

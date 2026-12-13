@@ -456,3 +456,22 @@ test('ikon: SVG dekoratif dengan <use> ke sprite', () => {
   sama([s.tagName.toLowerCase(), s.getAttribute('aria-hidden'), s.querySelector('use').getAttribute('href')], ['svg', 'true', '#i-pimnas']);
   benar(document.getElementById('i-pimnas'), 'sprite terpasang');
 });
+import { kartu, ajakan, bagian, judulHalaman, opsiGrafik, WARNA } from '../js/ui/komponen.js';
+test('komponen: kartu berikon, bagian berjudul berikon, judul halaman', () => {
+  const k = kartu('Pendaftar', 618, 'catatan', { ikon: 'orang' });
+  benar(k.querySelector('.kartu-label svg.ikon') && k.querySelector('.kartu-nilai').textContent === '618');
+  const b = bagian('Per bidang', 'liga', 'isi');
+  sama([b.tagName, b.classList.contains('panel'), !!b.querySelector('h2 svg.ikon'), b.querySelector('h2').textContent], ['SECTION', true, true, 'Per bidang']);
+  const j = judulHalaman('Liga PKM', 'Penjelas satu baris.');
+  sama([j.querySelector('h1').textContent, j.querySelector('p').textContent], ['Liga PKM', 'Penjelas satu baris.']);
+});
+test('komponen: keadaan kosong bersiluet lambang, tautan tanpa panah', () => {
+  const a = ajakan('Belum ada data.', '#unggah', 'Buka halaman Unggah Data →');
+  benar(a.querySelector('img[alt=""]')?.getAttribute('src').includes('lambang-ksn'));
+  sama(a.querySelector('a').textContent, 'Buka halaman Unggah Data');
+});
+test('grafik: palet token KSN dan huruf dashboard; emas tidak di urutan awal', () => {
+  const o = opsiGrafik({ series: [] });
+  sama([o.color[0], o.color.slice(0, 3).includes(WARNA.emas), o.textStyle.fontFamily.includes('Plus Jakarta Sans')], [WARNA.kesatria, false, true]);
+  sama(opsiGrafik({ color: ['#000'] }).color, ['#000']);
+});
