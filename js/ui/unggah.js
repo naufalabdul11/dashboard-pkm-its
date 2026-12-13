@@ -5,13 +5,14 @@ import { bersihkan } from '../core/bersih.js';
 import { bernilai } from '../core/review.js';
 import { parseReview } from '../core/review.js';
 import { parsePerangkingan } from '../core/perangkingan.js';
-import { timReview, bedaNilai } from './turunan.js';
+import { parseDataTimRingkas } from '../core/dataTimRingkas.js';
+import { timReview, bedaNilai, tahunDataset } from './turunan.js';
 import { parseCalonAkun } from '../core/calonAkun.js';
 import { turunan } from './turunan.js';
 import { bacaTempelan } from '../core/tempelan.js';
 import { kenaliTempelan, normalkanBaris, gabungTempelan } from '../core/simbelmawa.js';
 import { BIDANG } from '../core/bidang.js';
-import { ambil, setel, kosongkan, keluarDariContoh } from '../state.js';
+import { ambil, setel, kosongkan, keluarDariContoh, setelTahun } from '../state.js';
 import { bacaFile } from '../io/bacaFile.js';
 import { bacaPdf } from '../io/bacaPdf.js';
 import { deteksiPdf, parsePengumuman } from '../core/pengumuman.js';
@@ -84,12 +85,14 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
     return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, Excel pengumuman calon akun Simbelmawa, atau templat/form Data HMD.`] };
   }
   const baris = sheets[d.sheet];
-  if (d.jenis === 'dataTim') {
-    const p = parseDataTim(baris);
+  if (d.jenis === 'dataTim' || d.jenis === 'dataTimRingkas') {
+    const ringkas = d.jenis === 'dataTimRingkas';
+    const p = ringkas ? parseDataTimRingkas(baris) : parseDataTim(baris);
     const b = bersihkan(p.tim, { dinilai: idDinilai(ambil()) });
     setel('dataTim', {
       berkas: namaBerkas, sheet: d.sheet, mentah: p.tim, bersih: b.bersih, dibuang: b.dibuang,
       judulBedaBidang: b.judulBedaBidang, peringatan: [...d.peringatan, ...p.peringatan],
+      format: ringkas ? 'ringkas' : 'lengkap', anggota: ringkas ? p.anggota : null, pembimbing: ringkas ? p.pembimbing : null,
     });
     return { jenis: d.jenis, peringatan: [...d.peringatan, ...p.peringatan] };
   }
@@ -156,7 +159,7 @@ async function terimaFile(files, gambarUlang) {
 
 function daftarDimuat(s) {
   const baris = [];
-  if (s.dataTim) baris.push({ jenis: JENIS.dataTim.label, berkas: s.dataTim.berkas, sheet: s.dataTim.sheet, jumlah: s.dataTim.mentah.length });
+  if (s.dataTim) baris.push({ jenis: s.dataTim.format === 'ringkas' ? JENIS.dataTimRingkas.label : JENIS.dataTim.label, berkas: s.dataTim.berkas, sheet: s.dataTim.sheet, jumlah: s.dataTim.mentah.length });
   if (s.review) baris.push({ jenis: JENIS.review.label, berkas: s.review.berkas, sheet: s.review.sheet, jumlah: s.review.tim.length });
   if (s.perangkingan) baris.push({ jenis: JENIS.perangkingan.label, berkas: s.perangkingan.berkas, sheet: s.perangkingan.sheet, jumlah: s.perangkingan.tim.length });
   if (s.calonAkun) baris.push({ jenis: JENIS.calonAkun.label, berkas: s.calonAkun.berkas, sheet: s.calonAkun.sheet, jumlah: s.calonAkun.calon.length });
@@ -221,6 +224,11 @@ export function render(wadah) {
     const peringatan = ['dataTim', 'review', 'perangkingan', 'calonAkun', 'pendanaan', 'insentif', 'pimnas', 'dataHmd', 'penilaian'].flatMap((k) => s[k]?.peringatan || []);
     wadah.replaceChildren(...[
       el('h2', {}, 'Unggah Data'),
+      el('div', { class: 'baris-isian' },
+        el('label', { for: 'tahun-dataset' }, 'Tahun data (PKM): '),
+        el('input', { type: 'number', id: 'tahun-dataset', class: 'isian-kecil', min: '2018', max: '2099', value: String(tahunDataset(s)),
+          onchange: (e) => { setelTahun(e.target.value); gambar(); } }),
+        el('span', { class: 'kecil' }, s.tahun ? ' (diisi manual)' : ' (otomatis dari Data Tim; ekspor SIM terbaru tidak mencantumkan tahun — ubah bila perlu)')),
       zona, input,
       pesanTerakhir.length ? el('ul', { class: 'pesan' }, pesanTerakhir.map((p) => el('li', { class: p.jenis }, p.teks))) : null,
       el('h3', {}, 'Data yang sudah dimuat'),

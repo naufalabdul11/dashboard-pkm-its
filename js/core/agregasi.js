@@ -11,14 +11,18 @@ const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
  * Gabungkan tim bersih dengan data review (kunci: ID Tim). Departemen ketua dari 4 digit awal NRP (tabel kode prodi);
  * teks departemen SIM Puspresnas hanya cadangan — SIM pernah salah mencatat prodi baru (docs/aturan-2025.md (c2)).
  */
-export function gabungTim(bersih, review, rujukan = RUJUKAN, calonCocokIds = null) {
+export function gabungTim(bersih, review, rujukan = RUJUKAN, calonCocokIds = null, anggotaCadangan = null) {
   const perId = new Map((review || []).map((t) => [t.id, t]));
   return (bersih || []).map((t) => {
     const rv = perId.get(t.id) || null;
-    const d = rv?.ketua ? departemenDariNrp(rv.ketua.nrp, undefined, rujukan) || cariDepartemen(rv.ketua.departemen, rujukan) : null;
+    // anggota: dari Laporan Review/Perangkingan; cadangan dari Data Tim ringkas (hanya ketua)
+    const anggota = rv?.anggota?.length ? rv.anggota : (anggotaCadangan?.get(t.id) || []);
+    const ketua = rv?.ketua || anggota[0] || null;
+    const d = ketua ? departemenDariNrp(ketua.nrp, undefined, rujukan) || cariDepartemen(ketua.departemen, rujukan) : null;
     return {
       ...t,
       review: rv,
+      anggota,
       departemen: d?.departemen ?? TIDAK_DIKENAL,
       fakultas: d?.fakultas ?? TIDAK_DIKENAL,
       hmd: d?.hmd ?? TIDAK_DIKENAL,

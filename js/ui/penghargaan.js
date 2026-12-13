@@ -6,7 +6,7 @@ import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, ter
 import { RUJUKAN } from '../data/rujukan.js';
 import { unduhExcel } from '../io/unduh.js';
 import { el, kartu, tabel, ajakan, isi } from './komponen.js';
-import { turunan } from './turunan.js';
+import { turunan, tahunDataset } from './turunan.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const GELAR = { 1: 'Juara 1 / Setara Emas', 2: 'Juara 2 / Setara Perak', 3: 'Juara 3 / Setara Perunggu' };
@@ -33,7 +33,7 @@ export function barisTemplat(s) {
 }
 
 function kelengkapan(s) {
-  const tahunLiga = Number((String(s.dataTim?.bersih?.[0]?.tahapan ?? '').match(/20\d\d/) || [])[0]) || null;
+  const tahunLiga = s.dataTim ? tahunDataset(s) : null;
   const item = [
     [!!s.dataTim, 'Data Tim (SIM Puspresnas)', 'HMD tiap tim dan proposal Liga'],
     [!!(s.review || s.perangkingan), 'Laporan Review / Perangkingan (SIM Puspresnas)', 'nilai Liga dan anggota tim (anggota lengkap hanya dari Laporan Review)'],

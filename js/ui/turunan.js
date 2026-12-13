@@ -42,9 +42,13 @@ export function turunan(s) {
   let nrpKetua = null;
   let nrpAnggota = null;
   const nilai = timReview(s);
-  if (bersih && nilai) {
+  const cadangan = s.dataTim?.anggota ?? null;
+  if (bersih && (nilai || cadangan)) {
     const perId = new Map(bersih.map((t) => [t.id, t]));
-    const rv = nilai.filter((r) => perId.has(r.id));
+    const adaNilai = new Set((nilai || []).map((r) => r.id));
+    // Data Tim ringkas menyumbang ketua untuk tim yang tidak ada di Laporan Review/Perangkingan
+    const rv = [...(nilai || []).filter((r) => perId.has(r.id)),
+      ...(cadangan ? [...cadangan].filter(([id, a]) => perId.has(id) && !adaNilai.has(id) && a.length).map(([id, a]) => ({ id, ketua: a[0], anggota: a })) : [])];
     nrpKetua = new Map(rv.filter((r) => r.ketua?.nrp).map((r) => [r.ketua.nrp, perId.get(r.id)]));
     nrpAnggota = new Map(rv.flatMap((r) => r.anggota.slice(1).filter((a) => a.nrp).map((a) => [a.nrp, perId.get(r.id)])));
   }
@@ -56,11 +60,22 @@ export function turunan(s) {
   hasilPdf.simbelmawa = s.simbelmawa?.usulan.length && bersih ? cocokkanKeTim(s.simbelmawa.usulan, bersih, { nrpKetua, nrpAnggota }) : null;
   const tandai = Object.fromEntries(Object.entries(hasilPdf).filter(([k]) => k !== 'simbelmawa').map(([k, h]) => [k, new Set(h ? h.cocok.map((x) => x.tim.id) : [])]));
   const tim = bersih
-    ? gabungTim(bersih, nilai, undefined, ids).map((t) => ({
+    ? gabungTim(bersih, nilai, undefined, ids, cadangan).map((t) => ({
       ...t, didanai: tandai.didanai.has(t.id), insentif: tandai.insentif.has(t.id), pimnas: tandai.pimnas.has(t.id),
     }))
     : [];
   kunci = s;
   hasil = { tim, cocok, hasil: hasilPdf };
   return hasil;
+}
+
+/**
+ * Tahun dataset: isian pengguna; selain itu dari kolom Tahapan Data Tim ("LIGA PKM ITS 2025"); selain itu
+ * tahun berjalan (+1 mulai Oktober, karena Liga tahun berikutnya dibuka akhir tahun).
+ */
+export function tahunDataset(s, sekarang = new Date()) {
+  if (s.tahun) return s.tahun;
+  const t = Number((String(s.dataTim?.mentah?.find((x) => x.tahapan)?.tahapan ?? '').match(/20\d\d/) || [])[0]);
+  if (t) return t;
+  return sekarang.getFullYear() + (sekarang.getMonth() >= 9 ? 1 : 0);
 }

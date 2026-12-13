@@ -66,6 +66,8 @@ export function terbanyakPerSkema(B) {
 export function mahasiswaTerbanyak(B) {
   const pengecualian = [];
   const per = new Map();
+  const hanyaKetua = mendapatDana(B).filter((t) => t.anggota?.length === 1).length;
+  if (hanyaKetua) pengecualian.push(`${hanyaKetua} tim hanya diketahui ketuanya (Perangkingan/Data Tim ringkas tanpa Laporan Review); anggota lain tidak terhitung. Unggah Laporan Review untuk anggota lengkap.`);
   for (const t of mendapatDana(B)) {
     if (!t.anggota?.length) { pengecualian.push(`Tim "${t.judul}": susunan anggota tidak diketahui (tidak cocok ke tim Liga).`); continue; }
     for (const nrp of new Set(t.anggota)) {
@@ -168,7 +170,7 @@ export function bahanPenghargaan(s, d, opsi = {}) {
     return semua.map(({ item, tim }) => ({
       judul: item.judul ?? tim?.judul ?? '', bidang: item.bidang ?? tim?.bidang ?? null,
       hmd: departemenDariNrp(item.nim)?.hmd ?? tim?.hmd ?? TIDAK_DIKENAL,
-      nilaiLiga: nilaiLiga(tim), anggota: tim?.review?.anggota?.length ? tim.review.anggota.map((a) => a.nrp).filter(Boolean) : null,
+      nilaiLiga: nilaiLiga(tim), anggota: (tim?.anggota ?? tim?.review?.anggota)?.length ? (tim.anggota ?? tim.review.anggota).map((a) => a.nrp).filter(Boolean) : null,
       nilaiNasional: nn.get(item.nim) ?? (item.judul ? nnJudul.get(normJudul(item.judul)) : undefined) ?? null,
     }));
   };
@@ -186,7 +188,7 @@ export function bahanPenghargaan(s, d, opsi = {}) {
   const mhsLiga = {};
   const sudah = new Set();
   for (const t of d.tim || []) {
-    for (const a of t.review?.anggota || []) {
+    for (const a of t.anggota ?? t.review?.anggota ?? []) {
       if (!a.nrp || sudah.has(a.nrp)) continue;
       sudah.add(a.nrp);
       const hmd = departemenDariNrp(a.nrp)?.hmd;

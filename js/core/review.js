@@ -8,7 +8,7 @@ import { JENIS, cariBarisHeader } from './deteksi.js';
 const GRUP = ['Bidang', 'Tim/Judul', 'Status Upload', 'Mahasiswa', 'Dosen', 'Review Mahasiswa', 'Review Dosen', 'Nilai Rata-rata', 'ID Tim'];
 
 /** Peta {grup: {subjudul: indeksKolom}}; grup satu kolom memakai subjudul '' . */
-function petaKolom(hGrup, hSub) {
+export function petaKolom(hGrup, hSub) {
   const awal = GRUP.map((g) => [g, hGrup.indexOf(g)]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1]);
   const peta = {};
   awal.forEach(([g, i], n) => {

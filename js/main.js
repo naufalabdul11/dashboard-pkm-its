@@ -1,6 +1,7 @@
 // Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #penghargaan, #unggah, #tentang.
 import { langgan, ambil } from './state.js';
 import { perbaruiSpanduk, muatContoh } from './ui/contoh.js';
+import { tahunDataset } from './ui/turunan.js';
 
 const RUTE = {
   ringkasan: () => import('./ui/ringkasan.js'),
@@ -29,8 +30,11 @@ async function tampil() {
 window.addEventListener('hashchange', tampil);
 // Halaman selain Unggah digambar ulang saat data berubah (Unggah menggambar dirinya sendiri).
 const spanduk = document.getElementById('spanduk-contoh');
-langgan((s) => { perbaruiSpanduk(spanduk, s); if (location.hash !== '#unggah') tampil(); });
+const labelTahun = document.getElementById('label-tahun');
+const tulisTahun = (s) => { if (labelTahun) labelTahun.textContent = `PKM ${tahunDataset(s)}`; };
+langgan((s) => { perbaruiSpanduk(spanduk, s); tulisTahun(s); if (location.hash !== '#unggah') tampil(); });
 perbaruiSpanduk(spanduk, ambil());
+tulisTahun(ambil());
 tampil();
 // ?contoh=1 di alamat: langsung muat data contoh (tautan demo)
 if (new URLSearchParams(location.search).has('contoh')) {
