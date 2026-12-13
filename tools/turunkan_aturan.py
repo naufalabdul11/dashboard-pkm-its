@@ -376,6 +376,41 @@ def acuan_penghargaan():
             "nilaiNasional2025": nilai}
 
 
+def acuan_format_baru(review, mentah, cfg):
+    """Ekspor SIM format baru (13 Des 2026): Perangkingan (datar) dan Data Tim bertingkat (ringkas)."""
+    b = cfg.get("berkas_asli", {})
+    hasil = {}
+    if b.get("perangkingan2025"):
+        ws = openpyxl.load_workbook(b["perangkingan2025"], data_only=True).worksheets[0]
+        R = list(ws.iter_rows(values_only=True))
+        h = [norm_teks(c) for c in R[0]]
+        i = {k: h.index(k) for k in ("ID Tim", "Bidang", "Nilai Rata-rata", "NRP Ketua Tim")}
+        tim = [r for r in R[1:] if r and norm_teks(r[i["ID Tim"]])]
+        rata = {norm_teks(r[i["ID Tim"]]): angka(r[i["Nilai Rata-rata"]]) for r in tim}
+        bern = {k: v for k, v in rata.items() if (v or 0) > 0}
+        sama = sum(1 for k, v in rata.items() if k in review and (review[k]["rata"] or 0) == (v or 0))
+        hasil["perangkingan"] = {
+            "tim": len(tim), "idUnik": len(rata), "bernilai": len(bern), "minimal300": sum(1 for v in bern.values() if v >= 300),
+            "perBidang": dict(sorted(collections.Counter(norm_bidang(r[i["Bidang"]]) or "?" for r in tim).items())),
+            "adaDiReviewBenar": sum(1 for k in rata if k in review), "nilaiSamaDenganBenar": sama,
+        }
+    if b.get("dataTimRingkas2025"):
+        ws = openpyxl.load_workbook(b["dataTimRingkas2025"], data_only=True).worksheets[0]
+        R = list(ws.iter_rows(values_only=True))
+        ids, status, mhs = [], collections.Counter(), set()
+        for r in R[2:]:
+            if not r:
+                continue
+            if norm_teks(r[9]):
+                ids.append(norm_teks(r[9])); status[norm_teks(r[2]).upper()] += 1
+            if norm_teks(r[3]):
+                mhs.add(norm_teks(r[3]).split(".")[0])
+        lama = {t["id"] for t in mentah}
+        hasil["dataTimRingkas"] = {"tim": len(ids), "idUnik": len(set(ids)), "status": dict(status), "mahasiswaUnik": len(mhs),
+                                   "irisanDataTimLama": len(set(ids) & lama)}
+    return hasil
+
+
 def main():
     mentah, wb = baca_data_tim()
     uji = [t for t in mentah if uji_coba(t["judul"])]
@@ -481,6 +516,8 @@ def main():
     acuan["pdf"] = acuan_pdf()
     acuan["simbel"] = acuan_simbel()
     acuan["penghargaan"] = acuan_penghargaan()
+    acuan["formatBaru"] = acuan_format_baru(review, mentah, json.loads((Path(__file__).resolve().parent.parent / "local" / "config.json").read_text(encoding="utf-8")))
+    print("format baru:", json.dumps(acuan["formatBaru"], ensure_ascii=False))
     acuan["sumber"]["pdf"] = {k: Path(v).name for k, v in CFG.get("pdf_asli", {}).items()}
     (ROOT / "local" / "acuan.json").write_text(json.dumps(acuan, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"pendaftar={acuan['pendaftar']} setelahUjiCoba={acuan['setelahUjiCoba']} "
