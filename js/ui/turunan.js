@@ -55,7 +55,7 @@ export function turunan(s) {
   const hasilPdf = {};
   for (const k of ['didanai', 'insentif', 'pimnas']) {
     const pdf = s[k === 'didanai' ? 'pendanaan' : k];
-    hasilPdf[k] = pdf && bersih ? cocokkanKeTim(pdf.judulKita, bersih, { nrpKetua, nrpAnggota }) : null;
+    hasilPdf[k] = pdf && bersih ? cocokkanKeTim(judulPT(s, k === 'didanai' ? 'pendanaan' : k), bersih, { nrpKetua, nrpAnggota }) : null;
   }
   hasilPdf.simbelmawa = s.simbelmawa?.usulan.length && bersih ? cocokkanKeTim(s.simbelmawa.usulan, bersih, { nrpKetua, nrpAnggota }) : null;
   const tandai = Object.fromEntries(Object.entries(hasilPdf).filter(([k]) => k !== 'simbelmawa').map(([k, h]) => [k, new Set(h ? h.cocok.map((x) => x.tim.id) : [])]));
@@ -86,4 +86,12 @@ export function akunSimbelmawa(s) {
   if (u) return u;
   const r = s.simbelmawa?.rekapTahapan || [];
   return r.length ? r.reduce((n, b) => n + (b.usulan ?? 0), 0) : null;
+}
+
+/** Daftar judul PT kita dari PDF pengumuman, dihitung dari kode PT yang sedang aktif (tanpa unggah ulang). */
+export function judulPT(s, jenis) {
+  const pdf = s[jenis];
+  if (!pdf) return [];
+  if (!pdf.judulSemua) return pdf.judulKita || [];
+  return pdf.judulSemua.filter((j) => j.kodePT === s.kodePT).map(({ kodePT, pt, ...j }) => j);
 }

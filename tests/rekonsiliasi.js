@@ -137,6 +137,8 @@ async function main() {
     cek(`${k}: judul ITS per bidang`, hitungBidang(p.judulKita), k === 'pimnas' ? a.perBidangIts
       : k === 'pendanaan' ? Object.fromEntries(Object.entries(a.its.perBidang).filter(([, n]) => n)) : { AI: a.its.AI, GFT: a.its.GFT });
     if (p.grandTotal.judul !== null) cek(`${k}: grand total judul = jumlah rekap`, p.grandTotal.judul, p.rekap.reduce((n, r) => n + r.total, 0));
+    cek(`${k}: daftar judul semua PT = jumlah rekap`, p.judulSemua.length, p.rekap.reduce((n, r) => n + r.total, 0));
+    cek(`${k}: semua kode PT di daftar judul ada di rekap`, [...new Set(p.judulSemua.map((j) => j.kodePT))].filter((kd) => !p.rekap.some((r) => r.kodePT === kd)), []);
     const m = cocokkanKeTim(p.judulKita, b.bersih, { nrpKetua, nrpAnggota });
     cocokPdf[k] = m;
     info.push(`${k}: ${m.cocok.length}/${p.judulKita.length} judul ITS cocok dengan tim Liga (` +

@@ -6,7 +6,7 @@ import { bernilai } from '../core/review.js';
 import { parseReview } from '../core/review.js';
 import { parsePerangkingan } from '../core/perangkingan.js';
 import { parseDataTimRingkas } from '../core/dataTimRingkas.js';
-import { timReview, bedaNilai, tahunDataset } from './turunan.js';
+import { timReview, bedaNilai, tahunDataset, judulPT } from './turunan.js';
 import { parseCalonAkun } from '../core/calonAkun.js';
 import { turunan } from './turunan.js';
 import { bacaTempelan } from '../core/tempelan.js';
@@ -74,7 +74,7 @@ export function prosesPdf(namaBerkas, halaman, opsi = {}) {
     // jangan menimpa unggahan sebelumnya yang benar dengan hasil kosong
     return { jenis: null, peringatan: [`"${namaBerkas}": tabel rekap perguruan tinggi tidak terbaca dari PDF ini (mungkin hasil scan atau format berubah). Data sebelumnya tidak diubah.`] };
   }
-  setel(jenis, { berkas: namaBerkas, rekap: p.rekap, judulKita: p.judulKita, grandTotal: p.grandTotal, peringatan: p.peringatan, kodePT: ambil().kodePT });
+  setel(jenis, { berkas: namaBerkas, rekap: p.rekap, judulKita: p.judulKita, judulSemua: p.judulSemua, grandTotal: p.grandTotal, peringatan: p.peringatan, kodePT: ambil().kodePT });
   return { jenis, peringatan: p.peringatan };
 }
 
@@ -169,7 +169,7 @@ function daftarDimuat(s) {
   if (s.dataHmd) baris.push({ jenis: s.dataHmd.jenis === 'templat' ? JENIS.dataHmdTemplat.label : JENIS.dataHmdForm.label, berkas: s.dataHmd.berkas, sheet: s.dataHmd.sheet, jumlah: Object.keys(s.dataHmd.hmd).length });
   if (s.penilaian) baris.push({ jenis: LABEL_PDF.penilaian, berkas: s.penilaian.berkas, sheet: `PKM ${s.penilaian.tahun ?? '?'}`, jumlah: s.penilaian.proposal.length });
   for (const k of ['pendanaan', 'insentif', 'pimnas']) {
-    if (s[k]) baris.push({ jenis: LABEL_PDF[k], berkas: s[k].berkas, sheet: `${s[k].rekap.length} PT`, jumlah: s[k].judulKita.length });
+    if (s[k]) baris.push({ jenis: LABEL_PDF[k], berkas: s[k].berkas, sheet: `${s[k].rekap.length} PT`, jumlah: judulPT(s, k).length });
   }
   return tabel([
     { kunci: 'jenis', label: 'Jenis data' }, { kunci: 'berkas', label: 'Berkas' },

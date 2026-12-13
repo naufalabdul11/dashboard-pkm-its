@@ -109,12 +109,14 @@ const tanpaKode = (s) => normTeks(normTeks(s).replace(/\(\d{6}\)/g, ''));
 /**
  * @returns {{rekap: {kodePT: string, nama: string, perBidang: {[kode: string]: number}, total: number, dana: number|null}[],
  *   judulKita: {bidang: string|null, judul: string, ketua: string, nim: string, dana: number|null}[],
+ *   judulSemua: {kodePT: string, pt: string, bidang: string|null, judul: string, ketua: string, nim: string, dana: number|null}[] (semua PT; data publik pengumuman),
  *   grandTotal: {judul: number|null, dana: number|null}, peringatan: string[]}}
  */
 export function parsePengumuman(jenis, halaman, kodePT = '002002') {
   const def = DEF[jenis];
   const rekap = [];
   const judulKita = [];
+  const judulSemua = [];
   const grandTotal = { judul: null, dana: null };
   const peringatan = [];
   let halRekap = 0;
@@ -149,15 +151,17 @@ export function parsePengumuman(jenis, halaman, kodePT = '002002') {
           if (Object.values(tot).some((v) => /grand total/i.test(v)) && grandTotal.dana === null) grandTotal.dana = rupiah(tot.dana);
         }
         for (const r of t.baris) {
-          let kode = jenis === 'pimnas' ? kodeDalam(r.pt) : kode6(r.kode);
-          if (kode !== kodePT) continue;
+          const kode = jenis === 'pimnas' ? kodeDalam(r.pt) : kode6(r.kode);
+          if (!kode) continue;
           let ketua = normTeks(r.ketua);
           let nim = normTeks(r.nim);
           if (jenis === 'pimnas') {
             const m = ketua.match(/^(.*?)\s*\((\d+)\)\s*$/);
             if (m) { ketua = normTeks(m[1]); nim = m[2]; }
           }
-          judulKita.push({ bidang: normBidang(r.bidang), judul: normTeks(r.judul), ketua, nim, dana: jenis === 'pimnas' ? null : rupiah(r.dana) });
+          const j = { bidang: normBidang(r.bidang), judul: normTeks(r.judul), ketua, nim, dana: jenis === 'pimnas' ? null : rupiah(r.dana) };
+          judulSemua.push({ kodePT: kode, pt: jenis === 'pimnas' ? tanpaKode(r.pt) : normTeks(r.pt), ...j });
+          if (kode === kodePT) judulKita.push(j);
         }
       }
       break;
@@ -175,5 +179,5 @@ export function parsePengumuman(jenis, halaman, kodePT = '002002') {
   if (kita && halJudul && judulKita.length !== kita.total) {
     peringatan.push(`Daftar judul PT kita berisi ${judulKita.length} baris, sedangkan rekap mencatat ${kita.total}; periksa hasil pembacaan.`);
   }
-  return { rekap, judulKita, grandTotal, peringatan };
+  return { rekap, judulKita, judulSemua, grandTotal, peringatan };
 }

@@ -5,7 +5,7 @@ import { departemenDariNrp } from '../core/rujukan.js';
 import { peringkatPT } from '../core/peringkat.js';
 import { BIDANG } from '../core/bidang.js';
 import { el, kartu, tabel, grafik, ajakan, isi } from './komponen.js';
-import { turunan } from './turunan.js';
+import { turunan, judulPT } from './turunan.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const SUMBER = [
@@ -40,7 +40,8 @@ export function render(wadah) {
   }
   const kode = s.kodePT;
   const namaPT = ada.map((x) => s[x.pdf].rekap.find((r) => r.kodePT === kode)?.nama).find(Boolean);
-  const basi = ada.filter((x) => s[x.pdf].kodePT !== kode).map((x) => x.label);
+  // PDF lama tanpa judulSemua: daftar tim terikat kode PT saat diunggah
+  const basi = ada.filter((x) => !s[x.pdf].judulSemua && s[x.pdf].kodePT !== kode).map((x) => x.label);
   const hasil = hasilAkhir(s);
   const nilai = Object.fromEntries(hasil.map((h) => [h.kunci, h]));
   const per = Object.fromEntries(ada.map((x) => [x.kunci, peringkatPT(s[x.pdf].rekap, kode)]));
@@ -60,7 +61,7 @@ export function render(wadah) {
   const barisTim = ada.flatMap((x) => {
     const c = cocok[x.kunci];
     if (!c) {
-      return s[x.pdf].judulKita.map((j) => ({ status: x.status, bidang: NAMA_BIDANG[j.bidang] || '', judul: j.judul, ketua: j.ketua,
+      return judulPT(s, x.pdf).map((j) => ({ status: x.status, bidang: NAMA_BIDANG[j.bidang] || '', judul: j.judul, ketua: j.ketua,
         departemen: departemenDariNrp(j.nim)?.departemen ?? TIDAK_DIKENAL, cara: 'Data Tim belum diunggah' }));
     }
     return [
@@ -74,7 +75,7 @@ export function render(wadah) {
 
   // --- rincian per departemen / fakultas
   // per departemen/fakultas ketua saat pengumuman (dari NIM di PDF), termasuk judul yang tidak cocok dengan tim Liga
-  const hasilSemua = Object.fromEntries(ada.map((x) => [x.kunci, cocok[x.kunci] || { cocok: [], takCocok: s[x.pdf].judulKita }]));
+  const hasilSemua = Object.fromEntries(ada.map((x) => [x.kunci, cocok[x.kunci] || { cocok: [], takCocok: judulPT(s, x.pdf) }]));
   const rinci = (k) => rincianHasil(hasilSemua, perId, k);
   const KOLOM_RINCI = (label) => [{ kunci: 'nama', label }, { kunci: 'didanai', label: 'Didanai' }, { kunci: 'insentif', label: 'Insentif' }, { kunci: 'pimnas', label: 'PIMNAS' }];
 

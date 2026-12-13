@@ -58,3 +58,22 @@ test('pengumuman: peringatan bila jumlah rekap tidak sama dengan Grand Total, at
   const ok = parsePengumuman('insentif', fx.insentif.map((h, i) => (i === 1 ? { ...h, butir: h.butir.filter((x) => x.y !== 190) } : h)));
   benar(!ok.peringatan.some((w) => w.includes('Grand Total')), 'tanpa Grand Total judul: tidak ada peringatan Grand Total');
 });
+import { prosesPdf as prosesPdf5 } from '../js/ui/unggah.js';
+import { kosongkan as kosongkan5, ambil as ambil5, setelKodePT as setelKodePT5 } from '../js/state.js';
+import { judulPT } from '../js/ui/turunan.js';
+test('pengumuman: judulSemua memuat semua PT (dengan kode dan nama PT); judulKita = PT kita', () => {
+  const p = parsePengumuman('pendanaan', fx.pendanaan, '002002');
+  sama(p.judulSemua.map((j) => j.kodePT), ['011055', '002002']);
+  sama(p.judulSemua[0].pt, 'Universitas Contoh A');
+  sama(p.judulKita.length, 1);
+  const m = parsePengumuman('pimnas', fx.pimnas, '002002');
+  benar(m.judulSemua.some((j) => j.kodePT === '001001'), JSON.stringify(m.judulSemua.map((j) => j.kodePT)));
+});
+test('ganti kode PT: daftar judul PT kita dihitung ulang tanpa unggah ulang', () => {
+  kosongkan5();
+  prosesPdf5('p.pdf', fx.pendanaan);
+  sama(judulPT(ambil5(), 'pendanaan').map((j) => j.judul.slice(0, 13)), ['Sistem Irigas']);
+  setelKodePT5('011055');
+  sama(judulPT(ambil5(), 'pendanaan').map((j) => j.nim), ['1234567890']);
+  kosongkan5();
+});
