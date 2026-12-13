@@ -30,7 +30,8 @@ function sumberData(s) {
 }
 
 function bagianPenghargaan(s, d) {
-  if (!s.dataTim || !(s.pendanaan || s.insentif)) return kosong(`Penghargaan: pengumuman pendanaan ${BELUM}.`);
+  if (!s.dataTim) return kosong(`Penghargaan: Data Tim ${BELUM}.`);
+  if (!(s.pendanaan || s.insentif)) return kosong(`Penghargaan: pengumuman pendanaan ${BELUM}.`);
   const B = bahanPenghargaan(s, d);
   const satu = (r) => r.peringkat.filter((x) => x.peringkat === 1).map((x) => x.hmd).join(', ') || '—';
   const ps = terbanyakPerSkema(B);
@@ -84,7 +85,8 @@ export function cetakRingkasan(s) {
   document.getElementById('cetak')?.remove();
   const c = isiCetak(s);
   document.body.append(c);
-  const bersih = () => { c.remove(); window.removeEventListener('afterprint', bersih); };
+  document.body.classList.add('mencetak');
+  const bersih = () => { c.remove(); document.body.classList.remove('mencetak'); window.removeEventListener('afterprint', bersih); };
   window.addEventListener('afterprint', bersih);
   window.print();
 }

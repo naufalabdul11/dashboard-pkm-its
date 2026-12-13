@@ -13,8 +13,7 @@ export function ambil() {
 /** Ganti data satu jenis ('dataTim' | 'review' | 'calonAkun' | 'pendanaan' | 'insentif' | 'pimnas' | 'simbelmawa' | 'dataHmd' | 'penilaian'). Data jenis yang sama selalu diganti, tidak ditambah. */
 export function setel(jenis, isi) {
   if (!(jenis in data) || jenis === 'kodePT' || jenis === 'tenggat' || jenis === 'contoh') throw new Error(`Jenis data tidak dikenal: ${jenis}`);
-  // data apa pun yang diunggah membuat isi dashboard bukan lagi murni data contoh
-  data = { ...data, [jenis]: isi, contoh: false };
+  data = { ...data, [jenis]: isi };
   kabari();
 }
 
@@ -39,6 +38,14 @@ export function setelKodePT(kode) {
 export function setelTenggat(iso) {
   data = { ...data, tenggat: iso ? String(iso) : null };
   kabari();
+}
+
+/**
+ * Dipanggil sebelum memproses unggahan pengguna: bila dashboard sedang berisi data contoh, SEMUA data contoh
+ * dibuang dulu supaya data sintetis tidak tercampur dengan data asli. Kode PT dan tenggat dipertahankan.
+ */
+export function keluarDariContoh() {
+  if (data.contoh) data = { ...awal(), kodePT: data.kodePT, tenggat: data.tenggat };
 }
 
 /** Tandai bahwa isi dashboard adalah data contoh (sintetis). */

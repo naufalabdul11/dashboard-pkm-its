@@ -15,9 +15,10 @@ export async function muatBerkas(berkas) {
   for (const b of berkas) {
     const bytes = keBytes(b.base64);
     let h;
-    if (b.jenis === 'xlsx') h = prosesWorkbook(b.nama, await bacaFile(new File([bytes], b.nama)));
-    else if (b.jenis === 'pdf') h = prosesPdf(b.nama, (await bacaPdf(bytes.buffer)).halaman);
-    else h = prosesTempelan({ html: new TextDecoder().decode(bytes) });
+    const o = { dariContoh: true };
+    if (b.jenis === 'xlsx') h = prosesWorkbook(b.nama, await bacaFile(new File([bytes], b.nama)), o);
+    else if (b.jenis === 'pdf') h = prosesPdf(b.nama, (await bacaPdf(bytes.buffer)).halaman, o);
+    else h = prosesTempelan({ html: new TextDecoder().decode(bytes) }, o);
     hasil.push({ nama: b.nama, jenis: h.jenis ?? null, peringatan: h.peringatan ?? [] });
   }
   return hasil;
@@ -29,15 +30,20 @@ const adaData = (s) => ['dataTim', 'review', 'calonAkun', 'pendanaan', 'insentif
  * Ganti isi dashboard dengan data contoh. Bila sudah ada data (bukan contoh), minta konfirmasi dulu.
  * @returns {Promise<boolean>} false bila dibatalkan
  */
-export async function muatContoh(opsi = {}) {
+let memuat = null;
+export function muatContoh(opsi = {}) {
+  if (memuat) return memuat; // klik ganda: pakai pemuatan yang sedang berjalan
   const s = ambil();
   if (!opsi.tanpaKonfirmasi && adaData(s) && !s.contoh
-    && !window.confirm('Data yang sudah dimuat akan diganti dengan data contoh. Lanjutkan?')) return false;
-  const { BERKAS } = await import('../../demo/data-contoh.js');
+    && !window.confirm('Data yang sudah dimuat akan diganti dengan data contoh. Lanjutkan?')) return Promise.resolve(false);
   kosongkan();
-  await muatBerkas(BERKAS);
-  setelContoh(true);
-  return true;
+  setelContoh(true); // spanduk tampil sejak awal pemuatan
+  memuat = (async () => {
+    const { BERKAS } = await import('../../demo/data-contoh.js');
+    await muatBerkas(BERKAS);
+    return true;
+  })().finally(() => { memuat = null; });
+  return memuat;
 }
 
 /** Tampilkan/sembunyikan spanduk "DATA CONTOH". */

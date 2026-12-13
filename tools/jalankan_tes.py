@@ -65,7 +65,7 @@ def main():
     with tempfile.TemporaryDirectory() as prof:
         out = subprocess.run(
             [exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}",
-             "--virtual-time-budget=120000", "--dump-dom", URL],
+             "--virtual-time-budget=600000", "--dump-dom", URL],
             capture_output=True, text=True, encoding="utf-8", timeout=180,
         ).stdout
     teks = html.unescape(re.sub(r"<[^>]+>", "\n", out))

@@ -422,3 +422,14 @@ test('index: menu memuat Tentang dan semua path relatif', async () => {
   benar(html.includes('href="#tentang"'));
   sama(html.match(/(src|href)="\/[^/]/g), null);
 });
+test('cetak: gaya cetak hanya menyembunyikan halaman saat ringkasan dicetak (kelas body)', async () => {
+  const css = await (await fetch('../css/app.css')).text();
+  benar(css.includes('body.mencetak > *:not(#cetak)') && !/\n\s*body > \*:not\(#cetak\)/.test(css));
+});
+test('cetak: pendanaan ada tetapi Data Tim belum -> yang disebut kurang adalah Data Tim', () => {
+  kosongkan();
+  prosesPdf('p.pdf', fp.pendanaan);
+  const c = isiCetak(ambil());
+  benar(c.textContent.includes('Penghargaan: Data Tim belum diunggah'), c.textContent.slice(-300));
+  kosongkan();
+});

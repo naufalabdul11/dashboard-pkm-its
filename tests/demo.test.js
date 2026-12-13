@@ -30,7 +30,8 @@ test('data contoh: semua berkas dikenali dan angka sama dengan demo/acuan-demo.j
   kosongkan();
 });
 import { muatContoh, perbaruiSpanduk } from '../js/ui/contoh.js';
-import { prosesWorkbook } from '../js/ui/unggah.js';
+import { prosesWorkbook, prosesTempelan } from '../js/ui/unggah.js';
+import { htmlUsulan } from './fixtures/tempelan.js';
 import { dataTim } from './fixtures/dataTim.js';
 
 test('muatContoh: data contoh dimuat, ditandai, dan spanduk tampil; hilang setelah kosongkan', async () => {
@@ -46,11 +47,32 @@ test('muatContoh: data contoh dimuat, ditandai, dan spanduk tampil; hilang setel
   perbaruiSpanduk(sp, ambil());
   sama([ambil().contoh, sp.hidden], [false, true]);
 });
-test('muatContoh: unggah file asli sesudahnya menghapus tanda contoh', async () => {
+test('muatContoh: unggahan asli sesudahnya membuang SEMUA data contoh (tidak tercampur)', async () => {
   kosongkan();
   await muatContoh();
   prosesWorkbook('asli.xlsx', { 'Data Tim': dataTim });
-  sama(ambil().contoh, false);
+  const s = ambil();
+  sama([s.contoh, s.dataTim.mentah.length, s.review, s.pendanaan, s.simbelmawa, s.dataHmd, s.penilaian], [false, 11, null, null, null, null, null]);
+  await muatContoh({ tanpaKonfirmasi: true });
+  prosesTempelan({ html: htmlUsulan });
+  sama([ambil().simbelmawa.usulan.length, ambil().dataTim], [3, null]);
+  kosongkan();
+});
+test('muatContoh: spanduk tampil sejak awal pemuatan; klik ganda tidak memuat dua kali', async () => {
+  kosongkan();
+  const p1 = muatContoh();
+  sama(ambil().contoh, true);
+  const p2 = muatContoh();
+  sama([await p1, await p2], [true, true]);
+  sama(ambil().dataTim.mentah.length, 618);
+  kosongkan();
+});
+test('data contoh: semua NRP 10 digit dengan nomor urut 9000–9999', async () => {
+  kosongkan();
+  await muatContoh();
+  const nrp = ambil().review.tim.flatMap((t) => t.anggota.map((a) => String(a.nrp)));
+  benar(nrp.length > 1000);
+  sama(nrp.filter((n) => !/^\d{6}9\d{3}$/.test(n)).length, 0);
   kosongkan();
 });
 test('muatContoh: data asli yang sudah dimuat tidak diganti bila pengguna membatalkan', async () => {

@@ -74,7 +74,7 @@ p.pesan-peringatan { background: #fff4e5; border-left: 4px solid #f2b705; paddin
 #cetak { display: none; }
 @media print {
   @page { size: A4 portrait; margin: 12mm; }
-  body > *:not(#cetak) { display: none !important; }
+  body.mencetak > *:not(#cetak) { display: none !important; }
   html, body { background: #fff !important; }
   #cetak { display: block; font: 9pt/1.3 system-ui, sans-serif; color: #000; }
   #cetak h1 { font-size: 15pt; margin: 0 0 2pt; color: #013880; }

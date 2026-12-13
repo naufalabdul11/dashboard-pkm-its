@@ -18,7 +18,13 @@ export function render(wadah) {
       ajakan('Mulai dengan mengunggah Data Tim dari SIM Puspresnas. Semua pengolahan terjadi di browser Anda.', '#unggah', 'Buka halaman Unggah Data →'),
       el('p', { class: 'catatan' }, 'Ingin melihat contohnya dulu? Muat data sintetis (nama, NRP, dan judul buatan):'),
       el('button', { id: 'tombol-contoh', class: 'tombol', type: 'button',
-        onclick: async (e) => { e.target.disabled = true; e.target.textContent = 'Memuat data contoh…'; await muatContoh(); } }, 'Muat data contoh'));
+        onclick: async (e) => {
+          const b = e.target;
+          b.disabled = true; b.textContent = 'Memuat data contoh…';
+          let ok = false;
+          try { ok = await muatContoh(); } catch (err) { console.error(err); }
+          if (!ok && b.isConnected) { b.disabled = false; b.textContent = 'Muat data contoh (gagal atau dibatalkan — coba lagi)'; }
+        } }, 'Muat data contoh'));
     return;
   }
   const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: s.review?.tim ?? null, calon: s.calonAkun?.calon ?? null, akun: s.simbelmawa?.usulan.length || null });

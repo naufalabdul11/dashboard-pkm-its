@@ -9,7 +9,7 @@ import { turunan } from './turunan.js';
 import { bacaTempelan } from '../core/tempelan.js';
 import { kenaliTempelan, normalkanBaris, gabungTempelan } from '../core/simbelmawa.js';
 import { BIDANG } from '../core/bidang.js';
-import { ambil, setel, kosongkan } from '../state.js';
+import { ambil, setel, kosongkan, keluarDariContoh } from '../state.js';
 import { bacaFile } from '../io/bacaFile.js';
 import { bacaPdf } from '../io/bacaPdf.js';
 import { deteksiPdf, parsePengumuman } from '../core/pengumuman.js';
@@ -26,7 +26,8 @@ export const LABEL_PDF = {
 };
 
 /** Tempelan tabel dari Simbelmawa (daftar usulan atau pelaporan): digabung ke tempelan sebelumnya. */
-export function prosesTempelan({ html, teks } = {}) {
+export function prosesTempelan({ html, teks } = {}, opsi = {}) {
+  if (!opsi.dariContoh) keluarDariContoh();
   const tabel = bacaTempelan({ html, teks });
   const jenis = kenaliTempelan(tabel);
   if (!jenis) return { jenis: null, jumlah: 0, peringatan: ['Teks yang ditempel bukan tabel Simbelmawa (daftar usulan atau pelaporan).'] };
@@ -42,7 +43,8 @@ export function kosongkanTempelan() {
 }
 
 /** Kenali dan baca PDF pengumuman, simpan ke state. Dari daftar judul hanya baris PT kita yang disimpan. */
-export function prosesPdf(namaBerkas, halaman) {
+export function prosesPdf(namaBerkas, halaman, opsi = {}) {
+  if (!opsi.dariContoh) keluarDariContoh();
   if (deteksiPenilaian(halaman)) {
     const p = parsePenilaian(halaman);
     if (!p.proposal.length) return { jenis: null, peringatan: [`"${namaBerkas}": tidak ada proposal yang terbaca dari PDF Hasil Penilaian ini. Data sebelumnya tidak diubah.`] };
@@ -73,7 +75,8 @@ export function prosesPdf(namaBerkas, halaman) {
 const idDinilai = (review) => (review ? new Set(review.tim.filter(bernilai).map((t) => t.id)) : null);
 
 /** Deteksi, parse, bersihkan, simpan ke state. @returns {{jenis: string|null, peringatan: string[]}} */
-export function prosesWorkbook(namaBerkas, sheets) {
+export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
+  if (!opsi.dariContoh) keluarDariContoh();
   const d = deteksiWorkbook(sheets);
   if (!d.jenis) {
     return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, Excel pengumuman calon akun Simbelmawa, atau templat/form Data HMD.`] };

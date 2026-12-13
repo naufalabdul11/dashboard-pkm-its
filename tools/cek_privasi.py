@@ -4,7 +4,7 @@ Pakai:  python -I tools/cek_privasi.py
 
 Mengumpulkan dari seluruh file asli (local/config.json: folder_asli dan pdf_asli):
 nama orang (kolom nama/ketua/dosen/pengusul), NRP/NIM/NIDN/NUPTK dan nomor HP (deret >= 8 digit), email,
-dan judul proposal (>= 6 kata). Lalu mencarinya di setiap file yang dilacak git, termasuk teks di dalam
+dan judul proposal (>= 6 kata). Nama satu kata tidak diperiksa (terlalu banyak kata umum yang sama). Lalu mencarinya di setiap file yang dilacak git, termasuk teks di dalam
 xlsx/pdf demo/. Hanya JUMLAH temuan per jenis yang dicetak, bukan datanya. Keluar 1 bila ada temuan.
 
 Nama yang seluruh katanya berasal dari kosakata generator data sintetis (tools/buat_data_sintetis.py) dianggap
@@ -25,9 +25,17 @@ sys.path.insert(0, str(AKAR / "tools"))
 import buat_data_sintetis as sintetis  # noqa: E402
 
 KATA = re.compile(r"[0-9a-z]+")
-# kolom berisi nama ORANG (bukan "Nama HMD", "Departemen Ketua", "NIM Ketua", dst.)
-KOLOM_NAMA = re.compile(r"^(nama( lengkap| ketua( tim)?| anggota| dosen( pembimbing)?| reviewer| pengisi| mahasiswa)?|ketua( tim)?|pengusul|"
-                        r"dosen pembimbing|pembimbing( utama)?|reviewer|anggota)$", re.I)
+# kolom berisi nama ORANG ("Nama Anggota 1", "Dosen Pendamping"), bukan "Nama HMD", "Departemen Ketua", "NIM Ketua", dst.
+KOLOM_ORANG = re.compile(r"\b(nama|ketua|anggota|dosen|pendamping|pembimbing|pengusul|reviewer|pengisi)\b", re.I)
+KOLOM_BUKAN = re.compile(r"\b(hmd|tim|pt|perguruan|prodi|departemen|bidang|nim|nrp|nidn|nuptk|kode|kegiatan|judul|fakultas|lomba|"
+                         r"file|sheet|jumlah|total|status|nilai|no|hp|telepon|email|jabatan)\b", re.I)
+
+
+def kolom_nama(header):
+    h = str(header).strip()
+    return bool(KOLOM_ORANG.search(h)) and not (KOLOM_BUKAN.search(h) and not re.fullmatch(r"(?i)ketua tim", h))
+
+
 KOLOM_JUDUL = re.compile(r"judul", re.I)
 
 
@@ -37,7 +45,14 @@ def norm(s):
 
 GELAR = set("dr drs dra ir prof s t si sc m mt st msc phd pd kom ak se sh mm ssi ssos spd mpd ds dipl eng rer nat mars mba ".split())
 UMUM = set("nama ketua tim dosen pembimbing review reviewer mahasiswa isian identitas anggota pkm departemen universitas institut "
-           "contoh data sudah belum submit disetujui diproses status bidang judul nilai catatan total jumlah lampiran daftar".split())
+           "contoh data sudah belum submit disetujui diproses status bidang judul nilai catatan total jumlah lampiran daftar "
+           "tidak ada harap melengkapi luaran biaya proposal google form".split())
+
+
+def jalur(f):
+    """Path Windows > 260 karakter perlu awalan \\?\\ supaya bisa dibuka."""
+    t = str(Path(f).resolve())
+    return "\\\\?\\" + t if len(t) >= 250 and sys.platform == "win32" and not t.startswith("\\\\?\\") else t
 
 
 def kata_domain():
@@ -62,19 +77,33 @@ def calon_nama(teks, domain):
 
 def kumpulkan_asli(cfg):
     domain = kata_domain()
+    kepala = set()
     nama, angka, email, judul = set(), set(), set(), set()
-    berkas = sorted(Path(cfg["folder_asli"]).rglob("*.xlsx"))
+    akar = Path(cfg["folder_asli"])
+    berkas = sorted(list(akar.rglob("*.xlsx")) + list(akar.rglob("*.xlsm")) + list(akar.rglob("*.csv")))
+    tak_terbaca = [f.name for f in akar.rglob("*") if f.suffix.lower() in (".xls", ".xlsb", ".ods")]
     for f in berkas:
         try:
-            wb = openpyxl.load_workbook(f, read_only=True, data_only=True)
+            if f.suffix.lower() == ".csv":
+                import csv
+                with open(jalur(f), encoding="utf-8-sig", errors="replace", newline="") as h:
+                    lembar = [list(csv.reader(h))]
+            else:
+                wb = openpyxl.load_workbook(jalur(f), read_only=True, data_only=True)
+                lembar = [list(ws.iter_rows(values_only=True)) for ws in wb.worksheets]
         except Exception:
+            tak_terbaca.append(f.name)
             continue
-        for ws in wb.worksheets:
-            baris = list(ws.iter_rows(values_only=True))
+        for baris in lembar:
+            for r in baris[:1]:  # teks baris judul kolom (mis. pertanyaan Google Form) bukan data pribadi
+                for c in r or ():
+                    if isinstance(c, str):
+                        kepala.add(" ".join(norm(c)[:6]))
+                        kepala.add(" ".join(norm(c)))
             kol_nama, kol_judul = set(), set()
-            for r in baris[:4]:
+            for r in baris[:10]:  # sama dengan batas pencarian header di aplikasi
                 for i, c in enumerate(r or ()):
-                    if isinstance(c, str) and KOLOM_NAMA.match(c.strip()):
+                    if isinstance(c, str) and kolom_nama(c):
                         kol_nama.add(i)
                     if isinstance(c, str) and KOLOM_JUDUL.search(c):
                         kol_judul.add(i)
@@ -103,12 +132,26 @@ def kumpulkan_asli(cfg):
                     t = hal.get_text()
                     angka.update(re.findall(r"\d{10,}", t))
                     email.update(x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", t))
-    return nama, angka, email, judul, len(berkas)
+    nama -= kepala
+    judul -= kepala
+    if tak_terbaca:
+        print(f"PERINGATAN: {len(tak_terbaca)} berkas asli tidak bisa dibaca dan TIDAK ikut diperiksa.")
+    return nama, angka, email, judul, len(berkas) - len([x for x in tak_terbaca if x.endswith((".xlsx", ".xlsm", ".csv"))])
+
+
+def berkas_demo_sama():
+    """data-contoh.js harus berisi base64 yang identik dengan berkas di demo/ (yang diperiksa langsung)."""
+    import base64
+    t = (AKAR / "demo" / "data-contoh.js").read_text(encoding="utf-8")
+    berkas = json.loads(t[t.index("["):t.rindex("]") + 1])
+    return all(base64.b64decode(b["base64"]) == (AKAR / "demo" / b["nama"]).read_bytes() for b in berkas)
 
 
 def teks_repo():
     """(nama file, teks) untuk setiap file yang dilacak git; xlsx/pdf diekstrak teksnya."""
-    daftar = subprocess.run(["git", "ls-files", "-z"], cwd=AKAR, capture_output=True, text=True, check=True).stdout.split("\0")
+    # file yang dilacak git DAN file baru yang belum di-add (kecuali yang diabaikan .gitignore)
+    daftar = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=AKAR,
+                            capture_output=True, text=True, check=True).stdout.split("\0")
     for nama in filter(None, daftar):
         f = AKAR / nama
         if not f.exists():
@@ -121,7 +164,7 @@ def teks_repo():
             with pymupdf.open(f) as d:
                 yield nama, "\n".join(h.get_text() for h in d)
         elif f.suffix in (".png", ".jpg", ".ico") or nama.endswith("data-contoh.js"):
-            continue  # gambar = tangkapan layar data contoh; data-contoh.js = base64 dari berkas demo/ yang diperiksa sendiri
+            continue  # gambar = tangkapan layar data contoh; data-contoh.js diverifikasi sama dengan demo/ (berkas_demo_sama)
         else:
             yield nama, f.read_text(encoding="utf-8", errors="replace")
 
@@ -160,6 +203,9 @@ def main():
             temuan[k] += v
         if any(hasil.values()):
             per_file[f] = hasil
+    if not berkas_demo_sama():
+        print("✘ demo/data-contoh.js tidak sama dengan berkas di demo/ — jalankan ulang tools/buat_data_sintetis.py")
+        temuan["demo"] = 1
     print(f"temuan di repositori: {temuan}")
     print(f"nama sintetis yang kebetulan sama dengan nama asli (bukan kebocoran): {kebetulan}")
     for f, h in per_file.items():
@@ -167,5 +213,18 @@ def main():
     return 1 if any(temuan.values()) else 0
 
 
+def _uji():
+    """Uji mandiri tanpa data asli: python tools/cek_privasi.py --uji"""
+    ya = ["Nama", "Nama Ketua", "Nama Anggota 1", "Anggota 2", "Dosen Pendamping", "Nama Dosen Pendamping", "Ketua Tim", "Pengusul", "Reviewer 1"]
+    tidak = ["Nama HMD", "Departemen Ketua", "NIM Ketua", "Nama Tim", "Perguruan Tinggi", "Nama Prodi", "Judul", "NIDN Dosen", "Kode PT"]
+    salah = [h for h in ya if not kolom_nama(h)] + [h for h in tidak if kolom_nama(h)]
+    assert not salah, f"kolom_nama keliru untuk: {salah}"
+    assert berkas_demo_sama(), "isi data-contoh.js tidak sama dengan berkas demo/"
+    print("uji mandiri lulus")
+
+
 if __name__ == "__main__":
+    if "--uji" in sys.argv:
+        _uji()
+        sys.exit(0)
     sys.exit(main())

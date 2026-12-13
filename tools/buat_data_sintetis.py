@@ -77,7 +77,7 @@ class Gen:
     def __init__(self):
         self.r = random.Random(TAHUN)
         self.prodi = siapkan_prodi()
-        self.urut = 9000
+        self.urut = collections.Counter()  # nomor urut per (kode prodi, angkatan): 9000–9999
         self.judul_dipakai = set()
         self.nama_dipakai = set()
 
@@ -92,8 +92,11 @@ class Gen:
 
     def mhs(self, prodi=None):
         kode, nama_prodi, dept, hmd = prodi or self.r.choice(self.prodi)
-        self.urut += 1
-        return {"nrp": f"{kode}{self.r.choice(['21', '22', '23'])}{self.urut}", "nama": self.nama(),
+        angkatan = self.r.choice(["21", "22", "23"])
+        self.urut[(kode, angkatan)] += 1
+        urut = 9000 + self.urut[(kode, angkatan)]
+        assert urut <= 9999, "nomor urut sintetis habis"
+        return {"nrp": f"{kode}{angkatan}{urut}", "nama": self.nama(),
                 "prodi": nama_prodi, "dept": dept, "hmd": hmd}
 
     def judul(self):

@@ -33,4 +33,7 @@ langgan((s) => { perbaruiSpanduk(spanduk, s); if (location.hash !== '#unggah') t
 perbaruiSpanduk(spanduk, ambil());
 tampil();
 // ?contoh=1 di alamat: langsung muat data contoh (tautan demo)
-if (new URLSearchParams(location.search).has('contoh')) muatContoh({ tanpaKonfirmasi: true });
+if (new URLSearchParams(location.search).has('contoh')) {
+  history.replaceState(null, '', location.pathname + location.hash); // muat ulang tidak memuat contoh lagi
+  muatContoh({ tanpaKonfirmasi: true }).then(() => { if (location.hash === '#unggah') tampil(); });
+}
