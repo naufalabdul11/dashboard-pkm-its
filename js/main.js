@@ -1,5 +1,6 @@
 // Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #penghargaan, #unggah.
-import { langgan } from './state.js';
+import { langgan, ambil } from './state.js';
+import { perbaruiSpanduk } from './ui/contoh.js';
 
 const RUTE = {
   ringkasan: () => import('./ui/ringkasan.js'),
@@ -26,5 +27,7 @@ async function tampil() {
 
 window.addEventListener('hashchange', tampil);
 // Halaman selain Unggah digambar ulang saat data berubah (Unggah menggambar dirinya sendiri).
-langgan(() => { if (location.hash !== '#unggah') tampil(); });
+const spanduk = document.getElementById('spanduk-contoh');
+langgan((s) => { perbaruiSpanduk(spanduk, s); if (location.hash !== '#unggah') tampil(); });
+perbaruiSpanduk(spanduk, ambil());
 tampil();

@@ -1,6 +1,6 @@
 // Penyimpanan data di memori. Tidak ada yang disimpan ke disk atau dikirim ke mana pun.
 const KODE_PT_AWAL = '002002'; // ITS
-const awal = () => ({ dataTim: null, review: null, calonAkun: null, pendanaan: null, insentif: null, pimnas: null, simbelmawa: null, dataHmd: null, penilaian: null, tenggat: null, kodePT: KODE_PT_AWAL });
+const awal = () => ({ dataTim: null, review: null, calonAkun: null, pendanaan: null, insentif: null, pimnas: null, simbelmawa: null, dataHmd: null, penilaian: null, tenggat: null, kodePT: KODE_PT_AWAL, contoh: false });
 let data = awal();
 const pelanggan = new Set();
 
@@ -12,8 +12,9 @@ export function ambil() {
 
 /** Ganti data satu jenis ('dataTim' | 'review' | 'calonAkun' | 'pendanaan' | 'insentif' | 'pimnas' | 'simbelmawa' | 'dataHmd' | 'penilaian'). Data jenis yang sama selalu diganti, tidak ditambah. */
 export function setel(jenis, isi) {
-  if (!(jenis in data) || jenis === 'kodePT' || jenis === 'tenggat') throw new Error(`Jenis data tidak dikenal: ${jenis}`);
-  data = { ...data, [jenis]: isi };
+  if (!(jenis in data) || jenis === 'kodePT' || jenis === 'tenggat' || jenis === 'contoh') throw new Error(`Jenis data tidak dikenal: ${jenis}`);
+  // data apa pun yang diunggah membuat isi dashboard bukan lagi murni data contoh
+  data = { ...data, [jenis]: isi, contoh: false };
   kabari();
 }
 
@@ -37,5 +38,11 @@ export function setelKodePT(kode) {
 /** Tenggat unggah Simbelmawa (string datetime-local) atau null. */
 export function setelTenggat(iso) {
   data = { ...data, tenggat: iso ? String(iso) : null };
+  kabari();
+}
+
+/** Tandai bahwa isi dashboard adalah data contoh (sintetis). */
+export function setelContoh(ya) {
+  data = { ...data, contoh: !!ya };
   kabari();
 }

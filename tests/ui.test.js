@@ -399,3 +399,9 @@ test('ringkasan: tombol cetak tersedia', async () => {
   d.remove();
   kosongkan();
 });
+test('ringkasan kosong: tombol Muat data contoh', async () => {
+  kosongkan();
+  const d = await gambar('../js/ui/ringkasan.js');
+  benar(d.querySelector('#tombol-contoh')?.textContent.includes('Muat data contoh'));
+  d.remove();
+});

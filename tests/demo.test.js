@@ -29,3 +29,40 @@ test('data contoh: semua berkas dikenali dan angka sama dengan demo/acuan-demo.j
   benar(BERKAS.length === 9);
   kosongkan();
 });
+import { muatContoh, perbaruiSpanduk } from '../js/ui/contoh.js';
+import { prosesWorkbook } from '../js/ui/unggah.js';
+import { dataTim } from './fixtures/dataTim.js';
+
+test('muatContoh: data contoh dimuat, ditandai, dan spanduk tampil; hilang setelah kosongkan', async () => {
+  kosongkan();
+  const sp = document.createElement('div');
+  perbaruiSpanduk(sp, ambil());
+  sama(sp.hidden, true);
+  sama(await muatContoh(), true);
+  sama([ambil().contoh, ambil().dataTim.mentah.length], [true, 618]);
+  perbaruiSpanduk(sp, ambil());
+  benar(!sp.hidden && sp.textContent.includes('DATA CONTOH'));
+  kosongkan();
+  perbaruiSpanduk(sp, ambil());
+  sama([ambil().contoh, sp.hidden], [false, true]);
+});
+test('muatContoh: unggah file asli sesudahnya menghapus tanda contoh', async () => {
+  kosongkan();
+  await muatContoh();
+  prosesWorkbook('asli.xlsx', { 'Data Tim': dataTim });
+  sama(ambil().contoh, false);
+  kosongkan();
+});
+test('muatContoh: data asli yang sudah dimuat tidak diganti bila pengguna membatalkan', async () => {
+  kosongkan();
+  prosesWorkbook('asli.xlsx', { 'Data Tim': dataTim });
+  const asli = window.confirm;
+  let ditanya = '';
+  window.confirm = (t) => { ditanya = t; return false; };
+  try {
+    sama(await muatContoh(), false);
+  } finally { window.confirm = asli; }
+  benar(ditanya.includes('diganti'));
+  sama(ambil().dataTim.mentah.length, 11);
+  kosongkan();
+});

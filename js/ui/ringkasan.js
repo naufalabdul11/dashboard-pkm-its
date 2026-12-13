@@ -4,6 +4,7 @@ import { hitungFunnel, hasilAkhir } from '../core/agregasi.js';
 import { el, kartu, grafik, ajakan, isi } from './komponen.js';
 import { turunan } from './turunan.js';
 import { cetakRingkasan } from './cetak.js';
+import { muatContoh } from './contoh.js';
 
 const BIRU = ['#013880', '#1d6fd1', '#3d8fe6', '#f2b705', '#0a7a6f', '#0b5e57'];
 const rp = (n) => `Rp${n.toLocaleString('id-ID')}`;
@@ -14,7 +15,10 @@ export function render(wadah) {
   const s = ambil();
   if (!s.dataTim && !s.calonAkun && !s.pendanaan && !s.insentif && !s.pimnas && !s.simbelmawa) {
     isi(wadah, el('h2', {}, 'Ringkasan'),
-      ajakan('Mulai dengan mengunggah Data Tim dari SIM Puspresnas. Semua pengolahan terjadi di browser Anda.', '#unggah', 'Buka halaman Unggah Data →'));
+      ajakan('Mulai dengan mengunggah Data Tim dari SIM Puspresnas. Semua pengolahan terjadi di browser Anda.', '#unggah', 'Buka halaman Unggah Data →'),
+      el('p', { class: 'catatan' }, 'Ingin melihat contohnya dulu? Muat data sintetis (nama, NRP, dan judul buatan):'),
+      el('button', { id: 'tombol-contoh', class: 'tombol', type: 'button',
+        onclick: async (e) => { e.target.disabled = true; e.target.textContent = 'Memuat data contoh…'; await muatContoh(); } }, 'Muat data contoh'));
     return;
   }
   const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: s.review?.tim ?? null, calon: s.calonAkun?.calon ?? null, akun: s.simbelmawa?.usulan.length || null });

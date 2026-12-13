@@ -21,15 +21,28 @@ KANDIDAT = [
 
 
 def cek_cetak(exe):
-    """Cetak tests/cetak.html ke PDF untuk tiap skenario; ringkasan harus tepat 1 halaman."""
+    """Cetak ringkasan ke PDF untuk tiap skenario; harus tepat 1 halaman A4.
+
+    Edge headless mencetak sebelum data async (PDF contoh) selesai dimuat, jadi HTML ringkasan diambil dulu
+    lewat --dump-dom (menghormati --virtual-time-budget), lalu dicetak sebagai halaman statis.
+    """
     import pymupdf
     gagal = 0
     for sk in ["lengkap", "tim", "contoh"]:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
+            dom = subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=120000",
+                                  "--dump-dom", f"http://127.0.0.1:8000/tests/cetak.html?skenario={sk}"],
+                                 capture_output=True, text=True, encoding="utf-8", timeout=180).stdout
+            m = re.search(r'<section id="cetak">.*?</section>', dom, re.S)
+            if not m:
+                print(f"✘ cetak {sk}: ringkasan tidak terbentuk"); gagal += 1; continue
+            statis = Path(prof) / "cetak.html"
+            statis.write_text('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">'
+                              '<link rel="stylesheet" href="http://127.0.0.1:8000/css/app.css"></head><body>'
+                              + m.group(0) + "</body></html>", encoding="utf-8")
             pdf = Path(prof) / "cetak.pdf"
-            subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=60000",
-                            "--no-pdf-header-footer", f"--print-to-pdf={pdf}", f"http://127.0.0.1:8000/tests/cetak.html?skenario={sk}"],
-                           capture_output=True, timeout=180)
+            subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--no-pdf-header-footer",
+                            f"--print-to-pdf={pdf}", statis.as_uri()], capture_output=True, timeout=180)
             if not pdf.exists():
                 print(f"✘ cetak {sk}: PDF tidak terbentuk"); gagal += 1; continue
             with pymupdf.open(pdf) as d:
