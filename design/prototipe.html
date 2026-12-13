@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe tampilan — Dashboard PKM ITS</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+/* Token: diambil dari logo KSN (zirah biru, lambang emas) */
+:root {
+  --zirah: #0C2D5E;      /* biru tua zirah: header, judul */
+  --kesatria: #1F5FBF;   /* biru interaktif: tautan, tombol, grafik utama */
+  --langit: #EDF2F9;     /* latar halaman */
+  --garis: #D6E0EE;      /* batas panel */
+  --baja: #56667D;       /* teks sekunder */
+  --emas: #C99A2E;       /* pencapaian: PIMNAS, medali, progres */
+  --emas-muda: #F6EBCF;
+  --tinta: #14233B;      /* teks utama */
+  --hijau: #1F7A55;
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 15px/1.55 var(--font); color: var(--tinta); background: var(--langit); font-variant-numeric: tabular-nums; }
+a { color: var(--kesatria); }
+:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+
+/* --- kepala --- */
+.kepala { display: flex; align-items: center; gap: 14px; padding: 10px 24px; background: var(--zirah); color: #fff; }
+.kepala img { height: 44px; width: auto; }
+.kepala .nama { font-weight: 800; font-size: 18px; letter-spacing: -.01em; line-height: 1.15; }
+.kepala .sub { font-size: 12.5px; color: #B9CBE6; }
+.kepala .tahun { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #B9CBE6; }
+.kepala .tahun b { background: var(--emas); color: var(--zirah); font-weight: 800; padding: 2px 10px; border-radius: 999px; }
+
+/* --- kerangka --- */
+.kerangka { display: grid; grid-template-columns: 252px 1fr; min-height: calc(100vh - 64px); }
+.samping { background: #fff; border-right: 1px solid var(--garis); padding: 18px 12px; }
+.fase { margin-bottom: 14px; }
+.fase-nama { font-size: 12px; color: var(--baja); font-weight: 600; padding: 0 10px 4px; }
+.samping a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; white-space: nowrap; border-radius: 7px; color: var(--tinta); text-decoration: none; font-weight: 500; }
+.samping a svg { width: 18px; height: 18px; color: var(--baja); flex: none; }
+.samping a:hover { background: var(--langit); }
+.samping a[aria-current] { background: var(--zirah); color: #fff; }
+.samping a[aria-current] svg { color: var(--emas); }
+.samping a .baru { margin-left: auto; font-size: 10.5px; color: #7A5B12; background: var(--emas-muda); font-weight: 700; padding: 0 6px; border-radius: 999px; }
+
+main { padding: 24px 32px 48px; max-width: 1180px; }
+.judul-halaman { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0; color: var(--zirah); letter-spacing: -.02em; }
+.judul-halaman p { margin: 4px 0 0; color: var(--baja); }
+.tombol { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--font); padding: 9px 14px; border-radius: 7px; border: 1px solid var(--kesatria); background: var(--kesatria); color: #fff; cursor: pointer; }
+.tombol.garis { background: #fff; color: var(--kesatria); }
+.tombol svg { width: 16px; height: 16px; }
+
+/* --- perjalanan PKM: satu elemen yang menonjol --- */
+.perjalanan { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 20px 24px 18px; margin-bottom: 22px; }
+.perjalanan h2 { font-size: 15px; margin: 0 0 16px; color: var(--zirah); }
+.jalur { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
+.jalur::before { content: ""; position: absolute; left: 10%; right: 10%; top: 27px; height: 4px; background: var(--garis); border-radius: 2px; }
+.jalur .isi { position: absolute; left: 10%; top: 27px; height: 4px; width: 80%; background: linear-gradient(90deg, var(--kesatria), var(--emas)); border-radius: 2px; }
+.tahap { position: relative; text-align: center; }
+.perisai { width: 46px; height: 56px; margin: 0 auto 8px; display: block; }
+.tahap .angka { font-size: 26px; font-weight: 800; color: var(--zirah); line-height: 1.1; }
+.tahap .nama { font-size: 13.5px; font-weight: 600; }
+.tahap .rasio { font-size: 12px; color: var(--baja); }
+.tahap.belum .angka { color: #A8B4C6; }
+.tahap.puncak .angka { color: #8A6512; }
+
+/* --- angka utama --- */
+.baris { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.ubin { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 14px 16px; }
+.ubin .atas { display: flex; align-items: center; gap: 8px; color: var(--baja); font-size: 13px; font-weight: 600; }
+.ubin .atas svg { width: 18px; height: 18px; color: var(--kesatria); }
+.ubin .nilai { font-size: 30px; font-weight: 800; color: var(--zirah); margin-top: 2px; line-height: 1.15; }
+.ubin .ket { font-size: 12.5px; color: var(--baja); }
+.ubin .tren { color: var(--hijau); font-weight: 700; }
+
+/* --- panel --- */
+.dua { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+.panel { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 16px 18px; }
+.panel h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0 0 12px; color: var(--zirah); }
+.panel h2 svg { width: 18px; height: 18px; color: var(--kesatria); }
+.panel h2 .aksi { margin-left: auto; }
+.batang { display: grid; grid-template-columns: 130px 1fr 52px; align-items: center; gap: 10px; margin: 7px 0; font-size: 13.5px; }
+.batang i { display: block; height: 12px; border-radius: 3px; background: var(--kesatria); }
+.batang b { text-align: right; }
+.hasil { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hasil div { border-radius: 8px; padding: 12px; background: var(--langit); }
+.hasil div.emas { background: var(--emas-muda); }
+.hasil strong { display: block; font-size: 26px; color: var(--zirah); line-height: 1.1; }
+.hasil span { font-size: 12.5px; color: var(--baja); }
+.hasil small { display: block; font-size: 12px; color: var(--baja); margin-top: 4px; }
+.siluet { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 12px; border: 1px dashed var(--garis); border-radius: 8px; color: var(--baja); font-size: 13px; }
+.siluet img { width: 52px; height: auto; flex: none; filter: grayscale(1) brightness(1.25) contrast(.6); opacity: .45; }
+
+@media (max-width: 860px) {
+  .kerangka { grid-template-columns: 1fr; }
+  .samping { display: flex; overflow-x: auto; gap: 6px; padding: 8px; border-right: 0; border-bottom: 1px solid var(--garis); }
+  .fase { display: contents; }
+  .fase-nama { display: none; }
+  .samping a { white-space: nowrap; }
+  .dua { grid-template-columns: 1fr; }
+  .jalur { grid-template-columns: repeat(5, minmax(90px, 1fr)); overflow-x: auto; }
+  main { padding: 18px 16px 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jalur .isi { animation: isi 900ms ease-out both; transform-origin: left; }
+  @keyframes isi { from { transform: scaleX(0); } }
+}
+</style>
+</head>
+<body>
+<!-- Ikon garis buatan sendiri (tanpa pustaka luar). stroke = currentColor -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-ringkasan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></symbol>
+    <symbol id="i-liga" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></symbol>
+    <symbol id="i-simbel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-dana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></symbol>
+    <symbol id="i-pimnas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.5 7 22l5-3 5 3-1.5-8.5"/><path d="M12 6.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></symbol>
+    <symbol id="i-penghargaan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-banding" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-unggah" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 17v-6M9 14l3-3 3 3"/></symbol>
+    <symbol id="i-tentang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
+    <symbol id="i-orang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.4.2 4.2 1.9 4.9 4.9"/></symbol>
+    <symbol id="i-saring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+    <symbol id="i-nilai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></symbol>
+    <symbol id="i-cetak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2"/><path d="M6 14h12v7H6z"/></symbol>
+    <!-- perisai tahap: bentuk perisai seperti lambang KSN -->
+    <symbol id="perisai" viewBox="0 0 46 56"><path d="M23 2 4 9v15c0 14 8.5 25 19 30 10.5-5 19-16 19-30V9z"/></symbol>
+    <!-- siluet helm ksatria untuk keadaan kosong -->
+    <symbol id="siluet-helm" viewBox="0 0 64 64" fill="currentColor"><path d="M32 4c-11 0-20 8.5-20 20v14c0 4 2 7 5 9l3 2v9h24v-9l3-2c3-2 5-5 5-9V24C52 12.5 43 4 32 4zm-12 22h24v4H34v18h-4V30H20z"/><path d="M33 2c4-1 10 1 14 5-4-1-9-1-12 1z"/></symbol>
+  </defs>
+</svg>
+
+<header class="kepala">
+  <img src="../assets/lambang-ksn.png" alt="Lambang Kesatria Sepuluh Nopember">
+  <div>
+    <div class="nama">Dashboard PKM ITS</div>
+    <div class="sub">Kesatria Sepuluh Nopember — data Liga PKM sampai PIMNAS</div>
+  </div>
+  <div class="tahun">Data <b>PKM 2025</b></div>
+</header>
+
+<div class="kerangka">
+  <nav class="samping" aria-label="Halaman">
+    <div class="fase"><a href="#" aria-current="page"><svg><use href="#i-ringkasan"/></svg>Ringkasan</a></div>
+    <div class="fase"><div class="fase-nama">Liga PKM</div>
+      <a href="#"><svg><use href="#i-liga"/></svg>Pendaftar Liga</a>
+      <a href="#"><svg><use href="#i-review"/></svg>Review dan ranking</a></div>
+    <div class="fase"><div class="fase-nama">Simbelmawa</div>
+      <a href="#"><svg><use href="#i-simbel"/></svg>Unggah dan laporan</a></div>
+    <div class="fase"><div class="fase-nama">Pendanaan dan PIMNAS</div>
+      <a href="#"><svg><use href="#i-dana"/></svg>Pendanaan nasional</a>
+      <a href="#"><svg><use href="#i-pimnas"/></svg>Awarding PIMNAS<span class="baru">baru</span></a></div>
+    <div class="fase"><div class="fase-nama">Penghargaan</div>
+      <a href="#"><svg><use href="#i-penghargaan"/></svg>Penghargaan Liga</a></div>
+    <div class="fase"><div class="fase-nama">Data</div>
+      <a href="#"><svg><use href="#i-database"/></svg>Database<span class="baru">baru</span></a>
+      <a href="#"><svg><use href="#i-banding"/></svg>Perbandingan tahun<span class="baru">baru</span></a>
+      <a href="#"><svg><use href="#i-unggah"/></svg>Unggah data</a>
+      <a href="#"><svg><use href="#i-tentang"/></svg>Tentang</a></div>
+  </nav>
+
+  <main>
+    <div class="judul-halaman">
+      <div>
+        <h1>Ringkasan PKM 2025</h1>
+        <p>Dari pendaftar Liga PKM ITS sampai peserta PIMNAS.</p>
+      </div>
+      <button class="tombol garis" type="button"><svg><use href="#i-cetak"/></svg>Unduh ringkasan PDF</button>
+    </div>
+
+    <section class="perjalanan" aria-label="Perjalanan PKM 2025">
+      <h2>Perjalanan PKM 2025</h2>
+      <div class="jalur">
+        <span class="isi" aria-hidden="true"></span>
+        <div class="tahap"><svg class="perisai" style="fill:var(--kesatria)"><use href="#perisai"/></svg><div class="angka">600</div><div class="nama">Pendaftar Liga</div><div class="rasio">setelah pembersihan</div></div>
+        <div class="tahap"><svg class="perisai" style="fill:var(--kesatria)"><use href="#perisai"/></svg><div class="angka">490</div><div class="nama">Nilai ≥ 300</div><div class="rasio">89% dari yang dinilai</div></div>
+        <div class="tahap"><svg class="perisai" style="fill:var(--kesatria)"><use href="#perisai"/></svg><div class="angka">149</div><div class="nama">Akun Simbelmawa</div><div class="rasio">25% dari pendaftar</div></div>
+        <div class="tahap"><svg class="perisai" style="fill:var(--zirah)"><use href="#perisai"/></svg><div class="angka">31</div><div class="nama">Didanai + insentif</div><div class="rasio">24 pendanaan, 7 insentif</div></div>
+        <div class="tahap puncak"><svg class="perisai" style="fill:var(--emas)"><use href="#perisai"/></svg><div class="angka">7</div><div class="nama">PIMNAS</div><div class="rasio">peringkat 3 nasional (pendanaan)</div></div>
+      </div>
+    </section>
+
+    <div class="baris">
+      <div class="ubin"><div class="atas"><svg><use href="#i-orang"/></svg>Pendaftar</div><div class="nilai">618</div><div class="ket">18 entri uji coba dan duplikat dibuang</div></div>
+      <div class="ubin"><div class="atas"><svg><use href="#i-nilai"/></svg>Sudah dinilai</div><div class="nilai">548</div><div class="ket">nilai rata-rata di atas 0</div></div>
+      <div class="ubin"><div class="atas"><svg><use href="#i-saring"/></svg>Calon akun</div><div class="nilai">152</div><div class="ket">semua cocok dengan Data Tim</div></div>
+      <div class="ubin"><div class="atas"><svg><use href="#i-dana"/></svg>Dana pendanaan</div><div class="nilai">Rp192,5 jt</div><div class="ket"><span class="tren">naik</span> dibanding 2024 (contoh tren, tahap 8)</div></div>
+    </div>
+
+    <div class="dua">
+      <section class="panel">
+        <h2><svg><use href="#i-liga"/></svg>Pendaftar per bidang<span class="aksi"><button class="tombol garis" type="button">Unduh PNG</button></span></h2>
+        <div class="batang"><span>Riset Eksakta</span><i style="width:100%"></i><b>142</b></div>
+        <div class="batang"><span>Karsa Cipta</span><i style="width:63%"></i><b>89</b></div>
+        <div class="batang"><span>Gagasan Futuristik</span><i style="width:54%"></i><b>77</b></div>
+        <div class="batang"><span>Kewirausahaan</span><i style="width:53%"></i><b>75</b></div>
+        <div class="batang"><span>Artikel Ilmiah</span><i style="width:28%"></i><b>40</b></div>
+      </section>
+      <section class="panel">
+        <h2><svg><use href="#i-pimnas"/></svg>Hasil akhir</h2>
+        <div class="hasil">
+          <div><strong>24</strong><span>Didanai</span><small>Rp192.500.000</small></div>
+          <div><strong>7</strong><span>Insentif</span><small>AI dan GFT</small></div>
+          <div class="emas"><strong>7</strong><span>PIMNAS</span><small>medali: belum diisi</small></div>
+        </div>
+        <div class="siluet"><img src="../assets/lambang-ksn.png" alt=""><span>Medali PIMNAS diisi langsung di halaman Awarding PIMNAS saat acara berlangsung.</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
