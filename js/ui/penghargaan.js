@@ -36,7 +36,7 @@ function kelengkapan(s) {
   const tahunLiga = Number((String(s.dataTim?.bersih?.[0]?.tahapan ?? '').match(/20\d\d/) || [])[0]) || null;
   const item = [
     [!!s.dataTim, 'Data Tim (SIM Puspresnas)', 'HMD tiap tim dan proposal Liga'],
-    [!!s.review, 'Laporan Review (SIM Puspresnas)', 'nilai Liga dan anggota tim'],
+    [!!(s.review || s.perangkingan), 'Laporan Review / Perangkingan (SIM Puspresnas)', 'nilai Liga dan anggota tim (anggota lengkap hanya dari Laporan Review)'],
     [!!s.pendanaan, 'Pengumuman skema pendanaan', 'Juara Umum, tim dan mahasiswa terbanyak, medali'],
     [!!s.insentif, 'Pengumuman skema insentif', 'medali AI dan GFT'],
     [!!s.simbelmawa?.usulan.length, 'Tempelan daftar usulan Simbelmawa', s.calonAkun && !s.simbelmawa?.usulan.length ? 'proposal ber-akun (sementara memakai calon akun)' : 'proposal ber-akun (Terkontributif, Terprogresif)'],

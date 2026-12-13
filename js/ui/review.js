@@ -44,9 +44,9 @@ const KOLOM_RANKING = [
 
 export function render(wadah) {
   const s = ambil();
-  if (!s.dataTim || !s.review) {
+  if (!s.dataTim || !(s.review || s.perangkingan)) {
     isi(wadah, el('h2', {}, 'Review'),
-      ajakan('Unggah Data Tim dan Laporan Review dari SIM Puspresnas untuk melihat progres review, selisih nilai, dan ranking.', '#unggah', 'Buka halaman Unggah Data →'));
+      ajakan('Unggah Data Tim dan Laporan Review (atau Perangkingan) dari SIM Puspresnas untuk melihat progres review, selisih nilai, dan ranking.', '#unggah', 'Buka halaman Unggah Data →'));
     return;
   }
   const { tim } = turunan(s);

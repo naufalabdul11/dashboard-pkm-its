@@ -4,7 +4,7 @@ import { peringkatPT } from '../core/peringkat.js';
 import { BIDANG } from '../core/bidang.js';
 import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, terkontributif, terprogresif, medali } from '../core/penghargaan.js';
 import { el } from './komponen.js';
-import { turunan } from './turunan.js';
+import { turunan, timReview } from './turunan.js';
 
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('id-ID') : n);
 const BELUM = 'belum diunggah';
@@ -21,6 +21,7 @@ function sumberData(s) {
   const d = [];
   if (s.dataTim) d.push(`Data Tim (${s.dataTim.berkas})`);
   if (s.review) d.push(`Laporan Review (${s.review.berkas})`);
+  if (s.perangkingan) d.push(`Perangkingan (${s.perangkingan.berkas})`);
   if (s.calonAkun) d.push(`Calon akun (${s.calonAkun.berkas})`);
   for (const [k, label] of [['pendanaan', 'Pendanaan'], ['insentif', 'Insentif'], ['pimnas', 'PIMNAS']]) if (s[k]) d.push(`${label} (${s[k].berkas})`);
   if (s.simbelmawa?.usulan.length) d.push(`Tempelan Simbelmawa (${s.simbelmawa.usulan.length} tim)`);
@@ -50,7 +51,7 @@ function bagianPenghargaan(s, d) {
 /** @returns {HTMLElement} <section id="cetak"> */
 export function isiCetak(s) {
   const d = turunan(s);
-  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: s.review?.tim ?? null, calon: s.calonAkun?.calon ?? null, akun: s.simbelmawa?.usulan.length || null });
+  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: timReview(s), calon: s.calonAkun?.calon ?? null, akun: s.simbelmawa?.usulan.length || null });
   const hasil = hasilAkhir(s);
   const pdf = { didanai: s.pendanaan, insentif: s.insentif, pimnas: s.pimnas };
   const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });

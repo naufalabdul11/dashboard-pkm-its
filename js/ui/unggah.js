@@ -4,6 +4,8 @@ import { parseDataTim } from '../core/dataTim.js';
 import { bersihkan } from '../core/bersih.js';
 import { bernilai } from '../core/review.js';
 import { parseReview } from '../core/review.js';
+import { parsePerangkingan } from '../core/perangkingan.js';
+import { timReview, bedaNilai } from './turunan.js';
 import { parseCalonAkun } from '../core/calonAkun.js';
 import { turunan } from './turunan.js';
 import { bacaTempelan } from '../core/tempelan.js';
@@ -72,7 +74,7 @@ export function prosesPdf(namaBerkas, halaman, opsi = {}) {
   return { jenis, peringatan: p.peringatan };
 }
 
-const idDinilai = (review) => (review ? new Set(review.tim.filter(bernilai).map((t) => t.id)) : null);
+const idDinilai = (s) => { const t = timReview(s); return t ? new Set(t.filter(bernilai).map((x) => x.id)) : null; };
 
 /** Deteksi, parse, bersihkan, simpan ke state. @returns {{jenis: string|null, peringatan: string[]}} */
 export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
@@ -84,7 +86,7 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
   const baris = sheets[d.sheet];
   if (d.jenis === 'dataTim') {
     const p = parseDataTim(baris);
-    const b = bersihkan(p.tim, { dinilai: idDinilai(ambil().review) });
+    const b = bersihkan(p.tim, { dinilai: idDinilai(ambil()) });
     setel('dataTim', {
       berkas: namaBerkas, sheet: d.sheet, mentah: p.tim, bersih: b.bersih, dibuang: b.dibuang,
       judulBedaBidang: b.judulBedaBidang, peringatan: [...d.peringatan, ...p.peringatan],
@@ -113,15 +115,17 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
     setel('calonAkun', { berkas: namaBerkas, sheet: d.sheet, calon: c.calon, peringatan: [...d.peringatan, ...c.peringatan] });
     return { jenis: d.jenis, peringatan: [...d.peringatan, ...c.peringatan] };
   }
-  const r = parseReview(baris);
-  setel('review', { berkas: namaBerkas, sheet: d.sheet, tim: r.tim, peringatan: [...d.peringatan, ...r.peringatan] });
+  const r = d.jenis === 'perangkingan' ? parsePerangkingan(baris) : parseReview(baris);
+  setel(d.jenis, { berkas: namaBerkas, sheet: d.sheet, tim: r.tim, peringatan: [...d.peringatan, ...r.peringatan] });
+  const beda = bedaNilai(ambil());
+  const catatanBeda = beda ? [`${beda} ID Tim berbeda nilai rata-rata antara Perangkingan dan Laporan Review; nilai dari Perangkingan yang dipakai.`] : [];
   // duplikat: simpan yang sudah dinilai — bersihkan ulang Data Tim yang sudah dimuat
   const dt = ambil().dataTim;
   if (dt) {
-    const b = bersihkan(dt.mentah, { dinilai: idDinilai(ambil().review) });
+    const b = bersihkan(dt.mentah, { dinilai: idDinilai(ambil()) });
     setel('dataTim', { ...dt, bersih: b.bersih, dibuang: b.dibuang, judulBedaBidang: b.judulBedaBidang });
   }
-  return { jenis: d.jenis, peringatan: [...d.peringatan, ...r.peringatan] };
+  return { jenis: d.jenis, peringatan: [...d.peringatan, ...r.peringatan, ...catatanBeda] };
 }
 
 let pesanTerakhir = [];
@@ -154,6 +158,7 @@ function daftarDimuat(s) {
   const baris = [];
   if (s.dataTim) baris.push({ jenis: JENIS.dataTim.label, berkas: s.dataTim.berkas, sheet: s.dataTim.sheet, jumlah: s.dataTim.mentah.length });
   if (s.review) baris.push({ jenis: JENIS.review.label, berkas: s.review.berkas, sheet: s.review.sheet, jumlah: s.review.tim.length });
+  if (s.perangkingan) baris.push({ jenis: JENIS.perangkingan.label, berkas: s.perangkingan.berkas, sheet: s.perangkingan.sheet, jumlah: s.perangkingan.tim.length });
   if (s.calonAkun) baris.push({ jenis: JENIS.calonAkun.label, berkas: s.calonAkun.berkas, sheet: s.calonAkun.sheet, jumlah: s.calonAkun.calon.length });
   if (s.dataHmd) baris.push({ jenis: s.dataHmd.jenis === 'templat' ? JENIS.dataHmdTemplat.label : JENIS.dataHmdForm.label, berkas: s.dataHmd.berkas, sheet: s.dataHmd.sheet, jumlah: Object.keys(s.dataHmd.hmd).length });
   if (s.penilaian) baris.push({ jenis: LABEL_PDF.penilaian, berkas: s.penilaian.berkas, sheet: `PKM ${s.penilaian.tahun ?? '?'}`, jumlah: s.penilaian.proposal.length });
@@ -213,7 +218,7 @@ export function render(wadah) {
       ondrop: (e) => { e.preventDefault(); zona.classList.remove('aktif'); terimaFile([...e.dataTransfer.files], gambar); } },
       el('strong', {}, 'Seret file ke sini'), el('span', {}, 'atau klik untuk memilih file (.xlsx). Bisa beberapa sekaligus.'),
       el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review (SIM Puspresnas), Excel calon akun Simbelmawa, templat/form Data HMD, PDF pengumuman pendanaan, insentif, serta PIMNAS (Kemdiktisaintek), dan PDF Hasil Penilaian (Simbelmawa).'));
-    const peringatan = ['dataTim', 'review', 'calonAkun', 'pendanaan', 'insentif', 'pimnas', 'dataHmd', 'penilaian'].flatMap((k) => s[k]?.peringatan || []);
+    const peringatan = ['dataTim', 'review', 'perangkingan', 'calonAkun', 'pendanaan', 'insentif', 'pimnas', 'dataHmd', 'penilaian'].flatMap((k) => s[k]?.peringatan || []);
     wadah.replaceChildren(...[
       el('h2', {}, 'Unggah Data'),
       zona, input,

@@ -1,7 +1,7 @@
 // Halaman Liga: rincian per bidang, departemen ketua, dan fakultas.
 import { ambil } from '../state.js';
 import { rincian, departemenTakDikenal } from '../core/agregasi.js';
-import { turunan } from './turunan.js';
+import { turunan, timReview } from './turunan.js';
 import { el, tabel, grafik, ajakan, isi } from './komponen.js';
 
 const BAGIAN = [
@@ -30,14 +30,14 @@ export function render(wadah) {
     isi(wadah, el('h2', {}, 'Liga PKM'), ajakan('Belum ada data. Unggah Data Tim (dan Laporan Review) terlebih dahulu.', '#unggah', 'Buka halaman Unggah Data →'));
     return;
   }
-  const adaReview = Boolean(s.review);
+  const adaReview = Boolean(s.review || s.perangkingan);
   const { tim } = turunan(s);
   isi(wadah,
     el('h2', {}, 'Liga PKM'),
     el('p', {}, `${s.dataTim.bersih.length.toLocaleString('id-ID')} tim bersih. Departemen dan fakultas mengikuti departemen ketua tim.`),
-    adaReview ? null : el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' }, 'Laporan Review belum diunggah: departemen, fakultas, dan nilai belum bisa dihitung.')),
+    adaReview ? null : el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' }, 'Laporan Review atau Perangkingan belum diunggah: departemen, fakultas, dan nilai belum bisa dihitung.')),
     (() => {
-      const tak = departemenTakDikenal(s.dataTim.bersih, s.review?.tim ?? null);
+      const tak = departemenTakDikenal(s.dataTim.bersih, timReview(s));
       if (!tak.length) return null;
       return el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' },
         `Departemen ketua yang belum ada di tabel rujukan (dihitung sebagai "Tidak dikenal"): `,

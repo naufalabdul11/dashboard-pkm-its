@@ -4,6 +4,33 @@ import { cocokkanCalon, cocokkanKeTim } from '../core/calonAkun.js';
 
 let kunci = null;
 let hasil = null;
+const cacheNilai = new WeakMap();
+
+/**
+ * Daftar TimReview efektif: Perangkingan (sumber nilai utama) digabung dengan Laporan Review (anggota lengkap);
+ * tim yang hanya ada di salah satu sumber tetap ikut. null bila keduanya belum dimuat.
+ */
+export function timReview(s) {
+  if (!s.review && !s.perangkingan) return null;
+  if (cacheNilai.has(s)) return cacheNilai.get(s);
+  const rv = new Map((s.review?.tim || []).map((t) => [t.id, t]));
+  const hasil = [];
+  for (const p of s.perangkingan?.tim || []) {
+    const r = rv.get(p.id);
+    hasil.push(r ? { ...r, ...p, anggota: r.anggota.length ? r.anggota : p.anggota, ketua: r.ketua ?? p.ketua, reviewKsn: r.reviewKsn, statusUpload: r.statusUpload ?? p.statusUpload } : p);
+    rv.delete(p.id);
+  }
+  hasil.push(...rv.values());
+  cacheNilai.set(s, hasil);
+  return hasil;
+}
+
+/** Jumlah ID yang nilai rata-ratanya berbeda antara Perangkingan dan Laporan Review. */
+export function bedaNilai(s) {
+  if (!s.review || !s.perangkingan) return 0;
+  const rv = new Map(s.review.tim.map((t) => [t.id, t.nilaiRata ?? 0]));
+  return s.perangkingan.tim.filter((p) => rv.has(p.id) && Math.abs((p.nilaiRata ?? 0) - rv.get(p.id)) > 1e-9).length;
+}
 
 /** @returns {{tim: Array, cocok: {cocok: Array, takCocok: Array} | null, hasil: {didanai: object|null, insentif: object|null, pimnas: object|null}}} */
 export function turunan(s) {
@@ -14,9 +41,10 @@ export function turunan(s) {
   // NRP ketua (Laporan Review) -> tim bersih, untuk mencocokkan NIM di PDF pengumuman
   let nrpKetua = null;
   let nrpAnggota = null;
-  if (bersih && s.review) {
+  const nilai = timReview(s);
+  if (bersih && nilai) {
     const perId = new Map(bersih.map((t) => [t.id, t]));
-    const rv = s.review.tim.filter((r) => perId.has(r.id));
+    const rv = nilai.filter((r) => perId.has(r.id));
     nrpKetua = new Map(rv.filter((r) => r.ketua?.nrp).map((r) => [r.ketua.nrp, perId.get(r.id)]));
     nrpAnggota = new Map(rv.flatMap((r) => r.anggota.slice(1).filter((a) => a.nrp).map((a) => [a.nrp, perId.get(r.id)])));
   }
@@ -28,7 +56,7 @@ export function turunan(s) {
   hasilPdf.simbelmawa = s.simbelmawa?.usulan.length && bersih ? cocokkanKeTim(s.simbelmawa.usulan, bersih, { nrpKetua, nrpAnggota }) : null;
   const tandai = Object.fromEntries(Object.entries(hasilPdf).filter(([k]) => k !== 'simbelmawa').map(([k, h]) => [k, new Set(h ? h.cocok.map((x) => x.tim.id) : [])]));
   const tim = bersih
-    ? gabungTim(bersih, s.review?.tim ?? null, undefined, ids).map((t) => ({
+    ? gabungTim(bersih, nilai, undefined, ids).map((t) => ({
       ...t, didanai: tandai.didanai.has(t.id), insentif: tandai.insentif.has(t.id), pimnas: tandai.pimnas.has(t.id),
     }))
     : [];

@@ -1,6 +1,6 @@
 // Penyimpanan data di memori. Tidak ada yang disimpan ke disk atau dikirim ke mana pun.
 const KODE_PT_AWAL = '002002'; // ITS
-const awal = () => ({ dataTim: null, review: null, calonAkun: null, pendanaan: null, insentif: null, pimnas: null, simbelmawa: null, dataHmd: null, penilaian: null, tenggat: null, kodePT: KODE_PT_AWAL, contoh: false });
+const awal = () => ({ dataTim: null, review: null, perangkingan: null, calonAkun: null, pendanaan: null, insentif: null, pimnas: null, simbelmawa: null, dataHmd: null, penilaian: null, tenggat: null, kodePT: KODE_PT_AWAL, contoh: false });
 let data = awal();
 const pelanggan = new Set();
 
