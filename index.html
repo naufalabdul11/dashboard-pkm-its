@@ -11,31 +11,42 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs" integrity="sha384-+0ti2moQlmLN7WZHE2RHIf5lV8hHxhxEalN0il3YZceG26fUPyOkR0hp9daxk1i7" crossorigin="anonymous">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs" integrity="sha384-ToeVvShCxKc6CEvhHeMt0Q8A06pSPDbAlngO9nokrDmh914gk/pYd0N7D0a4Lz2o" crossorigin="anonymous">
 <link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="assets/favicon.png">
 </head>
 <body>
 <header class="kepala">
+  <img class="lambang" src="assets/lambang-ksn.png" alt="Lambang Kesatria Sepuluh Nopember" width="40" height="44">
   <div class="merek">
-    <span class="merek-judul">Dashboard Data PKM ITS</span>
-    <span class="merek-sub">Liga PKM · Simbelmawa · Pendanaan · PIMNAS</span>
-    <span id="label-tahun" class="label-tahun"></span>
+    <span class="merek-judul">Dashboard PKM ITS</span>
+    <span class="merek-sub">Kesatria Sepuluh Nopember — data Liga PKM sampai PIMNAS</span>
   </div>
-  <nav class="navigasi" aria-label="Halaman">
-    <a href="#ringkasan" data-rute="ringkasan">Ringkasan</a>
-    <a href="#liga" data-rute="liga">Liga</a>
-    <a href="#review" data-rute="review">Review</a>
-    <a href="#simbelmawa" data-rute="simbelmawa">Simbelmawa</a>
-    <a href="#pendanaan" data-rute="pendanaan">Pendanaan &amp; PIMNAS</a>
-    <a href="#penghargaan" data-rute="penghargaan">Penghargaan</a>
-    <a href="#unggah" data-rute="unggah">Unggah Data</a>
-    <a href="#tentang" data-rute="tentang">Tentang</a>
-  </nav>
-  <div id="spanduk-contoh" class="spanduk-contoh" role="status" hidden></div>
+  <div class="tahun-data">Data <span id="label-tahun" class="label-tahun"></span></div>
 </header>
-<main id="isi" class="isi" tabindex="-1"></main>
-<footer class="kaki">
-  <strong>Privasi:</strong> data diproses di browser Anda dan tidak dikirim ke mana pun. Menutup tab menghapus data dari memori.
-  · <a href="#tentang">Tentang &amp; atribusi</a>
-</footer>
+<div id="spanduk-contoh" class="spanduk-contoh" role="status" hidden></div>
+<div class="kerangka">
+  <nav class="samping" aria-label="Halaman">
+    <div class="fase"><a href="#ringkasan" data-rute="ringkasan" data-ikon="ringkasan">Ringkasan</a></div>
+    <div class="fase"><span class="fase-nama">Liga PKM</span>
+      <a href="#liga" data-rute="liga" data-ikon="liga">Pendaftar Liga</a>
+      <a href="#review" data-rute="review" data-ikon="review">Review dan ranking</a></div>
+    <div class="fase"><span class="fase-nama">Simbelmawa</span>
+      <a href="#simbelmawa" data-rute="simbelmawa" data-ikon="simbel">Unggah dan laporan</a></div>
+    <div class="fase"><span class="fase-nama">Pendanaan dan PIMNAS</span>
+      <a href="#pendanaan" data-rute="pendanaan" data-ikon="dana">Pendanaan nasional</a></div>
+    <div class="fase"><span class="fase-nama">Penghargaan</span>
+      <a href="#penghargaan" data-rute="penghargaan" data-ikon="penghargaan">Penghargaan Liga</a></div>
+    <div class="fase"><span class="fase-nama">Data</span>
+      <a href="#unggah" data-rute="unggah" data-ikon="unggah">Unggah data</a>
+      <a href="#tentang" data-rute="tentang" data-ikon="tentang">Tentang</a></div>
+  </nav>
+  <div class="kolom-isi">
+    <main id="isi" class="isi" tabindex="-1"></main>
+    <footer class="kaki">
+      <strong>Privasi:</strong> data diproses di browser Anda dan tidak dikirim ke mana pun. Menutup tab menghapus data dari memori.
+      <a href="#tentang">Tentang dan atribusi</a>
+    </footer>
+  </div>
+</div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

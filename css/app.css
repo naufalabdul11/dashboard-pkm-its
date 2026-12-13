@@ -1,25 +1,55 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../assets/font/PlusJakartaSans-Variable.ttf") format("truetype");
+  font-weight: 200 800; font-display: swap;
+}
+/* Token dari logo KSN: zirah biru, lambang emas (emas hanya untuk pencapaian) */
 :root {
-  --biru: #013880; --biru-muda: #1d6fd1; --biru-pucat: #e8f1fc; --emas: #f2b705;
-  --teks: #1d2433; --teks-redup: #5b6475; --garis: #d9dee8; --latar: #f6f8fb;
-  --hijau: #0a7a2f; --merah: #b00020; --kuning: #8a5a00;
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  color: var(--teks); background: var(--latar);
+  --zirah: #0C2D5E; --kesatria: #1F5FBF; --langit: #EDF2F9; --garis: #D6E0EE; --baja: #56667D;
+  --emas: #C99A2E; --emas-muda: #F6EBCF; --tinta: #14233B; --hijau: #1F7A55; --merah: #B4412E; --kuning: #7A5B12;
+  /* nama lama dipetakan ke token baru */
+  --biru: var(--zirah); --biru-muda: var(--kesatria); --biru-pucat: #E6EEFA; --teks: var(--tinta); --teks-redup: var(--baja); --latar: var(--langit);
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--tinta); background: var(--langit); font-variant-numeric: tabular-nums;
 }
 * { box-sizing: border-box; }
-body { margin: 0; line-height: 1.5; }
-.kepala { background: var(--biru); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 2rem; }
+body { margin: 0; line-height: 1.55; font-size: 15px; }
+a { color: var(--kesatria); }
+:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+svg.ikon { width: 18px; height: 18px; flex: none; }
+
+/* kepala */
+.kepala { display: flex; align-items: center; gap: 14px; padding: 10px 24px; background: var(--zirah); color: #fff; }
+.kepala .lambang { height: 44px; width: auto; }
 .merek { display: flex; flex-direction: column; }
-.merek-judul { font-weight: 700; font-size: 1.15rem; letter-spacing: .01em; }
-.merek-sub { font-size: .8rem; opacity: .8; }
-.navigasi { display: flex; gap: .25rem; }
-.navigasi a { color: #fff; text-decoration: none; padding: .45rem .9rem; border-radius: 999px; font-weight: 500; }
-.navigasi a:hover { background: rgba(255,255,255,.12); }
-.navigasi a[aria-current] { background: #fff; color: var(--biru); }
-.isi { max-width: 1180px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+.merek-judul { font-weight: 800; font-size: 18px; letter-spacing: -.01em; line-height: 1.2; }
+.merek-sub { font-size: 12.5px; color: #B9CBE6; }
+.tahun-data { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #B9CBE6; }
+
+/* kerangka + navigasi samping per fase */
+.kerangka { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+.samping { background: #fff; border-right: 1px solid var(--garis); padding: 18px 12px; }
+.fase { margin-bottom: 14px; }
+.fase-nama { display: block; font-size: 12px; color: var(--baja); font-weight: 600; padding: 0 10px 4px; }
+.samping a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; color: var(--tinta); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.samping a svg.ikon { color: var(--baja); }
+.samping a:hover { background: var(--langit); }
+.samping a[aria-current] { background: var(--zirah); color: #fff; }
+.samping a[aria-current] svg.ikon { color: var(--emas); }
+.kolom-isi { min-width: 0; display: flex; flex-direction: column; }
+@media (max-width: 860px) {
+  .kerangka { grid-template-columns: 1fr; }
+  .samping { display: flex; overflow-x: auto; gap: 6px; padding: 8px; border-right: 0; border-bottom: 1px solid var(--garis); }
+  .fase { display: contents; }
+  .fase-nama { display: none; }
+  .kepala .merek-sub { display: none; }
+}
+.isi { width: 100%; max-width: 1180px; padding: 24px 32px 40px; }
 .isi:focus { outline: none; }
 h2 { color: var(--biru); margin: .5rem 0 1rem; }
 h3 { margin: 1.75rem 0 .6rem; font-size: 1.05rem; }
-.kaki { text-align: center; font-size: .85rem; color: var(--teks-redup); padding: 1.25rem 2rem 2rem; }
+.kaki { font-size: 13px; color: var(--baja); padding: 0 32px 28px; margin-top: auto; }
+.kaki a { margin-left: .4rem; }
 .tombol { border: 1px solid var(--biru-muda); background: #fff; color: var(--biru-muda); border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font: inherit; }
 .tombol:hover { background: var(--biru-pucat); }
 .tombol.kecil { padding: .25rem .65rem; font-size: .85rem; }
@@ -54,7 +84,7 @@ td.angka { text-align: right; font-variant-numeric: tabular-nums; }
 .grafik { width: 100%; height: 360px; }
 .ajakan { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 2rem; text-align: center; }
 .ajakan a { color: var(--biru-muda); font-weight: 600; }
-@media (max-width: 640px) { .kepala, .isi { padding-left: 1rem; padding-right: 1rem; } }
+@media (max-width: 640px) { .kepala { padding: 8px 14px; } .isi { padding: 18px 16px 32px; } .kaki { padding: 0 16px 24px; } }
 .baris-isian { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 .8rem; }
 .isian-kecil, .baris-isian select { font: inherit; padding: .3rem .5rem; border: 1px solid var(--garis); border-radius: 6px; width: 6rem; }
 .baris-isian select { width: auto; min-width: 16rem; }
@@ -89,7 +119,7 @@ p.pesan-peringatan { background: #fff4e5; border-left: 4px solid #f2b705; paddin
   #cetak .cetak-kosong { color: #555; font-style: italic; margin: 2pt 0; }
   #cetak .cetak-kaki { margin-top: 8pt; font-size: 7.5pt; color: #555; border-top: .5pt solid #bbb; padding-top: 3pt; }
 }
-.spanduk-contoh { background: #f2b705; color: #1d2433; text-align: center; padding: .45rem 1rem; }
+.spanduk-contoh { background: var(--emas-muda); color: #5C4310; border-bottom: 1px solid #E6D3A3; text-align: center; padding: .45rem 1rem; }
 .spanduk-contoh[hidden] { display: none; }
 .kartu-nilai.teks { font-size: 1.15rem; line-height: 1.3; }
-.label-tahun { display: inline-block; margin-top: .25rem; background: #f2b705; color: #1d2433; font-weight: 700; font-size: .75rem; padding: .05rem .5rem; border-radius: 999px; }
+.label-tahun { background: var(--emas); color: var(--zirah); font-weight: 800; padding: 2px 10px; border-radius: 999px; }

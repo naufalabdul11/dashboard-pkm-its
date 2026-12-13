@@ -2,6 +2,11 @@
 import { langgan, ambil } from './state.js';
 import { perbaruiSpanduk, muatContoh } from './ui/contoh.js';
 import { tahunDataset } from './ui/turunan.js';
+import { ikon, pasangSprite } from './ui/ikon.js';
+
+// ikon navigasi (sprite buatan sendiri)
+pasangSprite();
+document.querySelectorAll('[data-ikon]').forEach((a) => a.prepend(ikon(a.dataset.ikon)));
 
 const RUTE = {
   ringkasan: () => import('./ui/ringkasan.js'),

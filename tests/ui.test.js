@@ -441,3 +441,18 @@ test('liga: rincian per fakultas memakai nama lengkap fakultas', async () => {
   d.remove();
   kosongkan();
 });
+import { ikon, pasangSprite } from '../js/ui/ikon.js';
+test('kerangka: navigasi 6 kelompok fase, semua rute ada, header berlambang', async () => {
+  const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+  sama(doc.querySelectorAll('nav.samping .fase').length, 6);
+  sama([...doc.querySelectorAll('[data-rute]')].map((a) => a.dataset.rute).sort(), ['liga', 'pendanaan', 'penghargaan', 'review', 'ringkasan', 'simbelmawa', 'tentang', 'unggah']);
+  const img = doc.querySelector('header img');
+  benar(img && img.getAttribute('alt') && img.getAttribute('src').includes('lambang-ksn.png'));
+  sama(doc.querySelector('.kepala').textContent.includes('·'), false);
+});
+test('ikon: SVG dekoratif dengan <use> ke sprite', () => {
+  pasangSprite();
+  const s = ikon('pimnas');
+  sama([s.tagName.toLowerCase(), s.getAttribute('aria-hidden'), s.querySelector('use').getAttribute('href')], ['svg', 'true', '#i-pimnas']);
+  benar(document.getElementById('i-pimnas'), 'sprite terpasang');
+});
