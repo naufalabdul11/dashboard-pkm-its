@@ -4,13 +4,13 @@ import { ringkasUsulan, ringkasPelaporan, sisaWaktu } from '../core/simbelmawa.j
 import { departemenDariProdi, departemenDariNrp } from '../core/rujukan.js';
 import { BIDANG } from '../core/bidang.js';
 import { TIDAK_DIKENAL } from '../core/agregasi.js';
-import { el, kartu, tabel, grafik, ajakan, isi } from './komponen.js';
+import { el, kartu, tabel, grafik, ajakan, isi, judulHalaman } from './komponen.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const urutBidang = (kode) => { const i = BIDANG.findIndex((b) => b.kode === kode); return i < 0 ? 99 : i; };
 const departemen = (x) => departemenDariProdi(x.prodi)?.departemen ?? departemenDariNrp(x.nim)?.departemen ?? TIDAK_DIKENAL;
 const TAHAP = [['total', 'Terdaftar'], ['isian', 'Isian lengkap'], ['submit', 'Submit'], ['validasiDosen', 'Disetujui dosen'], ['validasiPimpinan', 'Disetujui pimpinan']];
-const WARNA = ['#cfd6e3', '#3d8fe6', '#1d6fd1', '#0a7a6f', '#013880'];
+const WARNA_TAHAP = ['#C9D4E4', '#7FA6DE', '#3D78D0', '#1F5FBF', '#0C2D5E'];
 
 function teksSisa(s) {
   const w = sisaWaktu(s.tenggat);
@@ -26,13 +26,13 @@ export function render(wadah) {
   const pelaksanaan = s.simbelmawa?.pelaksanaan || [];
   const pimnas = s.simbelmawa?.pimnas || [];
   if (!usulan.length && !pelaporan.length && !rekap.length && !pelaksanaan.length && !pimnas.length) {
-    isi(wadah, el('h2', {}, 'Simbelmawa'),
-      ajakan('Salin tabel daftar usulan (per bidang) atau halaman pelaporan dari Simbelmawa, lalu tempel di halaman Unggah Data.', '#unggah', 'Buka halaman Unggah Data →'));
+    isi(wadah, judulHalaman('Simbelmawa', 'Progres unggah usulan, pelaksanaan, pelaporan, dan registrasi PIMNAS.'),
+      ajakan('Salin tabel daftar usulan (per bidang) atau halaman pelaporan dari Simbelmawa, lalu tempel di halaman Unggah Data.', '#unggah', 'Buka halaman Unggah Data'));
     return;
   }
   const inputTenggat = el('input', { type: 'datetime-local', id: 'tenggat', value: s.tenggat || '', class: 'isian-kecil', 'aria-label': 'Tenggat unggah',
     onchange: (e) => { setelTenggat(e.target.value); render(wadah); } });
-  const bagian = [el('h2', {}, 'Simbelmawa'), el('div', { class: 'baris-isian' }, el('label', {}, 'Tenggat unggah: ', inputTenggat))];
+  const bagian = [judulHalaman('Simbelmawa', 'Progres unggah usulan, pelaksanaan, pelaporan, dan registrasi PIMNAS.'), el('div', { class: 'baris-isian' }, el('label', {}, 'Tenggat unggah: ', inputTenggat))];
 
   if (rekap.length) {
     const tot = (k) => rekap.reduce((n, b) => n + (b[k] ?? 0), 0);
@@ -65,7 +65,7 @@ export function render(wadah) {
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
         grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
         xAxis: { type: 'category', data: kode.map((k) => k) }, yAxis: { type: 'value', minInterval: 1 },
-        series: TAHAP.map(([k, label], i) => ({ name: label, type: 'bar', data: kode.map((b) => r.perBidang[b][k]), itemStyle: { color: WARNA[i] } })),
+        series: TAHAP.map(([k, label], i) => ({ name: label, type: 'bar', data: kode.map((b) => r.perBidang[b][k]), itemStyle: { color: WARNA_TAHAP[i] } })),
       }, { namaUnduh: 'progres-simbelmawa-per-bidang', label: 'Progres unggah per bidang', tinggi: 340 }),
       tabel([{ kunci: 'bidang', label: 'Bidang' }, ...TAHAP.map(([k, label]) => ({ kunci: k, label }))], barisBidang,
         { namaUnduh: 'progres-simbelmawa-per-bidang', namaLembar: 'Per bidang' }),

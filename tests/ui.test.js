@@ -487,3 +487,14 @@ test('ringkasan: pita perjalanan dengan 5 perisai; garis terisi sampai tahap ter
   d.remove();
   kosongkan();
 });
+test('semua halaman: judul halaman h1 + penjelas; tanpa panah di tautan ajakan', async () => {
+  muatSemua();
+  muatPdf();
+  for (const m of ['liga', 'review', 'simbelmawa', 'pendanaan', 'penghargaan', 'unggah', 'tentang']) {
+    const d = await gambar(`../js/ui/${m}.js`);
+    benar(d.querySelector('.judul-halaman h1') && d.querySelector('.judul-halaman p'), `${m}: judul halaman`);
+    benar(![...d.querySelectorAll('a')].some((a) => a.textContent.includes('→')), `${m}: tanpa panah`);
+    d.remove();
+  }
+  kosongkan();
+});

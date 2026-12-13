@@ -4,7 +4,7 @@ import { progresDosen, selisihNilai, belumDinilai } from '../core/review.js';
 import { rankingPerBidang } from '../core/ranking.js';
 import { BIDANG } from '../core/bidang.js';
 import { unduhExcel } from '../io/unduh.js';
-import { el, kartu, tabel, grafik, ajakan, isi } from './komponen.js';
+import { el, kartu, tabel, grafik, ajakan, isi, judulHalaman, WARNA } from './komponen.js';
 import { turunan } from './turunan.js';
 
 const BATAS_AWAL = 100;
@@ -27,8 +27,8 @@ function opsiProgres(dosen) {
     xAxis: { type: 'value' },
     yAxis: { type: 'category', data: urut.map((d) => d.nama), axisLabel: { width: 240, overflow: 'truncate' } },
     series: [
-      { name: 'Sudah dinilai', type: 'bar', stack: 'r', data: urut.map((d) => d.sudah), itemStyle: { color: '#1d6fd1' } },
-      { name: 'Belum dinilai', type: 'bar', stack: 'r', data: urut.map((d) => d.belum), itemStyle: { color: '#f2b705' } },
+      { name: 'Sudah dinilai', type: 'bar', stack: 'r', data: urut.map((d) => d.sudah), itemStyle: { color: WARNA.kesatria } },
+      { name: 'Belum dinilai', type: 'bar', stack: 'r', data: urut.map((d) => d.belum), itemStyle: { color: WARNA.baja } },
     ],
   };
 }
@@ -45,8 +45,8 @@ const KOLOM_RANKING = [
 export function render(wadah) {
   const s = ambil();
   if (!s.dataTim || !(s.review || s.perangkingan)) {
-    isi(wadah, el('h2', {}, 'Review'),
-      ajakan('Unggah Data Tim dan Laporan Review (atau Perangkingan) dari SIM Puspresnas untuk melihat progres review, selisih nilai, dan ranking.', '#unggah', 'Buka halaman Unggah Data →'));
+    isi(wadah, judulHalaman('Review dan ranking', 'Progres penilaian dosen, selisih nilai antar-reviewer, dan ranking per bidang.'),
+      ajakan('Unggah Data Tim dan Laporan Review (atau Perangkingan) dari SIM Puspresnas untuk melihat progres review, selisih nilai, dan ranking.', '#unggah', 'Buka halaman Unggah Data'));
     return;
   }
   const { tim } = turunan(s);
@@ -86,7 +86,7 @@ export function render(wadah) {
   'Unduh Excel (semua bidang)');
 
   isi(wadah,
-    el('h2', {}, 'Review'),
+    judulHalaman('Review dan ranking', 'Progres penilaian dosen, selisih nilai antar-reviewer, dan ranking per bidang.'),
     el('div', { class: 'kartu-baris' },
       kartu('Tugas review', tugas, `${fmt(p.dosen.length)} dosen penalaran`),
       kartu('Sudah dinilai', sudah, tugas ? `${fmt(Math.round((sudah / tugas) * 1000) / 10)}% dari tugas` : null),

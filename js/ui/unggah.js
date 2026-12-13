@@ -18,7 +18,8 @@ import { bacaPdf } from '../io/bacaPdf.js';
 import { deteksiPdf, parsePengumuman } from '../core/pengumuman.js';
 import { deteksiPenilaian, parsePenilaian } from '../core/penilaian.js';
 import { parseDataHmd } from '../core/hmd.js';
-import { el, tabel } from './komponen.js';
+import { el, tabel, judulHalaman } from './komponen.js';
+import { ikon } from './ikon.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 export const LABEL_PDF = {
@@ -223,11 +224,11 @@ export function render(wadah) {
       ondragover: (e) => { e.preventDefault(); zona.classList.add('aktif'); },
       ondragleave: () => zona.classList.remove('aktif'),
       ondrop: (e) => { e.preventDefault(); zona.classList.remove('aktif'); terimaFile([...e.dataTransfer.files], gambar); } },
-      el('strong', {}, 'Seret file ke sini'), el('span', {}, 'atau klik untuk memilih file (.xlsx). Bisa beberapa sekaligus.'),
+      ikon('unggah', { kelas: 'ikon-besar' }), el('strong', {}, 'Seret file ke sini'), el('span', {}, 'atau klik untuk memilih file Excel atau PDF. Bisa beberapa sekaligus.'),
       el('span', { class: 'kecil' }, 'Jenis file dikenali otomatis: Data Tim dan Laporan Review (SIM Puspresnas), Excel calon akun Simbelmawa, templat/form Data HMD, PDF pengumuman pendanaan, insentif, serta PIMNAS (Kemdiktisaintek), dan PDF Hasil Penilaian (Simbelmawa).'));
     const peringatan = ['dataTim', 'review', 'perangkingan', 'calonAkun', 'pendanaan', 'insentif', 'pimnas', 'dataHmd', 'penilaian'].flatMap((k) => s[k]?.peringatan || []);
     wadah.replaceChildren(...[
-      el('h2', {}, 'Unggah Data'),
+      judulHalaman('Unggah data', 'Seret ekspor SIM Puspresnas dan PDF pengumuman, atau tempel tabel dari Simbelmawa.'),
       el('div', { class: 'baris-isian' },
         el('label', { for: 'tahun-dataset' }, 'Tahun data (PKM): '),
         el('input', { type: 'number', id: 'tahun-dataset', class: 'isian-kecil', min: '2018', max: '2099', value: String(tahunDataset(s)),

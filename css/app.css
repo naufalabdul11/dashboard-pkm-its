@@ -163,3 +163,8 @@ tbody tr:hover td { background: #F6F9FD; }
   .isi-jalur { animation: isi-jalur 900ms ease-out both; transform-origin: left; }
   @keyframes isi-jalur { from { transform: scaleX(0); } }
 }
+.isi h3 { font-size: 16px; color: var(--zirah); margin: 28px 0 10px; }
+.isi h2 { font-size: 18px; color: var(--zirah); }
+.zona-unggah { border: 2px dashed #9DB6DD; border-radius: 12px; color: var(--zirah); }
+.zona-unggah svg.ikon-besar { width: 36px; height: 36px; color: var(--kesatria); }
+section.kategori { border-top: 1px solid var(--garis); }

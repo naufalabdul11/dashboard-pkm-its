@@ -4,7 +4,7 @@ import { hasilAkhir, rincianHasil, TIDAK_DIKENAL } from '../core/agregasi.js';
 import { departemenDariNrp, namaFakultas } from '../core/rujukan.js';
 import { peringkatPT } from '../core/peringkat.js';
 import { BIDANG } from '../core/bidang.js';
-import { el, kartu, tabel, grafik, ajakan, isi } from './komponen.js';
+import { el, kartu, tabel, grafik, ajakan, isi, judulHalaman, WARNA } from './komponen.js';
 import { turunan, judulPT } from './turunan.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
@@ -25,7 +25,7 @@ function opsiTeratas(teratas, kodePT) {
     yAxis: { type: 'category', data: urut.map((r) => `#${r.peringkat} ${r.nama}`), axisLabel: { width: 260, overflow: 'truncate' } },
     series: [{
       type: 'bar', label: { show: true, position: 'right' },
-      data: urut.map((r) => ({ value: r.total, itemStyle: { color: r.kodePT === kodePT ? '#f2b705' : '#1d6fd1' } })),
+      data: urut.map((r) => ({ value: r.total, itemStyle: { color: r.kodePT === kodePT ? WARNA.emas : WARNA.kesatria } })),
     }],
   };
 }
@@ -34,8 +34,8 @@ export function render(wadah) {
   const s = ambil();
   const ada = SUMBER.filter((x) => s[x.pdf]);
   if (!ada.length) {
-    isi(wadah, el('h2', {}, 'Pendanaan & PIMNAS'),
-      ajakan('Unggah PDF pengumuman skema pendanaan, skema insentif, dan/atau peserta PIMNAS dari Kemdiktisaintek.', '#unggah', 'Buka halaman Unggah Data →'));
+    isi(wadah, judulHalaman('Pendanaan nasional', 'Posisi perguruan tinggi kita di pengumuman pendanaan, insentif, dan PIMNAS.'),
+      ajakan('Unggah PDF pengumuman skema pendanaan, skema insentif, dan/atau peserta PIMNAS dari Kemdiktisaintek.', '#unggah', 'Buka halaman Unggah Data'));
     return;
   }
   const kode = s.kodePT;
@@ -80,7 +80,7 @@ export function render(wadah) {
   const KOLOM_RINCI = (label) => [{ kunci: 'nama', label }, { kunci: 'didanai', label: 'Didanai' }, { kunci: 'insentif', label: 'Insentif' }, { kunci: 'pimnas', label: 'PIMNAS' }];
 
   isi(wadah,
-    el('h2', {}, 'Pendanaan & PIMNAS'),
+    judulHalaman('Pendanaan nasional', 'Posisi perguruan tinggi kita di pengumuman pendanaan, insentif, dan PIMNAS.'),
     el('div', { class: 'baris-isian' }, el('label', {}, 'Kode PT: ', input),
       el('span', {}, namaPT ? namaPT : `Kode ${kode} tidak ditemukan di PDF yang diunggah.`)),
     basi.length ? el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' },

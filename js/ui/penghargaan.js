@@ -5,7 +5,7 @@ import { TEMPLAT_KOLOM } from '../core/hmd.js';
 import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, terkontributif, terprogresif, medali, BOBOT_TERPROGRESIF } from '../core/penghargaan.js';
 import { RUJUKAN } from '../data/rujukan.js';
 import { unduhExcel } from '../io/unduh.js';
-import { el, kartu, tabel, ajakan, isi } from './komponen.js';
+import { el, kartu, tabel, ajakan, isi, judulHalaman } from './komponen.js';
 import { turunan, tahunDataset } from './turunan.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
@@ -51,7 +51,7 @@ function kelengkapan(s) {
 }
 
 const kartuJuara = (peringkat, label = (x) => namaHmd(x.hmd), nilai = (x) => x.nilai) => el('div', { class: 'kartu-baris' },
-  peringkat.filter((x) => x.peringkat <= 3).map((x) => kartu(GELAR[x.peringkat], label(x), `Nilai: ${typeof nilai(x) === 'number' ? dua(nilai(x)).toLocaleString('id-ID') : nilai(x)}`)));
+  peringkat.filter((x) => x.peringkat <= 3).map((x) => kartu(GELAR[x.peringkat], label(x), `Nilai: ${typeof nilai(x) === 'number' ? dua(nilai(x)).toLocaleString('id-ID') : nilai(x)}`, { ikon: 'pimnas', kelas: x.peringkat === 1 ? 'emas' : '' })));
 const pengecualian = (daftar) => (daftar.length
   ? el('details', { class: 'pengecualian' }, el('summary', {}, `${new Set(daftar).size} catatan / data yang tidak ikut dihitung`), el('ul', {}, [...new Set(daftar)].map((p) => el('li', {}, p))))
   : null);
@@ -70,8 +70,8 @@ function rincianPerSkema(hasil, skema, kolomNilai, namaUnduh, barisDari) {
 export function render(wadah) {
   const s = ambil();
   if (!s.dataTim) {
-    isi(wadah, el('h2', {}, 'Penghargaan Liga'),
-      ajakan('Mulai dengan mengunggah Data Tim dan Laporan Review, lalu pengumuman pendanaan dan bahan penghargaan lainnya.', '#unggah', 'Buka halaman Unggah Data →'));
+    isi(wadah, judulHalaman('Penghargaan Liga', 'Enam kategori penghargaan Liga menurut Panduan Liga PKM ITS.'),
+      ajakan('Mulai dengan mengunggah Data Tim dan Laporan Review, lalu pengumuman pendanaan dan bahan penghargaan lainnya.', '#unggah', 'Buka halaman Unggah Data'));
     return;
   }
   const B = bahanPenghargaan(s, turunan(s));
@@ -86,7 +86,7 @@ export function render(wadah) {
   const hmdKol = { kunci: 'hmd', label: 'Departemen / HMD' };
 
   isi(wadah,
-    el('h2', {}, 'Penghargaan Liga'),
+    judulHalaman('Penghargaan Liga', 'Enam kategori penghargaan Liga menurut Panduan Liga PKM ITS.'),
     el('p', { class: 'catatan' }, 'Dihitung dengan rumus Panduan Liga PKM ITS. HMD sebuah tim mengikuti departemen ketuanya. Perbedaan dengan cara hitung manual 2025 dijelaskan di dokumen aturan (docs/aturan-2025.md).'),
     el('h3', {}, 'Kelengkapan bahan'),
     kelengkapan(s),

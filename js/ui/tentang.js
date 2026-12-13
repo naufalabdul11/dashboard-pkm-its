@@ -1,5 +1,5 @@
 // Halaman "Tentang & Panduan": atribusi, privasi, panduan singkat, dan unduhan file contoh.
-import { el, isi } from './komponen.js';
+import { el, isi, judulHalaman } from './komponen.js';
 import { muatContoh } from './contoh.js';
 
 export const ATRIBUSI = 'Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, '
@@ -32,7 +32,7 @@ const LANGKAH = [
 
 export function render(wadah) {
   isi(wadah,
-    el('h2', {}, 'Tentang & Panduan'),
+    judulHalaman('Tentang dan panduan', 'Atribusi, privasi, dan panduan singkat memakai dashboard.'),
     el('h3', {}, 'Tentang'),
     el('p', {}, ATRIBUSI),
     el('h3', {}, 'Privasi'),

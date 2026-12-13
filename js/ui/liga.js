@@ -3,7 +3,7 @@ import { ambil } from '../state.js';
 import { rincian, departemenTakDikenal } from '../core/agregasi.js';
 import { turunan, timReview } from './turunan.js';
 import { namaFakultas } from '../core/rujukan.js';
-import { el, tabel, grafik, ajakan, isi } from './komponen.js';
+import { el, tabel, grafik, ajakan, isi, judulHalaman, WARNA } from './komponen.js';
 
 const BAGIAN = [
   { kunci: 'bidang', judul: 'Per bidang', kolom: 'Bidang', berkas: 'rincian-bidang' },
@@ -13,8 +13,8 @@ const BAGIAN = [
 
 function opsiBatang(baris, adaReview) {
   const nama = baris.map((b) => b.nama).reverse();
-  const seri = [{ name: 'Pendaftar (bersih)', type: 'bar', data: baris.map((b) => b.pendaftar).reverse(), itemStyle: { color: '#1d6fd1' } }];
-  if (adaReview) seri.push({ name: 'Nilai ≥ 300', type: 'bar', data: baris.map((b) => b.minimal300).reverse(), itemStyle: { color: '#f2b705' } });
+  const seri = [{ name: 'Pendaftar (bersih)', type: 'bar', data: baris.map((b) => b.pendaftar).reverse(), itemStyle: { color: WARNA.kesatria } }];
+  if (adaReview) seri.push({ name: 'Nilai ≥ 300', type: 'bar', data: baris.map((b) => b.minimal300).reverse(), itemStyle: { color: WARNA.zirah } });
   return {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     legend: { top: 0 },
@@ -28,13 +28,13 @@ function opsiBatang(baris, adaReview) {
 export function render(wadah) {
   const s = ambil();
   if (!s.dataTim) {
-    isi(wadah, el('h2', {}, 'Liga PKM'), ajakan('Belum ada data. Unggah Data Tim (dan Laporan Review) terlebih dahulu.', '#unggah', 'Buka halaman Unggah Data →'));
+    isi(wadah, judulHalaman('Pendaftar Liga', 'Pendaftar Liga PKM per bidang, departemen, dan fakultas.'), ajakan('Belum ada data. Unggah Data Tim (dan Laporan Review) terlebih dahulu.', '#unggah', 'Buka halaman Unggah Data'));
     return;
   }
   const adaReview = Boolean(s.review || s.perangkingan);
   const { tim } = turunan(s);
   isi(wadah,
-    el('h2', {}, 'Liga PKM'),
+    judulHalaman('Pendaftar Liga', 'Pendaftar Liga PKM per bidang, departemen, dan fakultas.'),
     el('p', {}, `${s.dataTim.bersih.length.toLocaleString('id-ID')} tim bersih. Departemen dan fakultas mengikuti departemen ketua tim.`),
     adaReview ? null : el('ul', { class: 'pesan' }, el('li', { class: 'peringatan' }, 'Laporan Review atau Perangkingan belum diunggah: departemen, fakultas, dan nilai belum bisa dihitung.')),
     (() => {
