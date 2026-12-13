@@ -13,9 +13,11 @@ export function kodeHmd(nama, rujukan = RUJUKAN) {
   const kode = new Set(rujukan.map((r) => r.hmd.toUpperCase()));
   const n = normTeks(nama).toUpperCase();
   if (!n) return null;
-  const rapat = (s) => s.replace(/[-\s]*ITS$/, '').replace(/[\s.\-]+/g, '');
-  const tanpaKurung = rapat(n.replace(/\([^)]*\)/g, ''));
-  if (kode.has(tanpaKurung)) return tanpaKurung;
+  const rapat = (s) => s.replace(/[\s.\-]+/g, '');
+  const dasar = n.replace(/\([^)]*\)/g, '');
+  // akhiran " ITS" / "-ITS" hanya dibuang bila dipisah spasi/strip (HIMABITS memang berakhiran ITS)
+  for (const calon of [rapat(dasar), rapat(dasar.replace(/[-\s]+ITS\s*$/, ''))]) if (kode.has(calon)) return calon;
+  const tanpaKurung = rapat(dasar.replace(/[-\s]+ITS\s*$/, ''));
   for (const m of n.matchAll(/\(([A-Z]+)\)/g)) if (kode.has(m[1])) return m[1];
   if (ALIAS[tanpaKurung] && kode.has(ALIAS[tanpaKurung])) return ALIAS[tanpaKurung];
   return null;

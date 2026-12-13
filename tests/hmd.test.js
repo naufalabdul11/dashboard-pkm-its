@@ -39,3 +39,6 @@ test('form: angka dengan pemisah ribuan ("1.250", "1,250 orang") dibaca 1250 dan
   sama([p.hmd.HIMATEKK.mahasiswa, p.hmd.HIMKA.mahasiswa, p.hmd.HMTL.mahasiswa], [1250, 1250, 12.5]);
   sama([p.hmd.HIMATEKK.cek, p.hmd.HMTL.cek], [[], ['mahasiswa']]);
 });
+test('kodeHmd: kode yang memang berakhiran ITS (HIMABITS) tidak terpotong', () => {
+  sama([kodeHmd('HIMABITS'), kodeHmd('Himabits ITS'), kodeHmd('HIMABITS-ITS')], ['HIMABITS', 'HIMABITS', 'HIMABITS']);
+});

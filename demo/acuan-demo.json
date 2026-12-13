@@ -1,0 +1,54 @@
+{
+  "pendaftar": 618,
+  "setelahUjiCoba": 610,
+  "bersih": 600,
+  "bernilai": 548,
+  "minimal300": 490,
+  "calonAkun": 152,
+  "akun": 149,
+  "didanai": 24,
+  "insentif": 7,
+  "pimnas": 7,
+  "peringkatPendanaan": 3,
+  "peringkatInsentif": 2,
+  "juara": {
+    "juaraUmum": [
+      "HIMKA"
+    ],
+    "mahasiswaTerbanyak": [
+      "HIMKA"
+    ],
+    "terkontributif": [
+      "HIMKA"
+    ],
+    "terprogresif": [
+      "HIMASTA"
+    ],
+    "medaliEmas": {
+      "RE": [
+        "aplikasi deteksi dini penyakit berbasis limbah organik di perkotaan"
+      ],
+      "RSH": [
+        "detektor efisiensi logistik berbasis augmented reality di kawasan industri"
+      ],
+      "K": [
+        "desain kesehatan ibu dan anak hemat energi di perkotaan"
+      ],
+      "PI": [
+        "strategi pengurangan emisi berbasis augmented reality di perkotaan"
+      ],
+      "KC": [
+        "analisis deteksi dini penyakit dari serat alam di lahan gambut"
+      ],
+      "VGK": [
+        "model ketahanan pangan ramah lingkungan di pesisir kenjeran"
+      ],
+      "GFT": [
+        "formulasi mitigasi banjir berbasis limbah organik di perkotaan"
+      ],
+      "AI": [
+        "membran deteksi dini penyakit berbasis komunitas di kampung nelayan"
+      ]
+    }
+  }
+}
