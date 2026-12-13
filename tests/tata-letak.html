@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tes tata letak — Dashboard PKM ITS</title>
+<style>body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; } iframe { border: 1px solid #ccc; height: 900px; }</style>
+</head>
+<body>
+<h1>Tes tata letak (tanpa guliran horizontal)</h1>
+<div id="hasil">Menjalankan…</div>
+<div id="bingkai"></div>
+<script type="module">
+  // Setiap halaman dimuat dengan data contoh di lebar 375 px (ponsel) dan 1366 px (laptop).
+  // Lulus bila dokumen tidak lebih lebar dari bingkainya (tabel lebar boleh menggulir di wadahnya sendiri).
+  const RUTE = ['ringkasan', 'liga', 'review', 'simbelmawa', 'pendanaan', 'penghargaan', 'unggah', 'tentang'];
+  const LEBAR = [375, 1366];
+  const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
+  const hasil = [];
+  for (const lebar of LEBAR) {
+    for (const rute of RUTE) {
+      const f = document.createElement('iframe');
+      f.width = lebar;
+      f.src = `../?contoh=1#${rute}`;
+      document.getElementById('bingkai').replaceChildren(f);
+      let ok = false; let pesan = 'halaman tidak selesai dimuat';
+      for (let i = 0; i < 200; i++) {
+        await tunggu(100);
+        const d = f.contentDocument;
+        if (d?.querySelector('#isi .judul-halaman') && d.querySelector('#spanduk-contoh:not([hidden])')) {
+          await tunggu(1500);
+          const lebarDok = d.documentElement.scrollWidth;
+          const lebarLayar = f.contentWindow.innerWidth;
+          ok = lebarDok <= lebarLayar;
+          pesan = `lebar dokumen ${lebarDok} px, layar ${lebarLayar} px`;
+          break;
+        }
+      }
+      hasil.push({ nama: `${rute} @${lebar}px`, ok, pesan });
+    }
+  }
+  const lulus = hasil.filter((h) => h.ok).length;
+  const gagal = hasil.length - lulus;
+  const el = document.getElementById('hasil');
+  el.replaceChildren(...hasil.map((h) => Object.assign(document.createElement('div'),
+    { className: h.ok ? 'ok' : 'gagal', textContent: `${h.ok ? '✔' : '✘'} ${h.nama} — ${h.pesan}` })));
+  const akhir = document.createElement('div');
+  akhir.id = 'hasil-akhir'; akhir.dataset.lulus = lulus; akhir.dataset.gagal = gagal;
+  akhir.textContent = `LULUS: ${lulus} GAGAL: ${gagal}`;
+  el.append(akhir);
+</script>
+</body>
+</html>

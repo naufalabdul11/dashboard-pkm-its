@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Menerapkan tampilan baru dari prototipe `design/prototipe.html` ke seluruh dashboard: identitas KSN (logo, biru zirah–emas), navigasi samping per fase, ikon garis, pita "Perjalanan PKM" di Ringkasan, komponen yang konsisten, dan keadaan kosong dengan siluet lambang. Semua fungsi dan angka tetap sama.
+**Goal:** Menerapkan tampilan baru dari prototipe `docs/desain/prototipe.html` ke seluruh dashboard: identitas KSN (logo, biru zirah–emas), navigasi samping per fase, ikon garis, pita "Perjalanan PKM" di Ringkasan, komponen yang konsisten, dan keadaan kosong dengan siluet lambang. Semua fungsi dan angka tetap sama.
 
 **Architecture:** Hanya lapisan tampilan (`css/`, `index.html`, `js/ui/`). Logika `js/core/` tidak berubah. Ikon berupa sprite SVG buatan sendiri (`js/ui/ikon.js`), tanpa pustaka luar. Kelas CSS yang dipakai tes (`.kartu-baris`, `.kartu-nilai`, `#…`) dipertahankan, atau tesnya diperbarui di task yang sama.
 
-**Spec:** `docs/superpowers/specs/2026-12-13-pengembangan-lanjutan-design.md` §5 (tahap 10). Prototipe yang disetujui: `design/prototipe.html`.
+**Spec:** `docs/superpowers/specs/2026-12-13-pengembangan-lanjutan-design.md` §5 (tahap 10). Prototipe yang disetujui: `docs/desain/prototipe.html`.
 
 ## Global Constraints
 
@@ -104,4 +104,4 @@
 - [ ] **Step 1:** Ambil tangkapan layar Edge headless pada 1366 px dan 375 px untuk semua halaman dengan `?contoh=1`. Periksa tidak ada guliran horizontal (`document.documentElement.scrollWidth <= innerWidth`) di 375 px; tes otomatis di `tests/cetak.html`-mirip `tests/tata-letak.html`.
 - [ ] **Step 2:** Periksa kontras token dengan skrip kecil (rasio WCAG). Harapan: teks ≥ 4,5:1.
 - [ ] **Step 3:** Jalankan tes unit, cetak, rekonsiliasi, cek host, dan cek privasi. Harapan: semua lulus.
-- [ ] **Step 4:** Perbarui tangkapan layar README, lalu hapus `design/prototipe.html` (atau pindahkan ke `docs/desain/`). Commit. Tinjauan akhir independen, lalu demo.
+- [ ] **Step 4:** Perbarui tangkapan layar README, lalu hapus `docs/desain/prototipe.html` (atau pindahkan ke `docs/desain/`). Commit. Tinjauan akhir independen, lalu demo.

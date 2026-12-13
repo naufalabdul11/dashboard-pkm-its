@@ -1,4 +1,4 @@
-# Dashboard Data PKM ITS
+# Dashboard PKM ITS
 
 Dashboard web statis untuk merangkum data Program Kreativitas Mahasiswa (PKM) ITS: Liga PKM ITS, akun dan unggahan
 Simbelmawa, pengumuman pendanaan dan insentif, PIMNAS, serta penghargaan Liga. File ekspor diolah langsung di browser,

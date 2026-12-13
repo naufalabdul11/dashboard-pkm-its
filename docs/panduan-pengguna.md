@@ -1,4 +1,4 @@
-# Panduan Pengguna — Dashboard Data PKM ITS
+# Panduan Pengguna — Dashboard PKM ITS
 
 Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup buka situs dashboard di Chrome atau Edge.
 

@@ -156,7 +156,7 @@ tbody tr:hover td { background: #F6F9FD; }
 .tahap.belum .perisai { fill: #C9D4E4; }
 .tahap .angka { font-size: 26px; font-weight: 800; color: var(--zirah); line-height: 1.1; }
 .tahap.puncak .angka { color: #7A5B12; }
-.tahap.belum .angka { color: #A8B4C6; }
+.tahap.belum .angka { color: var(--baja); }
 .tahap .nama { font-size: 13.5px; font-weight: 600; }
 .tahap .ket { font-size: 12px; color: var(--baja); }
 @media (prefers-reduced-motion: no-preference) {
@@ -168,3 +168,18 @@ tbody tr:hover td { background: #F6F9FD; }
 .zona-unggah { border: 2px dashed #9DB6DD; border-radius: 12px; color: var(--zirah); }
 .zona-unggah svg.ikon-besar { width: 36px; height: 36px; color: var(--kesatria); }
 section.kategori { border-top: 1px solid var(--garis); }
+/* ponsel: pita perjalanan menjadi daftar tegak supaya tahap PIMNAS tetap terlihat; header ringkas */
+@media (max-width: 640px) {
+  .merek-judul { font-size: 16px; white-space: nowrap; }
+  .kepala .lambang { height: 36px; }
+  .tahun-data { font-size: 0; gap: 0; }
+  .label-tahun { font-size: 12.5px; white-space: nowrap; }
+  .jalur { grid-template-columns: 1fr; overflow: visible; row-gap: 10px; }
+  .jalur::before { left: 21px; right: auto; top: 20px; bottom: 20px; width: 4px; height: auto; }
+  .isi-jalur { display: none; }
+  .tahap { display: grid; grid-template-columns: 44px auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; padding: 0; }
+  .tahap .perisai { grid-row: 1 / 3; width: 44px; height: 54px; margin: 0; position: relative; }
+  .tahap .angka { grid-row: 1 / 3; font-size: 24px; min-width: 3.2ch; }
+  .tahap .nama { grid-column: 3; align-self: end; }
+  .tahap .ket { grid-column: 3; align-self: start; }
+}

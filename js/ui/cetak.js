@@ -78,7 +78,7 @@ export function isiCetak(s) {
       : kosong(`Rincian per bidang dan departemen: Data Tim ${BELUM}.`),
     el('h2', {}, 'Penghargaan Liga'),
     bagianPenghargaan(s, d),
-    el('footer', { class: 'cetak-kaki' }, 'Diolah di browser dengan Dashboard Data PKM ITS; tidak ada data yang dikirim ke server. Angka mengikuti aturan di docs/aturan-2025.md.'));
+    el('footer', { class: 'cetak-kaki' }, 'Diolah di browser dengan Dashboard PKM ITS; tidak ada data yang dikirim ke server. Angka mengikuti aturan di docs/aturan-2025.md.'));
 }
 
 /** Sisipkan ringkasan, buka dialog cetak, lalu bersihkan. */

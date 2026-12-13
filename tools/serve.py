@@ -28,6 +28,13 @@ def folder_asli():
     return Path(p) if p else None
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # Antrean bawaan (5) terlalu kecil: browser memuat puluhan modul JS sekaligus,
+    # dan Windows menolak koneksi yang tidak muat di antrean (ERR_CONNECTION_REFUSED).
+    request_queue_size = 128
+    daemon_threads = True
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -72,6 +79,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.chdir(ROOT)
-    with http.server.ThreadingHTTPServer((HOST, PORT), Handler) as srv:
+    with Server((HOST, PORT), Handler) as srv:
         print(f"Dashboard PKM ITS: http://{HOST}:{PORT}/  (Ctrl+C untuk berhenti)")
         srv.serve_forever()
