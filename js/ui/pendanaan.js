@@ -88,7 +88,7 @@ export function render(wadah) {
     el('div', { class: 'kartu-baris' },
       kartu('Didanai (skema pendanaan)', nilai.didanai.nilai, nilai.didanai.dana ? rp(nilai.didanai.dana) : s.pendanaan ? null : 'PDF belum diunggah', { ikon: 'dana' }),
       kartu('Insentif (AI/GFT)', nilai.insentif.nilai, nilai.insentif.dana ? rp(nilai.insentif.dana) : s.insentif ? null : 'PDF belum diunggah', { ikon: 'dana' }),
-      kartu('Peserta PIMNAS', nilai.pimnas.nilai, s.pimnas ? null : 'PDF belum diunggah', { ikon: 'pimnas', kelas: s.pimnas ? 'emas' : '' }),
+      kartu('Peserta PIMNAS', nilai.pimnas.nilai, s.pimnas ? null : 'PDF belum diunggah', { ikon: 'pimnas', kelas: nilai.pimnas.nilai > 0 ? 'emas' : '' }),
       kartu('Peringkat pendanaan', per.didanai?.total.peringkat ?? null,
         per.didanai ? `dari ${per.didanai.total.dari.toLocaleString('id-ID')} PT peraih pendanaan` : 'PDF pendanaan belum diunggah')),
     el('h3', {}, 'Peringkat per bidang'),

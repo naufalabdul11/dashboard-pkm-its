@@ -15,7 +15,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; line-height: 1.55; font-size: 15px; }
 a { color: var(--kesatria); }
-:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--zirah); outline-offset: 2px; }
+/* di latar biru tua (header) cincin fokus memakai emas */
+.kepala :focus-visible { outline-color: var(--emas); }
 svg.ikon { width: 18px; height: 18px; flex: none; }
 
 /* kepala */

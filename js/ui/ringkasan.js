@@ -92,7 +92,7 @@ export function render(wadah) {
       el('p', { class: 'catatan' }, 'Didanai, insentif, dan PIMNAS ditampilkan terpisah: insentif tidak berasal dari tim didanai, dan peserta PIMNAS bisa berasal dari keduanya.'),
       el('div', { class: 'kartu-baris', id: 'kartu-hasil' },
         hasil.map((h) => kartu(h.label, h.nilai, h.nilai === null ? 'PDF pengumuman belum diunggah' : h.dana ? rp(h.dana) : null,
-          { ikon: h.kunci === 'pimnas' ? 'pimnas' : 'dana', kelas: h.kunci === 'pimnas' && h.nilai !== null ? 'emas' : '' })))),
+          { ikon: h.kunci === 'pimnas' ? 'pimnas' : 'dana', kelas: h.kunci === 'pimnas' && h.nilai > 0 ? 'emas' : '' })))),
     bagian('Funnel lengkap Liga PKM', 'ringkasan', grafik(opsi, { namaUnduh: 'funnel-liga-pkm', label: 'Funnel tahap Liga PKM', tinggi: 360 })),
     hasil.some((h) => h.nilai !== null) ? grafik({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },

@@ -498,3 +498,20 @@ test('semua halaman: judul halaman h1 + penjelas; tanpa panah di tautan ajakan',
   }
   kosongkan();
 });
+import { tahapPerjalanan as tp2 } from '../js/ui/turunan.js';
+test('perjalanan: PDF yang belum diunggah tidak ditampilkan sebagai 0; emas hanya bila PIMNAS > 0', async () => {
+  kosongkan();
+  prosesPdf('p.pdf', fp.pendanaan);
+  const t = tp2(ambil());
+  benar(t[3].ket.includes('insentif belum diunggah'), t[3].ket);
+  benar(!t[4].puncak, 'PIMNAS belum ada: bukan emas');
+  kosongkan();
+});
+test('fokus keyboard: cincin fokus kontras >= 3:1 terhadap putih dan latar langit', async () => {
+  const css = await (await fetch('../css/app.css')).text();
+  const m = css.match(/:focus-visible\s*\{[^}]*outline:\s*\d+px\s+solid\s+([^;\s]+)/);
+  const warna = { 'var(--zirah)': '#0C2D5E', 'var(--kesatria)': '#1F5FBF', 'var(--emas)': '#C99A2E' }[m[1]] || m[1];
+  const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const rasio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  benar(rasio(warna, '#FFFFFF') >= 3 && rasio(warna, '#EDF2F9') >= 3, `warna fokus ${warna}`);
+});

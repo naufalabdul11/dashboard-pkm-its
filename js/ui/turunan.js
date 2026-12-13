@@ -113,7 +113,8 @@ export function tahapPerjalanan(s) {
     { nama: 'Pendaftar Liga', angka: f.bersih ?? null, ket: f.bersih == null ? BELUM : 'setelah pembersihan' },
     { nama: 'Nilai ≥ 300', angka: f.minimal300 ?? null, ket: f.minimal300 == null ? BELUM : f.bernilai ? `${pct(f.minimal300, f.bernilai)} dari yang dinilai` : 'belum ada yang dinilai' },
     { nama: 'Akun Simbelmawa', angka: f.akun ?? null, ket: f.akun == null ? BELUM : f.bersih ? `${pct(f.akun, f.bersih)} dari pendaftar` : 'dari Simbelmawa' },
-    { nama: 'Didanai + insentif', angka: dana, ket: dana === null ? BELUM : `${h.didanai ?? 0} pendanaan, ${h.insentif ?? 0} insentif` },
-    { nama: 'PIMNAS', angka: h.pimnas ?? null, ket: h.pimnas == null ? BELUM : pr?.peringkat ? `peringkat ${pr.peringkat} nasional (pendanaan)` : 'peserta PIMNAS', puncak: true },
+    { nama: 'Didanai + insentif', angka: dana, ket: dana === null ? BELUM : [h.didanai === null ? 'pendanaan belum diunggah' : `${h.didanai} pendanaan`,
+      h.insentif === null ? 'insentif belum diunggah' : `${h.insentif} insentif`].join(', ') },
+    { nama: 'PIMNAS', angka: h.pimnas ?? null, ket: h.pimnas == null ? BELUM : pr?.peringkat ? `peringkat ${pr.peringkat} nasional (pendanaan)` : 'peserta PIMNAS', puncak: (h.pimnas ?? 0) > 0 },
   ];
 }

@@ -29,7 +29,7 @@
         if (d?.querySelector('#isi .judul-halaman') && d.querySelector('#spanduk-contoh:not([hidden])')) {
           await tunggu(1500);
           const lebarDok = d.documentElement.scrollWidth;
-          const lebarLayar = f.contentWindow.innerWidth;
+          const lebarLayar = d.documentElement.clientWidth; // tanpa bilah gulir
           ok = lebarDok <= lebarLayar;
           pesan = `lebar dokumen ${lebarDok} px, layar ${lebarLayar} px`;
           break;
