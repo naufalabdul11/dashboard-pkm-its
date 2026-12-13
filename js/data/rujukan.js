@@ -33,13 +33,17 @@ export const RUJUKAN = [
     "departemen": "Biologi",
     "fakultas": "SCIENTICS",
     "hmd": "HIMABITS",
-    "alias": []
+    "alias": [
+      "S1 Bioteknologi"
+    ]
   },
   {
     "departemen": "Statistika",
     "fakultas": "SCIENTICS",
     "hmd": "HIMASTA",
-    "alias": []
+    "alias": [
+      "S1 Sains Data"
+    ]
   },
   {
     "departemen": "Teknik Elektro",
@@ -69,13 +73,18 @@ export const RUJUKAN = [
     "departemen": "Teknik Informatika",
     "fakultas": "ELECTICS",
     "hmd": "HMTC",
-    "alias": []
+    "alias": [
+      "S1 Rekayasa Perangkat Lunak",
+      "S1 Rekayasa Kecerdasan Artifisial"
+    ]
   },
   {
     "departemen": "Sistem Informasi",
     "fakultas": "ELECTICS",
     "hmd": "HMSI",
-    "alias": []
+    "alias": [
+      "S1 Inovasi Digital"
+    ]
   },
   {
     "departemen": "Teknologi Informasi",
@@ -117,13 +126,17 @@ export const RUJUKAN = [
     "departemen": "Manajemen Bisnis",
     "fakultas": "CREABIZ",
     "hmd": "BMSA",
-    "alias": []
+    "alias": [
+      "S1 Bisnis Digital"
+    ]
   },
   {
     "departemen": "Studi Pembangunan",
     "fakultas": "CREABIZ",
     "hmd": "HIMADEV",
-    "alias": []
+    "alias": [
+      "S1 Sains Komunikasi"
+    ]
   },
   {
     "departemen": "Desain Produk",
@@ -149,7 +162,9 @@ export const RUJUKAN = [
     "departemen": "Teknik Mesin",
     "fakultas": "INDSYS",
     "hmd": "HMM",
-    "alias": []
+    "alias": [
+      "S1 Rekayasa Keselamatan Proses"
+    ]
   },
   {
     "departemen": "Teknik Fisika",
@@ -195,7 +210,9 @@ export const RUJUKAN = [
     "departemen": "Teknik Geomatika",
     "fakultas": "CIVPLAN",
     "hmd": "HIMAGE",
-    "alias": []
+    "alias": [
+      "S1 Teknik Pertambangan"
+    ]
   },
   {
     "departemen": "Teknik Lingkungan",
@@ -235,7 +252,9 @@ export const RUJUKAN = [
     "departemen": "Statistika Bisnis",
     "fakultas": "VOCATION",
     "hmd": "HIMADATA",
-    "alias": []
+    "alias": [
+      "S.Tr. Analitika Logistik Terapan"
+    ]
   },
   {
     "departemen": "Teknik Mesin Industri",

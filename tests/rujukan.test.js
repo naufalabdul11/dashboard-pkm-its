@@ -51,3 +51,9 @@ test('fakultas: nama lengkap + julukan; FKK menjadi MEDICS', () => {
   benar(RUJ6.some((r) => r.fakultas === 'MEDICS'));
   sama([...new Set(RUJ6.map((r) => r.fakultas))].filter((f) => namaFakultas(f) === f), []);
 });
+import { departemenDariNrp as dariNrp7 } from '../js/core/rujukan.js';
+test('prodi baru (2023-2025) terpetakan ke departemen induk menurut situs resmi ITS', () => {
+  const peta = { '2058': 'Statistika Bisnis', '5051': 'Sistem Informasi', '5052': 'Statistika', '5053': 'Teknik Informatika', '5054': 'Teknik Informatika',
+    '5056': 'Manajemen Bisnis', '5057': 'Teknik Mesin', '5059': 'Studi Pembangunan', '5060': 'Biologi', '5061': 'Teknik Geomatika' };
+  sama(Object.fromEntries(Object.keys(peta).map((k) => [k, dariNrp7(`${k}249001`)?.departemen ?? null])), peta);
+});

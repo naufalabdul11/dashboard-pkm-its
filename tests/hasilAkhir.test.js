@@ -57,7 +57,7 @@ import { rincianHasil } from '../js/core/agregasi.js';
 test('rincianHasil: departemen dari NIM ketua di PDF, cadangan dari tim Liga, sisanya Tidak dikenal', () => {
   const perId = new Map([['a', { departemen: 'Dept Liga', fakultas: 'Fak Liga' }]]);
   const hasil = {
-    didanai: { cocok: [{ item: { nim: '5009229001' }, tim: { id: 'a' } }, { item: { nim: '5052229001' }, tim: { id: 'a' } }], takCocok: [{ nim: '' }] },
+    didanai: { cocok: [{ item: { nim: '5009229001' }, tim: { id: 'a' } }, { item: { nim: '9952229001' }, tim: { id: 'a' } }], takCocok: [{ nim: '' }] },
     insentif: { cocok: [], takCocok: [{ nim: '5009239002' }] },
     pimnas: null,
   };

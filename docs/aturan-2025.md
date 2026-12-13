@@ -55,6 +55,24 @@ dan ketuanya juga sama — pendaftaran ganda yang terlewat saat olahan manual.
 
 2025 (tim bersih): Teknik Biomedik 30, Teknologi Kedokteran 43, Kedokteran 23; dicocokkan dengan skrip Python independen.
 
+Prodi baru 2023–2025 dipetakan ke departemen induk menurut situs resmi ITS (dicek 13 Des 2026):
+
+| Kode NRP | Prodi | Departemen induk |
+|---|---|---|
+| 2058 | S.Tr. Analitika Logistik Terapan | Statistika Bisnis (Vokasi) |
+| 5051 | S1 Inovasi Digital | Sistem Informasi |
+| 5052 | S1 Sains Data | Statistika |
+| 5053 | S1 Rekayasa Perangkat Lunak | Teknik Informatika |
+| 5054 | S1 Rekayasa Kecerdasan Artifisial | Teknik Informatika |
+| 5056 | S1 Bisnis Digital | Manajemen Bisnis |
+| 5057 | S1 Rekayasa Keselamatan Proses | Teknik Mesin (host) |
+| 5059 | S1 Sains Komunikasi | Studi Pembangunan |
+| 5060 | S1 Bioteknologi | Biologi |
+| 5061 | S1 Teknik Pertambangan | Teknik Geomatika |
+
+Data Tim ringkas 2025: 24 tim bersih tidak memiliki baris ketua sama sekali di ekspor SIM, sehingga departemennya tetap
+"Tidak dikenal".
+
 ## (d) Selisih dengan angka 2025 yang pernah dilaporkan
 
 Angka lama 2.183 bernilai dan 1.531 ≥300 tidak dapat direproduksi dari file mana pun di folder

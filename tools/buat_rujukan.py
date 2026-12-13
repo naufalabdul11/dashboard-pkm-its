@@ -41,6 +41,16 @@ ALIAS_PRODI = {
                                    "S.Tr. Teknologi Rekayasa Kontruksi Bangunan Air"],
     "Teknik Sistem dan Industri": ["S1 Teknik Industri"],
     "Kimia": ["S1 Sains Analitik dan Instrumentasi Kimia"],
+    # prodi baru 2023-2025, departemen induk menurut situs resmi ITS (dicek 13 Des 2026)
+    "Statistika Bisnis": ["S.Tr. Analitika Logistik Terapan"],
+    "Sistem Informasi": ["S1 Inovasi Digital"],
+    "Statistika": ["S1 Sains Data"],
+    "Teknik Informatika": ["S1 Rekayasa Perangkat Lunak", "S1 Rekayasa Kecerdasan Artifisial"],
+    "Manajemen Bisnis": ["S1 Bisnis Digital"],
+    "Teknik Mesin": ["S1 Rekayasa Keselamatan Proses"],
+    "Studi Pembangunan": ["S1 Sains Komunikasi"],
+    "Biologi": ["S1 Bioteknologi"],
+    "Teknik Geomatika": ["S1 Teknik Pertambangan"],
 }
 
 
