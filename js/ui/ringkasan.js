@@ -1,20 +1,44 @@
 // Halaman Ringkasan: kartu angka utama dan funnel.
 import { ambil } from '../state.js';
 import { hitungFunnel, hasilAkhir } from '../core/agregasi.js';
-import { el, kartu, grafik, ajakan, isi } from './komponen.js';
-import { turunan, timReview, akunSimbelmawa } from './turunan.js';
+import { el, kartu, grafik, ajakan, isi, bagian, judulHalaman, WARNA } from './komponen.js';
+import { turunan, timReview, akunSimbelmawa, tahapPerjalanan, tahunDataset } from './turunan.js';
+import { ikon } from './ikon.js';
 import { cetakRingkasan } from './cetak.js';
 import { muatContoh } from './contoh.js';
 
-const BIRU = ['#013880', '#1d6fd1', '#3d8fe6', '#f2b705', '#0a7a6f', '#0b5e57'];
+const BIRU = [WARNA.zirah, WARNA.kesatria, '#3D78D0', WARNA.kesatriaMuda, '#5A8BD6', WARNA.zirah];
 const rp = (n) => `Rp${n.toLocaleString('id-ID')}`;
-const ABU = '#cfd6e3';
+const ABU = WARNA.garis;
+const NS = 'http://www.w3.org/2000/svg';
+
+/** Perisai tahap (bentuk perisai lambang KSN). */
+function perisai() {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 46 56'); svg.setAttribute('class', 'perisai'); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M23 2 4 9v15c0 14 8.5 25 19 30 10.5-5 19-16 19-30V9z');
+  svg.append(p);
+  return svg;
+}
+
+/** Pita "Perjalanan PKM": lima perisai, garis terisi sampai tahap terakhir yang datanya ada. */
+function pitaPerjalanan(s) {
+  const t = tahapPerjalanan(s);
+  const terakhir = t.reduce((n, x, i) => (x.angka !== null ? i : n), -1);
+  const isiJalur = el('span', { class: 'isi-jalur', 'aria-hidden': 'true' });
+  isiJalur.style.width = `${terakhir <= 0 ? 0 : (terakhir / (t.length - 1)) * 80}%`;
+  return el('section', { class: 'perjalanan', 'aria-label': `Perjalanan PKM ${tahunDataset(s)}` },
+    el('h2', {}, `Perjalanan PKM ${tahunDataset(s)}`),
+    el('div', { class: 'jalur' }, isiJalur, t.map((x) => el('div', { class: `tahap${x.angka === null ? ' belum' : ''}${x.puncak ? ' puncak' : ''}` },
+      perisai(), el('div', { class: 'angka' }, x.angka === null ? '—' : x.angka.toLocaleString('id-ID')),
+      el('div', { class: 'nama' }, x.nama), el('div', { class: 'ket' }, x.ket)))));
+}
 const fmt = (n) => n.toLocaleString('id-ID');
 
 export function render(wadah) {
   const s = ambil();
   if (!s.dataTim && !s.calonAkun && !s.pendanaan && !s.insentif && !s.pimnas && !s.simbelmawa) {
-    isi(wadah, el('h2', {}, 'Ringkasan'),
+    isi(wadah, judulHalaman('Ringkasan', 'Dari pendaftar Liga PKM ITS sampai peserta PIMNAS.'),
       ajakan('Mulai dengan mengunggah Data Tim dari SIM Puspresnas. Semua pengolahan terjadi di browser Anda.', '#unggah', 'Buka halaman Unggah Data →'),
       el('p', { class: 'catatan' }, 'Ingin melihat contohnya dulu? Muat data sintetis (nama, NRP, dan judul buatan):'),
       el('button', { id: 'tombol-contoh', class: 'tombol', type: 'button',
@@ -51,29 +75,30 @@ export function render(wadah) {
     series: [{ type: 'funnel', sort: 'none', min: 0, max: maks, minSize: '18%', gap: 4, left: '10%', width: '80%',
       label: { position: 'inside', fontSize: 14, fontWeight: 600 }, data }],
   };
+  const tombolCetak = el('button', { id: 'tombol-cetak', class: 'tombol garis', type: 'button', title: 'Dibuka di dialog cetak: pilih "Simpan sebagai PDF"', onclick: () => cetakRingkasan(ambil()) },
+    ikon('cetak'), 'Unduh ringkasan PDF');
   isi(wadah,
-    el('div', { class: 'judul-aksi' }, el('h2', {}, 'Ringkasan'),
-      el('button', { id: 'tombol-cetak', class: 'tombol', type: 'button', onclick: () => cetakRingkasan(ambil()) }, 'Unduh ringkasan PDF')),
-    el('p', { class: 'catatan' }, 'Ringkasan PDF dibuka di dialog cetak: pilih "Simpan sebagai PDF" sebagai printer.'),
+    judulHalaman(`Ringkasan PKM ${tahunDataset(s)}`, 'Dari pendaftar Liga PKM ITS sampai peserta PIMNAS.', tombolCetak),
+    pitaPerjalanan(s),
     el('div', { class: 'kartu-baris' },
-      kartu('Pendaftar', pendaftar, s.dataTim ? `Ekspor: ${s.dataTim.berkas}` : 'Data Tim belum diunggah'),
-      kartu('Setelah pembersihan', bersih, s.dataTim ? `${fmt(pendaftar - bersih)} entri dibuang` : null),
-      kartu('Bernilai', bernilai, bernilai === null ? tanpaReview : 'Nilai rata-rata > 0'),
-      kartu('Nilai ≥ 300', min300, min300 === null ? tanpaReview : persen === null ? 'Belum ada tim yang bernilai' : `${persen.toLocaleString('id-ID')}% dari yang bernilai`),
+      kartu('Pendaftar', pendaftar, s.dataTim ? `Ekspor: ${s.dataTim.berkas}` : 'Data Tim belum diunggah', { ikon: 'orang' }),
+      kartu('Setelah pembersihan', bersih, s.dataTim ? `${fmt(pendaftar - bersih)} entri dibuang` : null, { ikon: 'saring' }),
+      kartu('Bernilai', bernilai, bernilai === null ? tanpaReview : 'Nilai rata-rata > 0', { ikon: 'nilai' }),
+      kartu('Nilai ≥ 300', min300, min300 === null ? tanpaReview : persen === null ? 'Belum ada tim yang bernilai' : `${persen.toLocaleString('id-ID')}% dari yang bernilai`, { ikon: 'liga' }),
       kartu('Calon akun Simbelmawa', calon, calon === null ? 'Pengumuman calon akun belum diunggah'
-        : cocok ? `${fmt(cocok.cocok.length)} cocok dengan Data Tim` : 'Unggah Data Tim untuk mencocokkan'),
-      kartu('Akun Simbelmawa', akun, akun === null ? 'Tempel daftar usulan dari Simbelmawa' : 'Tim terdaftar, dari tempelan Simbelmawa')),
-    el('h3', {}, 'Funnel Liga PKM'),
-    grafik(opsi, { namaUnduh: 'funnel-liga-pkm', label: 'Funnel tahap Liga PKM', tinggi: 380 }),
-    el('h3', {}, 'Hasil akhir'),
-    el('p', { class: 'catatan' }, 'Didanai, insentif, dan PIMNAS ditampilkan terpisah dari funnel: insentif tidak berasal dari tim didanai, dan peserta PIMNAS bisa berasal dari keduanya.'),
-    el('div', { class: 'kartu-baris', id: 'kartu-hasil' },
-      hasil.map((h) => kartu(h.label, h.nilai, h.nilai === null ? 'PDF pengumuman belum diunggah' : h.dana ? rp(h.dana) : null))),
+        : cocok ? `${fmt(cocok.cocok.length)} cocok dengan Data Tim` : 'Unggah Data Tim untuk mencocokkan', { ikon: 'review' }),
+      kartu('Akun Simbelmawa', akun, akun === null ? 'Tempel daftar usulan dari Simbelmawa' : 'Tim terdaftar di Simbelmawa', { ikon: 'simbel' })),
+    bagian('Hasil akhir', 'pimnas',
+      el('p', { class: 'catatan' }, 'Didanai, insentif, dan PIMNAS ditampilkan terpisah: insentif tidak berasal dari tim didanai, dan peserta PIMNAS bisa berasal dari keduanya.'),
+      el('div', { class: 'kartu-baris', id: 'kartu-hasil' },
+        hasil.map((h) => kartu(h.label, h.nilai, h.nilai === null ? 'PDF pengumuman belum diunggah' : h.dana ? rp(h.dana) : null,
+          { ikon: h.kunci === 'pimnas' ? 'pimnas' : 'dana', kelas: h.kunci === 'pimnas' && h.nilai !== null ? 'emas' : '' })))),
+    bagian('Funnel lengkap Liga PKM', 'ringkasan', grafik(opsi, { namaUnduh: 'funnel-liga-pkm', label: 'Funnel tahap Liga PKM', tinggi: 360 })),
     hasil.some((h) => h.nilai !== null) ? grafik({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       grid: { left: 8, right: 24, top: 16, bottom: 8, containLabel: true },
       xAxis: { type: 'category', data: hasil.map((h) => h.label) },
       yAxis: { type: 'value', minInterval: 1 },
-      series: [{ type: 'bar', data: hasil.map((h, i) => ({ value: h.nilai ?? 0, itemStyle: { color: ['#013880', '#0a7a6f', '#f2b705'][i] } })), label: { show: true, position: 'top' } }],
+      series: [{ type: 'bar', data: hasil.map((h, i) => ({ value: h.nilai ?? 0, itemStyle: { color: [WARNA.kesatria, WARNA.zirah, WARNA.emas][i] } })), label: { show: true, position: 'top' } }],
     }, { namaUnduh: 'hasil-akhir-pkm', label: 'Grafik hasil akhir', tinggi: 300 }) : null);
 }

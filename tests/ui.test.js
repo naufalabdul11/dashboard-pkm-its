@@ -475,3 +475,15 @@ test('grafik: palet token KSN dan huruf dashboard; emas tidak di urutan awal', (
   sama([o.color[0], o.color.slice(0, 3).includes(WARNA.emas), o.textStyle.fontFamily.includes('Plus Jakarta Sans')], [WARNA.kesatria, false, true]);
   sama(opsiGrafik({ color: ['#000'] }).color, ['#000']);
 });
+test('ringkasan: pita perjalanan dengan 5 perisai; garis terisi sampai tahap terakhir yang ada', async () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  const d = await gambar('../js/ui/ringkasan.js');
+  const p = d.querySelector('.perjalanan');
+  sama(p.querySelectorAll('.tahap').length, 5);
+  sama(p.querySelectorAll('.tahap.belum').length, 4);
+  sama(p.querySelector('.isi-jalur').style.width, '0%');
+  benar(d.querySelector('h1').textContent.startsWith('Ringkasan'));
+  d.remove();
+  kosongkan();
+});

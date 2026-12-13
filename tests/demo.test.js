@@ -88,3 +88,19 @@ test('muatContoh: data asli yang sudah dimuat tidak diganti bila pengguna membat
   sama(ambil().dataTim.mentah.length, 11);
   kosongkan();
 });
+import { tahapPerjalanan } from '../js/ui/turunan.js';
+import { prosesWorkbook as pw10 } from '../js/ui/unggah.js';
+import { dataTim as dt10 } from './fixtures/dataTim.js';
+test('perjalanan PKM: lima tahap dari data contoh; tahap tanpa data "belum diunggah"; puncak = PIMNAS', async () => {
+  kosongkan();
+  await muatContoh({ tanpaKonfirmasi: true });
+  const t = tahapPerjalanan(ambil());
+  sama(t.map((x) => x.angka), [600, 490, 149, 31, 7]);
+  sama(t.map((x) => !!x.puncak), [false, false, false, false, true]);
+  kosongkan();
+  pw10('t.xlsx', { 'Data Tim': dt10 });
+  const u = tahapPerjalanan(ambil());
+  sama(u.map((x) => x.angka), [8, null, null, null, null]);
+  benar(u.slice(1).every((x) => x.ket === 'belum diunggah'));
+  kosongkan();
+});
