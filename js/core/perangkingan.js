@@ -27,7 +27,7 @@ export function parsePerangkingan(baris) {
     const nilaiRata = parseAngka(sel(r, 'Nilai Rata-rata'));
     tim.push({
       id, judul: teks(r, 'Judul'), bidang: normBidang(teks(r, 'Bidang')), bidangAsli: teks(r, 'Bidang'),
-      statusUpload: nilaiRata > 0 ? 'SUDAH' : null,
+      statusUpload: 'SUDAH', // ekspor ini diambil dari tahap pelatihan "Upload Proposal"
       anggota: ketua.nrp || ketua.nama ? [ketua] : [], ketua: ketua.nrp || ketua.nama ? ketua : null,
       pembimbing: teks(r, 'Pembimbing Utama') ? { nidn: teks(r, 'NIDN Pembimbing'), nama: teks(r, 'Pembimbing Utama'), departemen: teks(r, 'Departemen Pembimbing') } : null,
       reviewDosen, reviewKsn: [], nilaiRata,

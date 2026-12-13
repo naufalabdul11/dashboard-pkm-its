@@ -119,3 +119,12 @@ test('terbanyakPerSkema: catatan tidak digandakan per skema', () => {
   const r = terbanyakPerSkema(B);
   sama(Object.values(r).flatMap((x) => x.pengecualian).length, 1);
 });
+test('terprogresif: catatan bila anggota tim Liga hanya diketahui ketuanya', () => {
+  const B = dasar();
+  B.timLiga = [{ hmd: 'HIMKA' }];
+  B.akun = [{ hmd: 'HIMKA', nilai: 1 }];
+  B.mhsLiga = { HIMKA: 1 };
+  B.anggotaTerbatas = 1;
+  B.dataHmd = { HIMKA: { mahasiswa: 100, pengurus: 10, pengurusIkut: 1, database: true, poin1: 1, poin2: 1 } };
+  benar(terprogresif(B).pengecualian.some((p) => /ketua/.test(p)));
+});

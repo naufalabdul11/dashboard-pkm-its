@@ -22,10 +22,12 @@ export function parseDataTimRingkas(baris) {
   const pembimbing = new Map();
   const takDikenal = new Map();
   let cur = null;
+  let ganda = 0;
   for (const r of baris.slice(iH + 2)) {
     if (!r || r.every((c) => normTeks(c) === '')) continue;
     const id = teks(r, 'ID Tim');
     const mhs = { nrp: teks(r, 'Mahasiswa', 'NRP').replace(/\.0$/, ''), nama: teks(r, 'Mahasiswa', 'Nama'), departemen: teks(r, 'Mahasiswa', 'Departemen') };
+    if (id && anggota.has(id)) { ganda++; cur = null; continue; }
     if (id) {
       const bidangAsli = teks(r, 'Bidang');
       const bidang = normBidang(bidangAsli);
@@ -39,6 +41,7 @@ export function parseDataTimRingkas(baris) {
     if (cur && (mhs.nrp || mhs.nama)) anggota.get(cur.id).push(mhs); // baris lanjutan (bila ada) = anggota lain
   }
   const peringatan = [...takDikenal].map(([nama, n]) => `Bidang tidak dikenal: "${nama || '(kosong)'}" (${n} tim) — dimasukkan ke "Tidak dikenal".`);
+  if (ganda) peringatan.push(`${ganda} ID Tim muncul lebih dari sekali; baris pertama yang dipakai.`);
   if (tim.length > BATAS_SATU_TAHUN) {
     peringatan.push(`File berisi ${tim.length.toLocaleString('id-ID')} tim — kemungkinan semua tahun. Di SIM Puspresnas, pilih Filter Kompetisi tahun yang diinginkan sebelum "Unduh Data Tim".`);
   }

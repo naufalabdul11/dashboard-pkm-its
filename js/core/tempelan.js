@@ -8,6 +8,9 @@ const LABEL = ['No.', 'No', 'Pengusul', 'Judul', 'Isian identitas', 'Bidang', 'S
   'Usulan', 'Isian Identitas', 'Unggah Proposal', 'Validasi Dosen', 'Validasi Pimpinan', 'Pendanaan', 'Persentase Capaian', 'Sisa Dana',
   'Waktu Kegiatan (menit)', 'Keanggotaan', 'Kehadiran', 'Pendamping'].map((s) => s.toLowerCase());
 export const TANDA_ADA = '✓';
+export const TANDA_IKON_LAIN = '?';
+const IKON_CENTANG = /fa-check-circle|fa-circle-check|fa-check\b/;
+const IKON_ABAIKAN = /fa-file-pdf|fa-ellipsis|fa-download|fa-eye/;
 const BLOK = new Set(['DIV', 'P', 'LI', 'UL', 'OL', 'SECTION', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR']);
 
 const rapi = (s) => s.split('\n').map((x) => x.replace(/[ \t ]+/g, ' ').trim()).filter(Boolean).join('\n');
@@ -27,7 +30,13 @@ function teksSel(el) {
     if (n.nodeType !== 1) return;
     if (n.tagName === 'BR') { s += '\n'; return; }
     // status berupa ikon (Pelaporan Kegiatan): centang = ada
-    if (n.tagName.toLowerCase() === 'svg') { if (/fa-check-circle/.test(n.getAttribute('class') || '')) s += TANDA_ADA; return; }
+    const tag = n.tagName.toLowerCase();
+    if (tag === 'svg' || (tag === 'i' && /\bfa/.test(n.getAttribute('class') || ''))) {
+      const kelas = n.getAttribute('class') || '';
+      if (IKON_CENTANG.test(kelas)) s += TANDA_ADA;
+      else if (!IKON_ABAIKAN.test(kelas)) s += TANDA_IKON_LAIN; // ikon lain: status tidak bisa dipastikan
+      return;
+    }
     if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
     const blok = BLOK.has(n.tagName);
     if (blok) s += '\n';

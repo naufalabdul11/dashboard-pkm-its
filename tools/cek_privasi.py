@@ -83,7 +83,13 @@ def kumpulkan_asli(cfg):
     akar = Path(cfg["folder_asli"])
     berkas = sorted(list(akar.rglob("*.xlsx")) + list(akar.rglob("*.xlsm")) + list(akar.rglob("*.csv")))
     # ekspor asli lain yang terdaftar untuk rekonsiliasi lokal (mis. unduhan SIM terbaru di Downloads)
-    berkas += [Path(v) for v in cfg.get("berkas_asli", {}).values() if str(v).lower().endswith((".xlsx", ".csv")) and Path(v).exists()]
+    for kunci, v in cfg.get("berkas_asli", {}).items():
+        if not str(v).lower().endswith((".xlsx", ".csv")):
+            continue
+        if os.path.exists(jalur(v)):
+            berkas.append(Path(v))
+        else:
+            print(f"PERINGATAN: berkas_asli '{kunci}' tidak ditemukan dan TIDAK ikut diperiksa.")
     tak_terbaca = [f.name for f in akar.rglob("*") if f.suffix.lower() in (".xls", ".xlsb", ".ods")]
     for f in berkas:
         try:

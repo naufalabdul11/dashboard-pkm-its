@@ -113,6 +113,7 @@ export function terkontributif(B) {
 /** 5. HMD Terprogresif: Σ bobot × capaian (0–1), bobot 15/20/20/10/10/25. */
 export function terprogresif(B) {
   const pengecualian = [];
+  if (B.anggotaTerbatas) pengecualian.push(`${B.anggotaTerbatas} tim Liga hanya diketahui ketuanya (tanpa Laporan Review): poin 4 (mahasiswa ikut Liga) terhitung lebih kecil. Unggah Laporan Review untuk anggota lengkap.`);
   const liga = hitungPer(B.timLiga, (t) => t.hmd);
   const akun = hitungPer(B.akun, (t) => t.hmd);
   const baris = [];
@@ -199,6 +200,7 @@ export function bahanPenghargaan(s, d, opsi = {}) {
     hmd: [...new Set(RUJUKAN.map((r) => r.hmd))],
     timLiga: (d.tim || []).map((t) => ({ hmd: t.hmd, bidang: t.bidang, nilai: nilaiLiga(t) })),
     mhsLiga, akun, sumberAkun,
+    anggotaTerbatas: (d.tim || []).filter((t) => (t.anggota ?? t.review?.anggota ?? []).length === 1).length,
     didanai: dariPdf(d.hasil?.didanai), insentif: dariPdf(d.hasil?.insentif),
     dataHmd: s.dataHmd?.hmd ?? null,
   };

@@ -35,6 +35,7 @@ export function prosesTempelan({ html, teks } = {}, opsi = {}) {
   const jenis = kenaliTempelan(tabel);
   if (!jenis) return { jenis: null, jumlah: 0, peringatan: ['Teks yang ditempel bukan tabel Simbelmawa (daftar usulan, rekap tahapan, pelaksanaan, pelaporan, atau registrasi PIMNAS).'] };
   const n = normalkanBaris(jenis, tabel);
+  if (n.tolak) return { jenis: null, jumlah: 0, peringatan: [n.tolak] };
   if (!n.baris.length) return { jenis: null, jumlah: 0, peringatan: ['Tabel Simbelmawa dikenali, tetapi tidak ada baris tim yang terbaca. Coba salin ulang barisnya.'] };
   const lama = { usulan: [], pelaporan: [], rekapTahapan: [], pelaksanaan: [], pimnas: [], ...(ambil().simbelmawa || {}) };
   setel('simbelmawa', { ...lama, [jenis]: gabungTempelan(lama[jenis], n.baris) });

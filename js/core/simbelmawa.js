@@ -39,7 +39,12 @@ const PETA2 = {
   pimnas: { usulan: 'usulan', bidang: 'bidang', dana: 'pendanaan', keanggotaan: 'keanggotaan', kehadiran: 'kehadiran', pendamping: 'pendamping' },
 };
 const bulat = (s) => { const d = String(s ?? '').replace(/[^\d]/g, ''); return d ? Number(d) : null; };
-const adaTanda = (s) => /✓/.test(String(s ?? ''));
+// "87,5" -> 87.5 (koma desimal); "100" -> 100
+const desimal = (s) => { const t = String(s ?? '').trim().replace(/\./g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
+// "Rp7.800.000" / "-Rp1.500" -> rupiah bertanda
+const uang = (s) => { const n = bulat(s); return n === null ? null : (/-/.test(String(s)) ? -n : n); };
+// status ikon: centang = true; ikon lain tanpa centang = null (tidak diketahui); kosong = false
+const adaTanda = (s) => (/✓/.test(String(s ?? '')) ? true : /\?/.test(String(s ?? '')) ? null : false);
 
 /** Baris tabel Simbelmawa 2026 (Rekap Tahapan, Pelaksanaan, Pelaporan berikon, Registrasi PIMNAS). */
 function normalkanBaris2(jenis, tabel) {
@@ -67,15 +72,19 @@ function normalkanBaris2(jenis, tabel) {
     const p = pengusul(sel(b, 'pengusul'));
     const [judul, ...lain] = String(sel(b, 'judul')).split('\n').map(normTeks).filter(Boolean);
     if (!p.nim && !judul) continue;
-    const dasar = { ...p, judul: judul || '', pendamping: normTeks(lain.join(' ').replace(/^Pendamping:\s*/i, '')), bidang: normBidang(sel(b, 'bidang')), dana: bulat(sel(b, 'dana')) };
+    const dasar = { ...p, judul: judul || '', pendamping: normTeks(lain.join(' ').replace(/^Pendamping:\s*/i, '')), bidang: normBidang(sel(b, 'bidang')), dana: uang(sel(b, 'dana')) };
     if (jenis === 'pelaksanaan') {
-      baris.push({ ...dasar, capaian: bulat(sel(b, 'capaian')), sisaDana: bulat(sel(b, 'sisaDana')), waktuMenit: bulat(sel(b, 'waktu')) });
+      baris.push({ ...dasar, capaian: desimal(sel(b, 'capaian')), sisaDana: uang(sel(b, 'sisaDana')), waktuMenit: bulat(sel(b, 'waktu')) });
     } else {
       baris.push({ ...dasar, kemajuan: adaTanda(sel(b, 'kemajuan')), akhir: adaTanda(sel(b, 'akhir')) });
     }
   }
   if (jenis === 'pelaporan' && tabel.sumber === 'teks') {
-    peringatan.push('Status laporan di Simbelmawa berupa ikon centang yang hilang saat disalin sebagai teks biasa. Tempel ulang langsung dari tabel di browser (format HTML) supaya status terbaca.');
+    // ikon status hilang di teks biasa: jangan simpan apa pun (akan terbaca "Belum" semua dan menimpa data yang benar)
+    return { baris: [], peringatan: [], tolak: 'Status laporan di Simbelmawa berupa ikon centang yang hilang saat disalin sebagai teks biasa. Tempel ulang langsung dari tabel di browser (format HTML) supaya status terbaca; data sebelumnya tidak diubah.' };
+  }
+  if (jenis === 'pelaporan' && baris.some((x) => x.kemajuan === null || x.akhir === null)) {
+    peringatan.push('Sebagian status laporan berupa ikon yang tidak dikenali dan dicatat "tidak diketahui". Laporkan ke pengelola dashboard bila tampilan Simbelmawa berubah.');
   }
   return { baris, peringatan };
 }

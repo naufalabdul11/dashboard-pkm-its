@@ -57,3 +57,9 @@ test('unggah: isian tahun dataset mengubah state; halaman Penghargaan memakai ta
   d.remove();
   kosongkan();
 });
+test('ringkas: ID ganda diperingatkan dan tidak menggandakan tim', () => {
+  const r = [...fx.ringkas, fx.ringkas[2]];
+  const p = parseDataTimRingkas(r);
+  sama(p.tim.length, 4);
+  benar(p.peringatan.some((x) => /lebih dari sekali/.test(x)));
+});

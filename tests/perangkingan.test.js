@@ -39,3 +39,6 @@ test('perangkingan tanpa Laporan Review: funnel bernilai dan >=300 terisi', () =
   sama([f.bernilai, f.minimal300], [2, 2]);
   kosongkan();
 });
+test('perangkingan: semua baris dianggap sudah mengunggah (ekspor tahap Upload Proposal)', () => {
+  sama(parsePerangkingan(perangkingan).tim.map((t) => t.statusUpload), ['SUDAH', 'SUDAH', 'SUDAH']);
+});

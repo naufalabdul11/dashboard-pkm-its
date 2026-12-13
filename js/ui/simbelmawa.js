@@ -94,14 +94,14 @@ export function render(wadah) {
 
   if (pelaporan.length && pelaporan.some((l) => 'kemajuan' in l)) {
     const p = ringkasPelaporan(pelaporan);
-    const ya = (b) => (b ? 'Ada' : 'Belum');
+    const ya = (b) => (b === null ? 'Tidak diketahui' : b ? 'Ada' : 'Belum');
     bagian.push(
       el('h3', {}, 'Pelaporan'),
       el('div', { class: 'kartu-baris' }, kartu('Tim', p.total), kartu('Laporan kemajuan', p.kemajuan), kartu('Laporan akhir', p.akhir), kartu('Belum laporan akhir', p.belum)),
       el('h3', {}, 'Laporan belum lengkap'),
       el('div', { id: 'tabel-pelaporan-belum' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' },
         { kunci: 'departemen', label: 'Departemen' }, { kunci: 'kemajuanT', label: 'Laporan kemajuan' }, { kunci: 'akhirT', label: 'Laporan akhir' }],
-      pelaporan.filter((l) => !l.kemajuan || !l.akhir).map((l) => ({ ...l, bidang: NAMA_BIDANG[l.bidang] || TIDAK_DIKENAL, departemen: departemen(l), kemajuanT: ya(l.kemajuan), akhirT: ya(l.akhir) })),
+      pelaporan.filter((l) => l.kemajuan !== true || l.akhir !== true).map((l) => ({ ...l, bidang: NAMA_BIDANG[l.bidang] || TIDAK_DIKENAL, departemen: departemen(l), kemajuanT: ya(l.kemajuan), akhirT: ya(l.akhir) })),
       { namaUnduh: 'laporan-belum-lengkap', namaLembar: 'Belum lengkap' })),
     );
   } else if (pelaporan.length) {

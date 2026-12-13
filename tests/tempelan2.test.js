@@ -66,3 +66,26 @@ test('pesan tempel menyebut jenis yang benar', async () => {
   const { labelTempelan } = await import('../js/ui/unggah.js');
   sama(['usulan', 'pelaporan', 'rekapTahapan', 'pelaksanaan', 'pimnas'].map(labelTempelan), ['daftar usulan', 'pelaporan', 'rekap tahapan', 'pelaksanaan kegiatan', 'registrasi PIMNAS']);
 });
+test('pelaporan 2026 teks biasa ditolak (status ikon hilang) dan tidak menimpa tempelan HTML sebelumnya', () => {
+  kosongkan();
+  prosesTempelan({ html: fx.htmlPelaporan });
+  const h = prosesTempelan({ teks: fx.teksPelaporan });
+  sama(h.jenis, null);
+  benar(h.peringatan.some((p) => /HTML|tabel di browser/i.test(p)), h.peringatan.join(' | '));
+  sama(ambil().simbelmawa.pelaporan.filter((x) => x.kemajuan).length, 2);
+  kosongkan();
+});
+test('ikon centang varian (<i>, fa-circle-check) terbaca; ikon tak dikenal -> status tidak diketahui + peringatan', () => {
+  const html = fx.htmlPelaporan.replace('<svg class="svg-inline--fa fa-check-circle fs-2"', '<i class="fa fa-circle-check"></i><svg class="x"')
+    .replace(/<svg class="svg-inline--fa fa-check-circle fs-2"[^]*?<\/svg>/, '<svg class="svg-inline--fa fa-clock"><path d="M0"></path></svg>');
+  const t = bacaTempelan({ html });
+  const n = normalkanBaris('pelaporan', t);
+  sama(n.baris[0].kemajuan, true);
+  sama(n.baris[0].akhir, null);
+  benar(n.peringatan.some((p) => /ikon/i.test(p)), n.peringatan.join(' | '));
+});
+test('pelaksanaan: capaian desimal "87,5" dan sisa dana negatif terbaca', () => {
+  const html = fx.htmlPelaksanaan.replace('>100<', '>87,5<').replace('Rp2.189', '-Rp1.500');
+  const b = normalkanBaris('pelaksanaan', bacaTempelan({ html })).baris[0];
+  sama([b.capaian, b.sisaDana], [87.5, -1500]);
+});
