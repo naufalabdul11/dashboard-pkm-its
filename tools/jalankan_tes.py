@@ -1,6 +1,7 @@
 """Menjalankan tests/index.html di Edge/Chrome headless dan mencetak hasilnya.
 
 Pakai:  python tools/jalankan_tes.py [url]
+        python tools/jalankan_tes.py --cetak   (ringkasan cetak harus tepat 1 halaman A4)
 Butuh server lokal berjalan (python tools/serve.py).
 Keluar dengan kode 0 hanya jika semua tes lulus.
 """
@@ -19,12 +20,35 @@ KANDIDAT = [
 ]
 
 
+def cek_cetak(exe):
+    """Cetak tests/cetak.html ke PDF untuk tiap skenario; ringkasan harus tepat 1 halaman."""
+    import pymupdf
+    gagal = 0
+    for sk in ["lengkap", "tim", "contoh"]:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
+            pdf = Path(prof) / "cetak.pdf"
+            subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=60000",
+                            "--no-pdf-header-footer", f"--print-to-pdf={pdf}", f"http://127.0.0.1:8000/tests/cetak.html?skenario={sk}"],
+                           capture_output=True, timeout=180)
+            if not pdf.exists():
+                print(f"✘ cetak {sk}: PDF tidak terbentuk"); gagal += 1; continue
+            with pymupdf.open(pdf) as d:
+                n, teks = d.page_count, d[0].get_text()
+            ok = n == 1 and "Ringkasan Data PKM ITS" in teks
+            print(f"{'✓' if ok else '✘'} cetak {sk}: {n} halaman")
+            gagal += not ok
+    print(f"LULUS: {3 - gagal} GAGAL: {gagal}")
+    return 0 if gagal == 0 else 1
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     exe = next((k for k in KANDIDAT if Path(k).exists()), None)
     if not exe:
         print("Browser Edge/Chrome tidak ditemukan.")
         return 2
+    if URL == "--cetak":
+        return cek_cetak(exe)
     with tempfile.TemporaryDirectory() as prof:
         out = subprocess.run(
             [exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}",

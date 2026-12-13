@@ -3,6 +3,7 @@ import { ambil } from '../state.js';
 import { hitungFunnel, hasilAkhir } from '../core/agregasi.js';
 import { el, kartu, grafik, ajakan, isi } from './komponen.js';
 import { turunan } from './turunan.js';
+import { cetakRingkasan } from './cetak.js';
 
 const BIRU = ['#013880', '#1d6fd1', '#3d8fe6', '#f2b705', '#0a7a6f', '#0b5e57'];
 const rp = (n) => `Rp${n.toLocaleString('id-ID')}`;
@@ -41,7 +42,9 @@ export function render(wadah) {
       label: { position: 'inside', fontSize: 14, fontWeight: 600 }, data }],
   };
   isi(wadah,
-    el('h2', {}, 'Ringkasan'),
+    el('div', { class: 'judul-aksi' }, el('h2', {}, 'Ringkasan'),
+      el('button', { id: 'tombol-cetak', class: 'tombol', type: 'button', onclick: () => cetakRingkasan(ambil()) }, 'Unduh ringkasan PDF')),
+    el('p', { class: 'catatan' }, 'Ringkasan PDF dibuka di dialog cetak: pilih "Simpan sebagai PDF" sebagai printer.'),
     el('div', { class: 'kartu-baris' },
       kartu('Pendaftar', pendaftar, s.dataTim ? `Ekspor: ${s.dataTim.berkas}` : 'Data Tim belum diunggah'),
       kartu('Setelah pembersihan', bersih, s.dataTim ? `${fmt(pendaftar - bersih)} entri dibuang` : null),

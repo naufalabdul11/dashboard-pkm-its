@@ -371,3 +371,31 @@ test('unggah: form Data HMD setelah templat mempertahankan nilai poin 1–2 deng
   benar(r.peringatan.some((p) => p.includes('poin 1')), r.peringatan.join(' | '));
   kosongkan();
 });
+import { isiCetak } from '../js/ui/cetak.js';
+test('cetak: ringkasan lengkap memuat judul, tanggal, funnel, hasil akhir, penghargaan', () => {
+  muatSemua();
+  muatPdf();
+  const c = isiCetak(ambil());
+  sama(c.id, 'cetak');
+  benar(c.textContent.includes('Ringkasan Data PKM ITS'));
+  benar(/Dicetak \d{1,2} \w+ \d{4}/.test(c.textContent), c.textContent.slice(0, 200));
+  sama(c.querySelectorAll('.cetak-funnel tbody tr').length, 6);
+  benar(c.textContent.includes('Didanai'));
+  benar(c.textContent.includes('Juara Umum'));
+  kosongkan();
+});
+test('cetak: hanya Data Tim -> bagian kosong bertuliskan "belum diunggah"', () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  const c = isiCetak(ambil());
+  benar(c.textContent.includes('belum diunggah'));
+  kosongkan();
+});
+test('ringkasan: tombol cetak tersedia', async () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  const d = await gambar('../js/ui/ringkasan.js');
+  benar(d.querySelector('#tombol-cetak'));
+  d.remove();
+  kosongkan();
+});

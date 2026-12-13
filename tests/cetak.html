@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uji cetak ringkasan</title>
+<link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+<p id="status">memuat…</p>
+<script type="module">
+// Uji cetak: tampilkan ringkasan dengan gaya cetak untuk dicetak Edge headless (--print-to-pdf) dan dihitung halamannya.
+import { kosongkan } from '../js/state.js';
+import { ambil } from '../js/state.js';
+import { prosesWorkbook, prosesPdf } from '../js/ui/unggah.js';
+import { isiCetak } from '../js/ui/cetak.js';
+import { dataTim } from './fixtures/dataTim.js';
+import { review } from './fixtures/review.js';
+import * as fc from './fixtures/calonAkun.js';
+import * as fp from './fixtures/pdfPengumuman.js';
+const skenario = new URLSearchParams(location.search).get('skenario') || 'lengkap';
+kosongkan();
+if (skenario === 'contoh') {
+  const { muatContoh } = await import('../js/ui/contoh.js');
+  await muatContoh({ tanpaKonfirmasi: true });
+} else {
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  if (skenario === 'lengkap') {
+    prosesWorkbook('r.xlsx', { R: review });
+    prosesWorkbook('c.xlsx', fc.workbook);
+    prosesPdf('p.pdf', fp.pendanaan); prosesPdf('i.pdf', fp.insentif); prosesPdf('m.pdf', fp.pimnas);
+  }
+}
+document.body.append(isiCetak(ambil()));
+document.getElementById('status').textContent = 'siap';
+</script>
+</body>
+</html>
