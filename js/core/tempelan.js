@@ -3,7 +3,11 @@
 // HTML hanya diurai dengan DOMParser (dokumen terpisah, skrip tidak dijalankan) dan tidak pernah disisipkan ke halaman.
 
 const LABEL = ['No.', 'No', 'Pengusul', 'Judul', 'Isian identitas', 'Bidang', 'Status Submit', 'Validasi dosen', 'Validasi pimpinan',
-  'Skema', 'Laporan Kemajuan', 'Laporan Akhir', 'Validasi Dosen Pendamping', 'Aksi'].map((s) => s.toLowerCase());
+  'Skema', 'Laporan Kemajuan', 'Laporan Akhir', 'Validasi Dosen Pendamping', 'Aksi',
+  // tabel Simbelmawa 2026: Rekap Tahapan, Pelaksanaan, Registrasi PIMNAS
+  'Usulan', 'Isian Identitas', 'Unggah Proposal', 'Validasi Dosen', 'Validasi Pimpinan', 'Pendanaan', 'Persentase Capaian', 'Sisa Dana',
+  'Waktu Kegiatan (menit)', 'Keanggotaan', 'Kehadiran', 'Pendamping'].map((s) => s.toLowerCase());
+export const TANDA_ADA = '✓';
 const BLOK = new Set(['DIV', 'P', 'LI', 'UL', 'OL', 'SECTION', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR']);
 
 const rapi = (s) => s.split('\n').map((x) => x.replace(/[ \t ]+/g, ' ').trim()).filter(Boolean).join('\n');
@@ -22,6 +26,8 @@ function teksSel(el) {
     if (n.nodeType === 3) { s += n.nodeValue; return; }
     if (n.nodeType !== 1) return;
     if (n.tagName === 'BR') { s += '\n'; return; }
+    // status berupa ikon (Pelaporan Kegiatan): centang = ada
+    if (n.tagName.toLowerCase() === 'svg') { if (/fa-check-circle/.test(n.getAttribute('class') || '')) s += TANDA_ADA; return; }
     if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
     const blok = BLOK.has(n.tagName);
     if (blok) s += '\n';
@@ -78,7 +84,7 @@ function dariTeks(teks) {
 export function bacaTempelan({ html, teks } = {}) {
   if (html && /<table/i.test(html)) {
     const h = dariHtml(html);
-    if (h && h.baris.length) return h;
+    if (h && h.baris.length) return { ...h, sumber: 'html' };
   }
-  return teks ? dariTeks(teks) : { kolom: null, baris: [] };
+  return teks ? { ...dariTeks(teks), sumber: 'teks' } : { kolom: null, baris: [], sumber: null };
 }

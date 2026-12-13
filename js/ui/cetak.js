@@ -4,7 +4,7 @@ import { peringkatPT } from '../core/peringkat.js';
 import { BIDANG } from '../core/bidang.js';
 import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, terkontributif, terprogresif, medali } from '../core/penghargaan.js';
 import { el } from './komponen.js';
-import { turunan, timReview } from './turunan.js';
+import { turunan, timReview, akunSimbelmawa } from './turunan.js';
 
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('id-ID') : n);
 const BELUM = 'belum diunggah';
@@ -51,7 +51,7 @@ function bagianPenghargaan(s, d) {
 /** @returns {HTMLElement} <section id="cetak"> */
 export function isiCetak(s) {
   const d = turunan(s);
-  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: timReview(s), calon: s.calonAkun?.calon ?? null, akun: s.simbelmawa?.usulan.length || null });
+  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: timReview(s), calon: s.calonAkun?.calon ?? null, akun: akunSimbelmawa(s) });
   const hasil = hasilAkhir(s);
   const pdf = { didanai: s.pendanaan, insentif: s.insentif, pimnas: s.pimnas };
   const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });

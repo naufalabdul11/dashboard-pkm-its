@@ -4,12 +4,16 @@ import { normBidang } from './bidang.js';
 
 const kecil = (s) => normTeks(s).toLowerCase();
 
-/** 'usulan' | 'pelaporan' | null */
+/** 'usulan' | 'pelaporan' | 'rekapTahapan' | 'pelaksanaan' | 'pimnas' | null */
 export function kenaliTempelan(tabel) {
   if (!tabel || !tabel.baris?.length) return null;
   if (tabel.kolom) {
     const k = tabel.kolom.map(kecil);
     if (k.includes('isian identitas') && k.includes('status submit')) return 'usulan';
+    if (k.includes('usulan') && k.includes('unggah proposal') && k.includes('validasi pimpinan') && !k.includes('pengusul')) return 'rekapTahapan';
+    if (k.includes('persentase capaian') && k.includes('sisa dana')) return 'pelaksanaan';
+    if (k.includes('keanggotaan') && k.includes('kehadiran')) return 'pimnas';
+    if (k.includes('laporan kemajuan') && k.includes('laporan akhir') && k.includes('pendanaan')) return 'pelaporan';
     if (k.includes('validasi dosen pendamping') || ((k.includes('laporan kemajuan') || k.includes('laporan akhir')) && k.includes('skema'))) return 'pelaporan';
     return null; // header ada tetapi bukan header Simbelmawa: tolak
   }
@@ -24,9 +28,57 @@ export function kenaliTempelan(tabel) {
 const PETA = {
   usulan: { no: ['no.', 'no'], pengusul: ['pengusul'], judul: ['judul'], isian: ['isian identitas'], bidang: ['bidang'],
     submit: ['status submit'], dosen: ['validasi dosen'], pimpinan: ['validasi pimpinan'] },
-  pelaporan: { no: ['no.', 'no'], pengusul: ['pengusul'], judul: ['judul'], skema: ['skema'],
+  pelaporan: { no: ['no.', 'no'], pengusul: ['pengusul'], judul: ['judul'], skema: ['skema', 'bidang'],
     laporan: ['laporan akhir', 'laporan kemajuan'], dosen: ['validasi dosen pendamping'] },
 };
+// tabel Simbelmawa 2026 (selalu dengan header)
+const PETA2 = {
+  rekapTahapan: { bidang: 'bidang', usulan: 'usulan', isian: 'isian identitas', unggah: 'unggah proposal', validasiDosen: 'validasi dosen', validasiPimpinan: 'validasi pimpinan' },
+  pelaksanaan: { pengusul: 'pengusul', judul: 'judul', bidang: 'bidang', dana: 'pendanaan', capaian: 'persentase capaian', sisaDana: 'sisa dana', waktu: 'waktu kegiatan (menit)' },
+  pelaporan: { pengusul: 'pengusul', judul: 'judul', bidang: 'bidang', dana: 'pendanaan', kemajuan: 'laporan kemajuan', akhir: 'laporan akhir' },
+  pimnas: { usulan: 'usulan', bidang: 'bidang', dana: 'pendanaan', keanggotaan: 'keanggotaan', kehadiran: 'kehadiran', pendamping: 'pendamping' },
+};
+const bulat = (s) => { const d = String(s ?? '').replace(/[^\d]/g, ''); return d ? Number(d) : null; };
+const adaTanda = (s) => /✓/.test(String(s ?? ''));
+
+/** Baris tabel Simbelmawa 2026 (Rekap Tahapan, Pelaksanaan, Pelaporan berikon, Registrasi PIMNAS). */
+function normalkanBaris2(jenis, tabel) {
+  const k = tabel.kolom.map(kecil);
+  const pos = Object.fromEntries(Object.entries(PETA2[jenis]).map(([n, label]) => [n, k.indexOf(label)]));
+  const sel = (b, n) => (pos[n] >= 0 ? b[pos[n]] ?? '' : '');
+  const baris = [];
+  const peringatan = [];
+  for (const b of tabel.baris) {
+    if (jenis === 'rekapTahapan') {
+      const bidang = normBidang(sel(b, 'bidang'));
+      if (!bidang) continue;
+      baris.push({ bidang, usulan: bulat(sel(b, 'usulan')), isian: bulat(sel(b, 'isian')), unggah: bulat(sel(b, 'unggah')),
+        validasiDosen: bulat(sel(b, 'validasiDosen')), validasiPimpinan: bulat(sel(b, 'validasiPimpinan')) });
+      continue;
+    }
+    if (jenis === 'pimnas') {
+      const garis = String(sel(b, 'usulan')).split('\n').map(normTeks).filter(Boolean);
+      const p = pengusul(garis.slice(1).join('\n'));
+      if (!p.nim && !garis[0]) continue;
+      baris.push({ ...p, judul: garis[0] || '', bidang: normBidang(sel(b, 'bidang')), dana: bulat(sel(b, 'dana')),
+        keanggotaan: bulat(sel(b, 'keanggotaan')), kehadiran: bulat(sel(b, 'kehadiran')), pendamping: bulat(sel(b, 'pendamping')) });
+      continue;
+    }
+    const p = pengusul(sel(b, 'pengusul'));
+    const [judul, ...lain] = String(sel(b, 'judul')).split('\n').map(normTeks).filter(Boolean);
+    if (!p.nim && !judul) continue;
+    const dasar = { ...p, judul: judul || '', pendamping: normTeks(lain.join(' ').replace(/^Pendamping:\s*/i, '')), bidang: normBidang(sel(b, 'bidang')), dana: bulat(sel(b, 'dana')) };
+    if (jenis === 'pelaksanaan') {
+      baris.push({ ...dasar, capaian: bulat(sel(b, 'capaian')), sisaDana: bulat(sel(b, 'sisaDana')), waktuMenit: bulat(sel(b, 'waktu')) });
+    } else {
+      baris.push({ ...dasar, kemajuan: adaTanda(sel(b, 'kemajuan')), akhir: adaTanda(sel(b, 'akhir')) });
+    }
+  }
+  if (jenis === 'pelaporan' && tabel.sumber === 'teks') {
+    peringatan.push('Status laporan di Simbelmawa berupa ikon centang yang hilang saat disalin sebagai teks biasa. Tempel ulang langsung dari tabel di browser (format HTML) supaya status terbaca.');
+  }
+  return { baris, peringatan };
+}
 const BAWAAN = {
   usulan: { no: 0, pengusul: 1, judul: 2, isian: 3, bidang: 5, submit: 6, dosen: 7, pimpinan: 8 },
   pelaporan: { no: 0, pengusul: 1, judul: 2, skema: 3, laporan: 4, dosen: 5 },
@@ -47,6 +99,10 @@ const kekurangan = (s) => normTeks(s).split(/(?:^|,\s*)\d+\.\s*/).map(normTeks).
 /** @returns {{baris: object[], peringatan: string[]}} */
 export function normalkanBaris(jenis, tabel) {
   const k = tabel.kolom ? tabel.kolom.map(kecil) : null;
+  // tabel 2026: Rekap Tahapan, Pelaksanaan, Registrasi PIMNAS, dan Pelaporan berikon (Laporan Kemajuan + Laporan Akhir + Pendanaan)
+  if (jenis in PETA2 && k && (jenis !== 'pelaporan' || (k.includes('laporan kemajuan') && k.includes('laporan akhir') && k.includes('pendanaan')))) {
+    return normalkanBaris2(jenis, tabel);
+  }
   const pos = {};
   for (const [nama, label] of Object.entries(PETA[jenis])) {
     const i = k ? k.findIndex((x) => label.includes(x)) : -1;
@@ -71,7 +127,7 @@ export function normalkanBaris(jenis, tabel) {
   return { baris, peringatan: dilewati ? [`${dilewati} baris tempelan tanpa NIM dan judul dilewati.`] : [] };
 }
 
-const kunci = (x) => x.nim || `${normJudul(x.judul)}|${x.bidang}`;
+const kunci = (x) => (x.usulan !== undefined && x.nim === undefined ? `bidang|${x.bidang}` : x.nim || `${normJudul(x.judul)}|${x.bidang}`);
 
 /** Gabungkan tempelan baru ke yang lama: tim yang sama diganti versi baru, urutan lama dipertahankan. */
 export function gabungTempelan(lama, baru) {
@@ -109,8 +165,21 @@ export function ringkasUsulan(baris) {
   return { total: baris.length, perBidang, tertinggal };
 }
 
-/** @returns {{total, disetujui, belum, perBidang: {[kode]: {total, disetujui}}}} */
+/** @returns {{total, disetujui, belum, kemajuan, akhir, perBidang: {[kode]: {total, disetujui, kemajuan, akhir}}}} */
 export function ringkasPelaporan(baris) {
+  if (baris.some((l) => 'kemajuan' in l)) {
+    // format 2026: status laporan kemajuan/akhir (ikon), tanpa validasi dosen
+    const perBidang = {};
+    for (const l of baris) {
+      const k = l.bidang || '?';
+      perBidang[k] ||= { total: 0, kemajuan: 0, akhir: 0, disetujui: 0 };
+      perBidang[k].total++;
+      if (l.kemajuan) perBidang[k].kemajuan++;
+      if (l.akhir) { perBidang[k].akhir++; perBidang[k].disetujui++; }
+    }
+    const akhir = baris.filter((l) => l.akhir).length;
+    return { total: baris.length, kemajuan: baris.filter((l) => l.kemajuan).length, akhir, disetujui: akhir, belum: baris.length - akhir, perBidang };
+  }
   const perBidang = {};
   let disetujui = 0;
   for (const l of baris) {

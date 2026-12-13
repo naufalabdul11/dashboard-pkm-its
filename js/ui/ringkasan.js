@@ -2,7 +2,7 @@
 import { ambil } from '../state.js';
 import { hitungFunnel, hasilAkhir } from '../core/agregasi.js';
 import { el, kartu, grafik, ajakan, isi } from './komponen.js';
-import { turunan, timReview } from './turunan.js';
+import { turunan, timReview, akunSimbelmawa } from './turunan.js';
 import { cetakRingkasan } from './cetak.js';
 import { muatContoh } from './contoh.js';
 
@@ -27,7 +27,7 @@ export function render(wadah) {
         } }, 'Muat data contoh'));
     return;
   }
-  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: timReview(s), calon: s.calonAkun?.calon ?? null, akun: s.simbelmawa?.usulan.length || null });
+  const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: timReview(s), calon: s.calonAkun?.calon ?? null, akun: akunSimbelmawa(s) });
   const [pendaftar, bersih, bernilai, min300, calon, akun] = f.map((x) => x.nilai);
   const hasil = hasilAkhir(s);
   const persen = bernilai ? Math.round((min300 / bernilai) * 1000) / 10 : null;

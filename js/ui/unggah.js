@@ -33,13 +33,16 @@ export function prosesTempelan({ html, teks } = {}, opsi = {}) {
   if (!opsi.dariContoh) keluarDariContoh();
   const tabel = bacaTempelan({ html, teks });
   const jenis = kenaliTempelan(tabel);
-  if (!jenis) return { jenis: null, jumlah: 0, peringatan: ['Teks yang ditempel bukan tabel Simbelmawa (daftar usulan atau pelaporan).'] };
+  if (!jenis) return { jenis: null, jumlah: 0, peringatan: ['Teks yang ditempel bukan tabel Simbelmawa (daftar usulan, rekap tahapan, pelaksanaan, pelaporan, atau registrasi PIMNAS).'] };
   const n = normalkanBaris(jenis, tabel);
   if (!n.baris.length) return { jenis: null, jumlah: 0, peringatan: ['Tabel Simbelmawa dikenali, tetapi tidak ada baris tim yang terbaca. Coba salin ulang barisnya.'] };
-  const lama = ambil().simbelmawa || { usulan: [], pelaporan: [] };
+  const lama = { usulan: [], pelaporan: [], rekapTahapan: [], pelaksanaan: [], pimnas: [], ...(ambil().simbelmawa || {}) };
   setel('simbelmawa', { ...lama, [jenis]: gabungTempelan(lama[jenis], n.baris) });
   return { jenis, jumlah: n.baris.length, peringatan: n.peringatan };
 }
+
+const LABEL_TEMPELAN = { usulan: 'daftar usulan', pelaporan: 'pelaporan', rekapTahapan: 'rekap tahapan', pelaksanaan: 'pelaksanaan kegiatan', pimnas: 'registrasi PIMNAS' };
+export const labelTempelan = (jenis) => LABEL_TEMPELAN[jenis] || jenis;
 
 export function kosongkanTempelan() {
   setel('simbelmawa', null);
@@ -238,19 +241,20 @@ export function render(wadah) {
       laporanPembersihan(s.dataTim),
       laporanCalon(s),
       el('h3', {}, 'Tempel dari Simbelmawa'),
-      el('p', { class: 'catatan' }, 'Di Simbelmawa, seleksi baris tabel daftar usulan (per bidang) atau halaman pelaporan, tekan Ctrl+C, lalu klik kotak di bawah dan tekan Ctrl+V. Tempel per bidang boleh berulang; tim yang sama diperbarui, tidak digandakan.'),
+      el('p', { class: 'catatan' }, 'Di Simbelmawa (akun operator PT), seleksi tabel di Beranda (Rekap Tahapan), Identitas Usulan (per bidang), Pelaksanaan Kegiatan, Pelaporan Kegiatan, atau PIMNAS → Registrasi Peserta, tekan Ctrl+C, lalu klik kotak di bawah dan tekan Ctrl+V. Tempel per halaman boleh berulang; tim yang sama diperbarui, tidak digandakan.'),
       el('textarea', { id: 'tempel-simbel', class: 'kotak-tempel', rows: '3', placeholder: 'Klik di sini lalu tekan Ctrl+V…', 'aria-label': 'Kotak tempel Simbelmawa',
         onpaste: (e) => {
           e.preventDefault();
           const cd = e.clipboardData;
           const h = prosesTempelan({ html: cd?.getData('text/html') || '', teks: cd?.getData('text/plain') || '' });
           pesanTerakhir = h.jenis
-            ? [{ jenis: 'ok', teks: `${h.jumlah} baris ${h.jenis === 'usulan' ? 'daftar usulan' : 'pelaporan'} Simbelmawa ditempel.` }, ...h.peringatan.map((t) => ({ jenis: 'peringatan', teks: t }))]
+            ? [{ jenis: 'ok', teks: `${h.jumlah} baris ${labelTempelan(h.jenis)} Simbelmawa ditempel.` }, ...h.peringatan.map((t) => ({ jenis: 'peringatan', teks: t }))]
             : h.peringatan.map((t) => ({ jenis: 'galat', teks: t }));
           gambar();
         } }),
       s.simbelmawa ? el('div', { class: 'baris-isian' },
-        el('span', {}, `${s.simbelmawa.usulan.length} tim usulan, ${s.simbelmawa.pelaporan.length} tim pelaporan tersimpan.`),
+        el('span', {}, `Tersimpan: ${[['usulan', 'tim usulan'], ['rekapTahapan', 'baris rekap tahapan'], ['pelaksanaan', 'tim pelaksanaan'], ['pelaporan', 'tim pelaporan'], ['pimnas', 'tim PIMNAS']]
+          .filter(([k]) => s.simbelmawa[k]?.length).map(([k, l]) => `${s.simbelmawa[k].length} ${l}`).join(', ')}.`),
         el('button', { class: 'tombol kecil', type: 'button', onclick: () => { kosongkanTempelan(); gambar(); } }, 'Kosongkan tempelan')) : null,
       el('div', { class: 'aksi-bawah' },
         el('button', { class: 'tombol bahaya', type: 'button', onclick: () => { pesanTerakhir = []; kosongkan(); gambar(); } }, 'Hapus semua data')),

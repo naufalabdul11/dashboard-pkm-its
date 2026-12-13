@@ -79,3 +79,11 @@ export function tahunDataset(s, sekarang = new Date()) {
   if (t) return t;
   return sekarang.getFullYear() + (sekarang.getMonth() >= 9 ? 1 : 0);
 }
+
+/** Jumlah akun Simbelmawa: tim di tempelan daftar usulan; bila belum ada, total Rekap Tahapan (kolom Usulan). */
+export function akunSimbelmawa(s) {
+  const u = s.simbelmawa?.usulan?.length;
+  if (u) return u;
+  const r = s.simbelmawa?.rekapTahapan || [];
+  return r.length ? r.reduce((n, b) => n + (b.usulan ?? 0), 0) : null;
+}

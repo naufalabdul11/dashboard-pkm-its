@@ -22,7 +22,10 @@ export function render(wadah) {
   const s = ambil();
   const usulan = s.simbelmawa?.usulan || [];
   const pelaporan = s.simbelmawa?.pelaporan || [];
-  if (!usulan.length && !pelaporan.length) {
+  const rekap = s.simbelmawa?.rekapTahapan || [];
+  const pelaksanaan = s.simbelmawa?.pelaksanaan || [];
+  const pimnas = s.simbelmawa?.pimnas || [];
+  if (!usulan.length && !pelaporan.length && !rekap.length && !pelaksanaan.length && !pimnas.length) {
     isi(wadah, el('h2', {}, 'Simbelmawa'),
       ajakan('Salin tabel daftar usulan (per bidang) atau halaman pelaporan dari Simbelmawa, lalu tempel di halaman Unggah Data.', '#unggah', 'Buka halaman Unggah Data →'));
     return;
@@ -30,6 +33,19 @@ export function render(wadah) {
   const inputTenggat = el('input', { type: 'datetime-local', id: 'tenggat', value: s.tenggat || '', class: 'isian-kecil', 'aria-label': 'Tenggat unggah',
     onchange: (e) => { setelTenggat(e.target.value); render(wadah); } });
   const bagian = [el('h2', {}, 'Simbelmawa'), el('div', { class: 'baris-isian' }, el('label', {}, 'Tenggat unggah: ', inputTenggat))];
+
+  if (rekap.length) {
+    const tot = (k) => rekap.reduce((n, b) => n + (b[k] ?? 0), 0);
+    const urut = [...rekap].sort((a, b) => urutBidang(a.bidang) - urutBidang(b.bidang));
+    bagian.push(
+      el('h3', {}, 'Rekap tahapan resmi (Beranda operator)'),
+      el('div', { class: 'kartu-baris' }, kartu('Usulan', tot('usulan')), kartu('Isian identitas', tot('isian')), kartu('Unggah proposal', tot('unggah')),
+        kartu('Validasi dosen', tot('validasiDosen')), kartu('Validasi pimpinan', tot('validasiPimpinan'))),
+      el('div', { id: 'tabel-rekap-tahapan' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'usulan', label: 'Usulan' }, { kunci: 'isian', label: 'Isian identitas' },
+        { kunci: 'unggah', label: 'Unggah proposal' }, { kunci: 'validasiDosen', label: 'Validasi dosen' }, { kunci: 'validasiPimpinan', label: 'Validasi pimpinan' }],
+      urut.map((b) => ({ ...b, bidang: NAMA_BIDANG[b.bidang] || TIDAK_DIKENAL })), { namaUnduh: 'rekap-tahapan-simbelmawa', namaLembar: 'Rekap tahapan' })),
+    );
+  }
 
   if (usulan.length) {
     const r = ringkasUsulan(usulan);
@@ -62,7 +78,33 @@ export function render(wadah) {
     );
   }
 
-  if (pelaporan.length) {
+  if (pelaksanaan.length) {
+    const rata = pelaksanaan.reduce((n, x) => n + (x.capaian ?? 0), 0) / pelaksanaan.length;
+    const kurang = pelaksanaan.filter((x) => (x.capaian ?? 0) < 100);
+    bagian.push(
+      el('h3', {}, 'Pelaksanaan kegiatan'),
+      el('div', { class: 'kartu-baris' }, kartu('Tim didanai', pelaksanaan.length), kartu('Rata-rata capaian', `${Math.round(rata)}%`),
+        kartu('Capaian < 100%', kurang.length), kartu('Total sisa dana', `Rp${pelaksanaan.reduce((n, x) => n + (x.sisaDana ?? 0), 0).toLocaleString('id-ID')}`)),
+      el('div', { id: 'tabel-pelaksanaan' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' },
+        { kunci: 'departemen', label: 'Departemen' }, { kunci: 'capaian', label: 'Capaian (%)' }, { kunci: 'sisaDana', label: 'Sisa dana (Rp)' }, { kunci: 'waktuMenit', label: 'Waktu kegiatan (menit)' }],
+      [...pelaksanaan].sort((a, b) => (a.capaian ?? 0) - (b.capaian ?? 0)).map((x) => ({ ...x, bidang: NAMA_BIDANG[x.bidang] || TIDAK_DIKENAL, departemen: departemen(x) })),
+      { namaUnduh: 'pelaksanaan-kegiatan', namaLembar: 'Pelaksanaan' })),
+    );
+  }
+
+  if (pelaporan.length && pelaporan.some((l) => 'kemajuan' in l)) {
+    const p = ringkasPelaporan(pelaporan);
+    const ya = (b) => (b ? 'Ada' : 'Belum');
+    bagian.push(
+      el('h3', {}, 'Pelaporan'),
+      el('div', { class: 'kartu-baris' }, kartu('Tim', p.total), kartu('Laporan kemajuan', p.kemajuan), kartu('Laporan akhir', p.akhir), kartu('Belum laporan akhir', p.belum)),
+      el('h3', {}, 'Laporan belum lengkap'),
+      el('div', { id: 'tabel-pelaporan-belum' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' },
+        { kunci: 'departemen', label: 'Departemen' }, { kunci: 'kemajuanT', label: 'Laporan kemajuan' }, { kunci: 'akhirT', label: 'Laporan akhir' }],
+      pelaporan.filter((l) => !l.kemajuan || !l.akhir).map((l) => ({ ...l, bidang: NAMA_BIDANG[l.bidang] || TIDAK_DIKENAL, departemen: departemen(l), kemajuanT: ya(l.kemajuan), akhirT: ya(l.akhir) })),
+      { namaUnduh: 'laporan-belum-lengkap', namaLembar: 'Belum lengkap' })),
+    );
+  } else if (pelaporan.length) {
     const p = ringkasPelaporan(pelaporan);
     const kode = Object.keys(p.perBidang).sort((a, b) => urutBidang(a) - urutBidang(b));
     bagian.push(
@@ -76,6 +118,19 @@ export function render(wadah) {
         { kunci: 'departemen', label: 'Departemen' }, { kunci: 'validasiDosen', label: 'Validasi dosen pendamping' },
       ], pelaporan.filter((l) => !/^disetujui$/i.test(l.validasiDosen)).map((l) => ({ ...l, bidang: NAMA_BIDANG[l.bidang] || TIDAK_DIKENAL, departemen: departemen(l) })),
       { namaUnduh: 'laporan-belum-disetujui', namaLembar: 'Belum disetujui' })),
+    );
+  }
+  if (pimnas.length) {
+    const hadir = pimnas.reduce((n, x) => n + (x.kehadiran ?? 0), 0);
+    const anggota = pimnas.reduce((n, x) => n + (x.keanggotaan ?? 0), 0);
+    bagian.push(
+      el('h3', {}, 'Registrasi peserta PIMNAS'),
+      el('div', { class: 'kartu-baris' }, kartu('Tim PIMNAS', pimnas.length), kartu('Mahasiswa hadir / terdaftar', `${hadir} / ${anggota}`),
+        kartu('Tim belum lengkap hadir', pimnas.filter((x) => (x.kehadiran ?? 0) < (x.keanggotaan ?? 0)).length)),
+      el('div', { id: 'tabel-pimnas' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' },
+        { kunci: 'keanggotaan', label: 'Anggota' }, { kunci: 'kehadiran', label: 'Hadir' }, { kunci: 'pendamping', label: 'Pendamping' }],
+      [...pimnas].sort((a, b) => ((a.kehadiran ?? 0) - (a.keanggotaan ?? 0)) - ((b.kehadiran ?? 0) - (b.keanggotaan ?? 0))).map((x) => ({ ...x, bidang: NAMA_BIDANG[x.bidang] || TIDAK_DIKENAL })),
+      { namaUnduh: 'registrasi-pimnas', namaLembar: 'PIMNAS' })),
     );
   }
   isi(wadah, bagian);
