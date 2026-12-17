@@ -463,6 +463,50 @@ def acuan_riwayat():
     return hasil
 
 
+def acuan_awarding():
+    """Acuan tahap 9: skor awarding PIMNAS 38 dari sheet Awarding (rumus panduan KSN, Favorit tidak dihitung),
+    dibandingkan dengan sheet REAL TIME RANKING; dan medali ITS di rekap prestasi PIMNAS 37 (2024)."""
+    b = CFG["berkas_asli"]
+    hasil = {}
+    if b.get("awarding38"):
+        wb = openpyxl.load_workbook(b["awarding38"], data_only=True)
+        ws = wb["Awarding"]
+        pen = bid = None
+        hit = collections.defaultdict(lambda: collections.Counter())
+        kelas = collections.Counter()
+        for r in ws.iter_rows(min_row=2, values_only=True):
+            if r[0]:
+                pen = norm_teks(r[0]).lower()
+            if r[1]:
+                bid = norm_teks(r[1])
+            if r[2] is None or not pen:
+                continue
+            kelas[pen] += 1
+            for i, med in ((3, "emas"), (4, "perak"), (5, "perunggu"), (6, "favorit")):
+                if norm_teks(r[i]):
+                    hit[norm_teks(r[i])][f"{med}_{pen}"] += 1
+        skor = {pt: 0.8 * (3 * c["emas_presentasi"] + 2 * c["perak_presentasi"] + c["perunggu_presentasi"])
+                + 0.2 * (3 * c["emas_poster"] + 2 * c["perak_poster"] + c["perunggu_poster"]) for pt, c in hit.items()}
+        urut = sorted(skor.items(), key=lambda x: (-x[1], x[0]))
+        rt = {norm_teks(r[0]): r[7] for r in wb["REAL TIME RANKING"].iter_rows(min_row=2, values_only=True) if r and r[0] and isinstance(r[7], (int, float))}
+        cocok = all(abs(rt.get(pt, 0) - v) < 1e-6 for pt, v in urut if v > 0)
+        its = "Institut Teknologi Sepuluh Nopember"
+        peringkat = 1 + sum(1 for _, v in urut if v > skor.get(its, 0))
+        hasil["pimnas38"] = {"jumlahKelas": dict(kelas), "peringkat10": [[pt, round(v, 6)] for pt, v in urut[:10]],
+                             "its": {**dict(hit.get(its, {})), "skor": round(skor.get(its, 0), 6), "peringkat": peringkat},
+                             "ptBermedali": sum(1 for v in skor.values() if v > 0), "cocokRealTime": cocok}
+        print(f"awarding 38: kelas {kelas.get('presentasi')}+{kelas.get('poster')}, peringkat 1 {urut[0][0]} {round(urut[0][1], 6)}, "
+              f"ITS {round(skor.get(its, 0), 6)} (peringkat {peringkat}), cocok REAL TIME RANKING: {cocok}")
+    if b.get("prestasi37"):
+        ws = openpyxl.load_workbook(b["prestasi37"], data_only=True).active
+        rows = [r for r in ws.iter_rows(values_only=True) if any(c is not None for c in r)]
+        tim = [r for r in rows[2:] if norm_teks(r[1])]
+        med = {k: collections.Counter(norm_teks(r[i]) for r in tim if norm_teks(r[i])) for k, i in (("presentasi", 8), ("poster", 9))}
+        hasil["pimnas37Its"] = {"tim": len(tim), **{k: dict(v) for k, v in med.items()}}
+        print(f"prestasi 37 ITS: tim {len(tim)}, presentasi {dict(med['presentasi'])}, poster {dict(med['poster'])}")
+    return hasil
+
+
 def main():
     mentah, wb = baca_data_tim()
     uji = [t for t in mentah if uji_coba(t["judul"])]
@@ -569,6 +613,7 @@ def main():
     acuan["simbel"] = acuan_simbel()
     acuan["penghargaan"] = acuan_penghargaan()
     acuan["riwayat"] = acuan_riwayat()
+    acuan["awarding"] = acuan_awarding()
     for th, a in sorted(acuan["riwayat"].items()):
         print(f"riwayat {th}: didanai {a['didanai']} insentif {a['insentif']} pimnas {a['pimnas']} tak-dikenal-dept {a['perDepartemen']['didanai'].get('Tidak dikenal', 0)}/{a['perDepartemen']['pimnas'].get('Tidak dikenal', 0)} bidang-? {sum(v.get('?', 0) for v in a['perBidang'].values())}")
     acuan["formatBaru"] = acuan_format_baru(review, mentah, json.loads((Path(__file__).resolve().parent.parent / "local" / "config.json").read_text(encoding="utf-8")))
