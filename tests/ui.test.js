@@ -744,3 +744,17 @@ test('logo PT: inisial dan pencarian logo berdasarkan kode atau nama', () => {
   sama([inisialPT('Institut Teknologi Sepuluh Nopember'), inisialPT('Universitas Gadjah Mada'), inisialPT('Universitas Negeri Jakarta dan Sekitarnya')], ['ITS', 'UGM', 'UNJS']);
   sama(logoPT('999999'), null);
 });
+test('Pendanaan: bagian strategi memilih PT lain dan menampilkan judul serta perbandingan per bidang', async () => {
+  kosongkan();
+  muatPdf();
+  const d = await gambar('../js/ui/pendanaan.js');
+  const pilih = d.querySelector('#strategi-pt');
+  benar(pilih && d.querySelector('#strategi-jenis'), 'pemilih PT dan jenis');
+  pilih.value = '001001 — Universitas Lain';
+  pilih.dispatchEvent(new Event('change'));
+  benar(d.querySelectorAll('#strategi-judul tbody tr').length > 0, 'judul PT terpilih tampil');
+  benar(d.querySelector('#strategi-banding tbody tr'), 'perbandingan per bidang tampil');
+  benar(!d.querySelector('#strategi-judul').textContent.match(/\d{10}/), 'tanpa NIM');
+  d.remove();
+  kosongkan();
+});

@@ -7,6 +7,8 @@ import { BIDANG } from '../core/bidang.js';
 import { el, kartu, tabel, grafik, ajakan, isi, judulHalaman, WARNA } from './komponen.js';
 import { turunan, judulPT } from './turunan.js';
 import { logoPT, inisialPT } from './logo.js';
+import { daftarPTPengumuman, judulPerPT, bandingPT } from '../core/strategi.js';
+import { normTeks } from '../core/teks.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const SUMBER = [
@@ -41,6 +43,47 @@ export function opsiTeratas(teratas, kodePT, opsi = {}) {
       data: teratas.map((r) => ({ value: r.total, itemStyle: { color: r.kodePT === kodePT ? WARNA.emas : WARNA.kesatria } })),
     }],
   };
+}
+
+/** Bagian strategi: pilih PT lain, lihat judul tim per jenis/bidang, dan bandingkan per bidang dengan PT kita. */
+function bagianStrategi(s) {
+  const daftar = daftarPTPengumuman(s).filter((p) => p.kodePT !== s.kodePT);
+  const nilaiOpsi = (p) => `${p.kodePT} — ${p.nama}`;
+  let pilih = { kode: '', jenis: '' };
+  const hasil = el('div', {});
+  const NAMA_JENIS = { pendanaan: 'Didanai', insentif: 'Insentif', pimnas: 'PIMNAS' };
+  const segarkan = () => {
+    if (!pilih.kode) { hasil.replaceChildren(el('p', { class: 'kecil' }, 'Pilih perguruan tinggi untuk melihat judul tim dan perbandingannya dengan PT kita.')); return; }
+    const nama = daftar.find((p) => p.kodePT === pilih.kode)?.nama || pilih.kode;
+    const judul = judulPerPT(s, { kodePT: pilih.kode, jenis: pilih.jenis || undefined });
+    const b = bandingPT(s, s.kodePT, pilih.kode);
+    hasil.replaceChildren(
+      el('h3', {}, `Per bidang: PT kita vs ${nama}`),
+      el('div', { id: 'strategi-banding' }, tabel([{ kunci: 'bidang', label: 'Bidang' },
+        ...['pendanaan', 'insentif', 'pimnas'].flatMap((j) => [{ kunci: `a_${j}`, label: `${NAMA_JENIS[j]} (kita)` }, { kunci: `b_${j}`, label: `${NAMA_JENIS[j]} (${nama})` }])],
+      b.map((x) => ({ bidang: NAMA_BIDANG[x.bidang] || x.bidang, ...Object.fromEntries(['pendanaan', 'insentif', 'pimnas'].flatMap((j) => [[`a_${j}`, x.a[j]], [`b_${j}`, x.b[j]]])) })),
+      { namaUnduh: `banding-${pilih.kode}` })),
+      el('h3', {}, `Judul tim ${nama}`),
+      el('div', { id: 'strategi-judul' }, tabel([{ kunci: 'jenis', label: 'Pengumuman' }, { kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' }],
+        judul.map((x) => ({ ...x, jenis: NAMA_JENIS[x.jenis], bidang: NAMA_BIDANG[x.bidang] || x.bidang || '—' })), { namaUnduh: `judul-${pilih.kode}` })),
+      judul.length ? null : el('p', { class: 'kecil' }, 'Daftar judul PT ini tidak ada di PDF yang dimuat (unggah PDF dengan lampiran daftar judul).'));
+  };
+  segarkan();
+  return el('section', { class: 'panel bagian' },
+    el('h2', {}, 'Strategi: lihat perguruan tinggi lain'),
+    el('p', { class: 'catatan' }, 'Dari PDF pengumuman publik. NIM mahasiswa tidak ditampilkan.'),
+    el('datalist', { id: 'strategi-daftar' }, daftar.map((p) => el('option', { value: nilaiOpsi(p) }))),
+    el('div', { class: 'baris-saring' },
+      el('label', { class: 'isian-saring', for: 'strategi-pt' }, 'Perguruan tinggi ',
+        el('input', { id: 'strategi-pt', list: 'strategi-daftar', placeholder: 'Ketik nama atau kode PT', onchange: (e) => {
+          const t = normTeks(e.target.value);
+          const kode = (t.match(/^\d{6}/) || [])[0] || daftar.find((p) => p.nama.toLowerCase() === t.toLowerCase())?.kodePT || '';
+          pilih = { ...pilih, kode }; segarkan();
+        } })),
+      el('label', { class: 'isian-saring', for: 'strategi-jenis' }, 'Pengumuman ',
+        el('select', { id: 'strategi-jenis', onchange: (e) => { pilih = { ...pilih, jenis: e.target.value }; segarkan(); } },
+          el('option', { value: '' }, 'Semua'), ['pendanaan', 'insentif', 'pimnas'].filter((j) => s[j]).map((j) => el('option', { value: j }, NAMA_JENIS[j]))))),
+    hasil);
 }
 
 export function render(wadah) {
@@ -113,6 +156,7 @@ export function render(wadah) {
       grafik(opsiTeratas(per[x.kunci].teratas, kode), { namaUnduh: `10-besar-${x.pdf}`, label: `10 besar ${x.label}`, tinggi: 400 }),
       el('p', { class: 'kecil' }, per[x.kunci].teratas.map((r) => `${inisialPT(r.nama)} = ${r.nama}`).join('; ')),
     ]),
+    bagianStrategi(s),
     el('h3', {}, 'Tim PT kita'),
     takCocok ? el('p', { class: 'catatan' }, `${takCocok} judul tidak cocok dengan tim Liga (judul/ketua berubah atau tim tidak ikut Liga).`) : null,
     el('div', { id: 'tabel-tim-kita' }, tabel([
