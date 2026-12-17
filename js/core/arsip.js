@@ -5,6 +5,7 @@ import { turunan, judulPT, tahunDataset, timReview } from '../ui/turunan.js';
 import { departemenDariNrp } from './rujukan.js';
 import { normTeks } from './teks.js';
 import { TIDAK_DIKENAL } from './agregasi.js';
+import { PERINGKAT, normPT, pesertaDariState } from './awarding.js';
 
 export const SKEMA = 'dashboard-pkm-its';
 export const VERSI = 1;
@@ -17,6 +18,8 @@ export const TABEL = {
     k('akun', 'ya'), k('didanai', 'ya'), k('insentif', 'ya'), k('pimnas', 'ya'), k('kelas', 'teks'), k('dana', 'angka')],
   anggota: [k('tahun', 'angka'), k('id', 'teks'), k('urutan', 'angka'), k('nama', 'teks'), k('nrp', 'teks'), k('departemen', 'teks')],
   pt: [k('tahun', 'angka'), k('jenis', 'teks'), k('kodePT', 'teks'), k('pt', 'teks'), k('total', 'angka'), k('perBidang', 'teks')],
+  // opsional (arsip lama tanpa sheet medali tetap sah): peraih medali awarding PIMNAS, semua PT
+  medali: [k('tahun', 'angka'), k('penilaian', 'teks'), k('bidang', 'teks'), k('kelas', 'teks'), k('peringkat', 'teks'), k('pt', 'teks'), k('idTim', 'teks')],
 };
 const NAMA_TABEL = Object.keys(TABEL);
 const JENIS_PDF = [['didanai', 'pendanaan'], ['insentif', 'insentif'], ['pimnas', 'pimnas']];
@@ -86,7 +89,24 @@ export function bangunArsip(s) {
       pt.push(baris('pt', { tahun, jenis: tahap === 'didanai' ? 'pendanaan' : tahap, kodePT: r.kodePT, pt: r.nama, total: r.total, perBidang: JSON.stringify(r.perBidang || {}) }));
     }
   }
-  return { tahun, tim, anggota, pt };
+  const medali = [];
+  if (s.awarding) {
+    const { daftar, kita } = pesertaDariState(s);
+    const namaKita = normPT(kita, daftar)?.nama;
+    // NIM ketua di PDF -> ID tim arsip: dari pencocokan pengumuman (tim Liga) dan tim pengumuman (P-…); cadangan NRP ketua Liga
+    const ketuaKe = new Map(anggota.filter((a) => a.urutan === 1 && a.nrp).map((a) => [normTeks(a.nrp), a.id]));
+    for (const c of Object.values(cocokId)) for (const [id, item] of c) if (normTeks(item.nim)) ketuaKe.set(normTeks(item.nim), id);
+    for (const [kunci, e] of Object.entries(s.awarding.entri || {})) {
+      const [penilaian, bidang, kelas] = kunci.split('|');
+      for (const p of PERINGKAT) {
+        const n = normPT(e[p], daftar);
+        if (!n) continue;
+        const nim = n.nama === namaKita ? normTeks(e.timKita?.[p]) : '';
+        medali.push(baris('medali', { tahun, penilaian, bidang, kelas, peringkat: p, pt: n.nama, idTim: nim ? (ketuaKe.get(nim) || `P-${nim}`) : null }));
+      }
+    }
+  }
+  return { tahun, tim, anggota, pt, medali };
 }
 
 const keAoa = (tabel, rows) => {
@@ -97,13 +117,13 @@ const meta = () => [['kunci', 'nilai'], ['skema', SKEMA], ['versi', VERSI], ['di
 
 /** Arsip satu tahun -> sheet `meta` dan `<tahun>_<tabel>` (array 2D). */
 export function keSheet(arsip) {
-  return Object.fromEntries([['meta', meta()], ...NAMA_TABEL.map((n) => [`${arsip.tahun}_${n}`, keAoa(n, arsip[n])])]);
+  return Object.fromEntries([['meta', meta()], ...NAMA_TABEL.map((n) => [`${arsip.tahun}_${n}`, keAoa(n, arsip[n] || [])])]);
 }
 
 /** Database (Map tahun -> arsip) -> sheet `meta` dan `<tabel>` berisi semua tahun. */
 export function dbKeSheet(db) {
   const tahun = [...db.keys()].sort((a, b) => a - b);
-  return Object.fromEntries([['meta', meta()], ...NAMA_TABEL.map((n) => [n, keAoa(n, tahun.flatMap((t) => db.get(t)[n]))])]);
+  return Object.fromEntries([['meta', meta()], ...NAMA_TABEL.map((n) => [n, keAoa(n, tahun.flatMap((t) => db.get(t)[n] || []))])]);
 }
 
 function nilaiSel(v, tipe) {
@@ -144,10 +164,10 @@ export function dariSheet(sheets) {
   if (m.skema !== SKEMA) return { ok: false, pesan: 'Berkas ini bukan arsip dashboard (sheet "meta" tidak ditemukan atau skemanya lain).' };
   if (Number(m.versi) > VERSI) return { ok: false, pesan: `Arsip memakai versi skema ${m.versi}, sedangkan dashboard ini hanya memahami versi ${VERSI}. Perbarui dashboard.` };
   const db = new Map();
-  const pastikan = (th) => { if (!db.has(th)) db.set(th, { tahun: th, tim: [], anggota: [], pt: [] }); return db.get(th); };
+  const pastikan = (th) => { if (!db.has(th)) db.set(th, { tahun: th, tim: [], anggota: [], pt: [], medali: [] }); return db.get(th); };
   let ada = false;
   for (const [nama, aoa] of Object.entries(sheets)) {
-    const mm = nama.match(/^(?:(\d{4})_)?(tim|anggota|pt)$/);
+    const mm = nama.match(/^(?:(\d{4})_)?(tim|anggota|pt|medali)$/);
     if (!mm) continue;
     const r = bacaTabel(mm[2], aoa);
     if (!r.ok) return { ok: false, pesan: `Arsip rusak: ${r.pesan}.` };

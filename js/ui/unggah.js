@@ -1,8 +1,9 @@
 // Halaman "Unggah Data": seret-lepas file, deteksi jenis, laporan pembersihan.
 import { deteksiWorkbook, JENIS, JENIS_WORKBOOK } from '../core/deteksi.js';
 import { dariSheet, gabungArsip, bangunArsip, keSheet } from '../core/arsip.js';
-import { parseRiwayatKsn } from '../core/riwayat.js';
-import { dariTemplateExcel } from '../core/awarding.js';
+import { parseRiwayatKsn, parsePrestasiPimnas } from '../core/riwayat.js';
+import { normJudul } from '../core/teks.js';
+import { dariTemplateExcel, pesertaDariState } from '../core/awarding.js';
 import { simpanIsian } from '../io/simpanAwarding.js';
 import * as lokal from '../io/simpanLokal.js';
 import { parseDataTim } from '../core/dataTim.js';
@@ -144,6 +145,19 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
     return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, Excel pengumuman calon akun Simbelmawa, atau templat/form Data HMD.`] };
   }
   if (d.jenis === 'arsip' || d.jenis === 'riwayatKsn') return prosesDatabase(namaBerkas, sheets, d.jenis);
+  if (d.jenis === 'prestasiPimnas') {
+    const tahun = Number((String(namaBerkas).match(/20\d\d/) || [])[0]) || tahunDataset(ambil());
+    const { kita } = pesertaDariState(ambil());
+    const m = parsePrestasiPimnas(sheets, { tahun, ptKita: kita });
+    let db = ambil().basisData || new Map();
+    const lama = db.get(tahun) || { tahun, tim: [], anggota: [], pt: [], medali: [] };
+    const perJudul = new Map(lama.tim.map((t) => [normJudul(t.judul), t.id]));
+    const medali = [...(lama.medali || []).filter((x) => x.pt !== kita), ...m.map(({ judul, ...x }) => ({ ...x, idTim: perJudul.get(normJudul(judul)) || null }))];
+    db = new Map(db).set(tahun, { ...lama, medali });
+    db = new Map([...db.entries()].sort((a, b) => a[0] - b[0]));
+    setel('basisData', db);
+    return { jenis: 'prestasiPimnas', tahun: [tahun], peringatan: [`${m.length} medali ${kita} tahun ${tahun} dimasukkan ke database (tahun dibaca dari nama berkas).`], simpan: simpanBilaAktif(db) };
+  }
   if (d.jenis === 'awarding') {
     const isian = dariTemplateExcel(sheets);
     setel('awarding', isian);

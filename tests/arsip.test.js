@@ -100,3 +100,31 @@ test('arsip: gabungArsip mengganti tahun yang sama seluruhnya', () => {
   sama(g1.db.get(a.tahun).tim.length, a.tim.length, 'db lama tidak diubah');
   kosongkan();
 });
+import { setel as setel9 } from '../js/state.js';
+import { isianKosong, setelEntri } from '../js/core/awarding.js';
+test('arsip: isian awarding -> tabel medali untuk semua PT; tim kita diberi ID tim arsip', () => {
+  const s0 = muat();
+  const j = judulPT(s0, 'pimnas')[0];
+  let i = isianKosong({ RE: 1, KC: 1 });
+  i = setelEntri(i, 'presentasi', 'RE', 1, { emas: 'Institut Teknologi Sepuluh Nopember', perak: 'Universitas Contoh', timKita: { emas: j.nim } });
+  i = setelEntri(i, 'poster', 'KC', 1, { favorit: 'Universitas Lain' });
+  setel9('awarding', i);
+  const a = bangunArsip(ambil());
+  sama(a.medali.length, 3);
+  const kita = a.medali.find((m) => m.peringkat === 'emas');
+  const tim = a.tim.find((t) => t.id === kita.idTim);
+  benar(tim && tim.pimnas === true, `idTim ${kita.idTim} menunjuk tim PIMNAS di arsip`);
+  sama(a.medali.find((m) => m.peringkat === 'perak').idTim, null);
+  const r = dariSheet(keSheet(a));
+  sama(r.db.get(2025).medali.length, 3);
+  kosongkan();
+});
+test('arsip: arsip tanpa sheet medali tetap terbaca dengan medali kosong', () => {
+  const a = bangunArsip(muat());
+  const sh = keSheet(a);
+  delete sh[`${a.tahun}_medali`];
+  const r = dariSheet(sh);
+  benar(r.ok);
+  sama(r.db.get(a.tahun).medali, []);
+  kosongkan();
+});

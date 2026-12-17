@@ -141,3 +141,12 @@ export function keSheetAwarding(isian, daftarPT = []) {
   }
   return { Awarding: aw, 'Peringkat PT': pt };
 }
+
+/** Nama perguruan tinggi peserta (dari PDF PIMNAS, cadangan PDF pendanaan) dan nama PT kita. */
+export function pesertaDariState(s) {
+  const rekap = s.pimnas?.rekap?.length ? s.pimnas.rekap : (s.pendanaan?.rekap || []);
+  const daftar = [...new Set(rekap.map((r) => r.nama).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+  const kita = [s.pimnas, s.pendanaan, s.insentif].flatMap((p) => p?.rekap || []).find((r) => r.kodePT === s.kodePT)?.nama
+    || (s.kodePT === '002002' ? 'Institut Teknologi Sepuluh Nopember' : '');
+  return { daftar, kita };
+}

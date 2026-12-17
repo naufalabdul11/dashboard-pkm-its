@@ -72,3 +72,16 @@ export function tahapTertinggi(t) {
   const k = urut.find((x) => t[x] === true);
   return k ? LABEL_TAHAP[k] : '—';
 }
+
+/** Medali PT kita per tahun (urut naik); null untuk tahun tanpa data medali sama sekali. Favorit tidak masuk skor. */
+export function rekapMedali(db, ptKita) {
+  const kita = normTeks(ptKita).toLowerCase();
+  return [...db.keys()].sort((a, b) => a - b).map((tahun) => {
+    const m = db.get(tahun).medali || [];
+    if (!m.length) return { tahun, emas: null, perak: null, perunggu: null, favorit: null, skor: null };
+    const punya = m.filter((x) => normTeks(x.pt).toLowerCase() === kita);
+    const n = (p, pen) => punya.filter((x) => x.peringkat === p && (!pen || x.penilaian === pen)).length;
+    const nilai = (pen) => 3 * n('emas', pen) + 2 * n('perak', pen) + n('perunggu', pen);
+    return { tahun, emas: n('emas'), perak: n('perak'), perunggu: n('perunggu'), favorit: n('favorit'), skor: (8 * nilai('presentasi') + 2 * nilai('poster')) / 10 };
+  });
+}

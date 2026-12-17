@@ -1,7 +1,8 @@
 // Halaman Perbandingan: jumlah tim per tahap antar-tahun, dan per bidang/fakultas/departemen.
 import { ambil } from '../state.js';
 import { el, isi, judulHalaman, bagian, tabel, grafik, ajakan, WARNA, PALET } from './komponen.js';
-import { rekapTahunan, rekapPer, TAHAP, LABEL_TAHAP } from '../core/basisData.js';
+import { rekapTahunan, rekapPer, rekapMedali, TAHAP, LABEL_TAHAP } from '../core/basisData.js';
+import { pesertaDariState } from '../core/awarding.js';
 import { BIDANG } from '../core/bidang.js';
 import { namaFakultas } from '../core/rujukan.js';
 
@@ -51,8 +52,10 @@ export function render(wadah) {
       data: rekap.map((r) => r[KUNCI_REKAP[t]] ?? '-'),
     })),
   };
-  const kolom = [{ kunci: 'tahun', label: 'Tahun' }, ...TAHAP.map((t) => ({ kunci: KUNCI_REKAP[t], label: LABEL_TAHAP[t] }))];
-  const baris = rekap.map((r) => Object.fromEntries(kolom.map((k) => [k.kunci, k.kunci === 'tahun' ? String(r.tahun) : strip(r[k.kunci])])));
+  const medali = new Map(rekapMedali(db, pesertaDariState(ambil()).kita).map((m) => [m.tahun, m]));
+  const kolom = [{ kunci: 'tahun', label: 'Tahun' }, ...TAHAP.map((t) => ({ kunci: KUNCI_REKAP[t], label: LABEL_TAHAP[t] })),
+    { kunci: 'emas', label: 'Emas PT kita' }, { kunci: 'perak', label: 'Perak PT kita' }, { kunci: 'perunggu', label: 'Perunggu PT kita' }];
+  const baris = rekap.map((r) => Object.fromEntries(kolom.map((k) => [k.kunci, k.kunci === 'tahun' ? String(r.tahun) : strip(k.kunci in r ? r[k.kunci] : medali.get(r.tahun)?.[k.kunci])])));
   const wadahKategori = el('div', {}, bagianKategori(db));
   const ubah = (k) => (e) => { pilih = { ...pilih, [k]: e.target.value }; wadahKategori.replaceChildren(bagianKategori(db)); };
   isi(wadah, judul,

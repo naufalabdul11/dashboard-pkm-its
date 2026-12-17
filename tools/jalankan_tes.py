@@ -67,12 +67,15 @@ def main():
         return 2
     if URL == "--cetak":
         return cek_cetak(exe)
-    with tempfile.TemporaryDirectory() as prof:
+    for _ in range(2):  # muatan pertama setelah berkas berubah kadang belum selesai: ulangi sekali
+      with tempfile.TemporaryDirectory() as prof:
         out = subprocess.run(
             [exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}",
              "--virtual-time-budget=600000", "--dump-dom", URL],
             capture_output=True, text=True, encoding="utf-8", timeout=480,
         ).stdout
+      if 'id="hasil-akhir"' in out:
+        break
     teks = html.unescape(re.sub(r"<[^>]+>", "\n", out))
     baris = [b.strip() for b in teks.splitlines() if b.strip()]
     for b in baris:

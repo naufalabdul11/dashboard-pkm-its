@@ -53,3 +53,12 @@ test('riwayat KSN: baris judul/tanda di atas kepala kolom dilewati', () => {
   const { db } = parseRiwayatKsn(wb);
   sama(db.get(2024)?.tim.length, 1);
 });
+import { parsePrestasiPimnas } from '../js/core/riwayat.js';
+import { workbook as wbPrestasi } from './fixtures/prestasi.js';
+test('rekap prestasi PIMNAS: medali PT kita per penilaian; tim tanpa medali tidak dicatat', () => {
+  const m = parsePrestasiPimnas(wbPrestasi, { tahun: 2024, ptKita: 'Institut Teknologi Sepuluh Nopember' });
+  sama(m.map((x) => [x.penilaian, x.bidang, x.kelas, x.peringkat]), [['presentasi', 'RE', '2', 'emas'], ['poster', 'RE', '2', 'perak'], ['poster', 'K', '4', 'perunggu']]);
+  benar(m.every((x) => x.tahun === 2024 && x.pt === 'Institut Teknologi Sepuluh Nopember'));
+  sama(m[0].judul, 'Sensor Irigasi Tetes Hemat Air');
+  sama(deteksiWorkbook(wbPrestasi).jenis, 'prestasiPimnas');
+});

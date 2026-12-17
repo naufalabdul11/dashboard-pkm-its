@@ -58,3 +58,17 @@ test('tahapTertinggi: tahap terjauh yang dicapai tim', () => {
   sama(tahapTertinggi(dbSintetis().get(2025).tim[1]), 'PIMNAS');
   sama(TAHAP.length, 6);
 });
+import { rekapMedali } from '../js/core/basisData.js';
+test('rekapMedali: medali PT kita per tahun; tahun tanpa data medali = null', () => {
+  const db = dbSintetis();
+  const PT = 'Institut Teknologi Sepuluh Nopember';
+  db.get(2024).medali = [
+    { tahun: 2024, penilaian: 'presentasi', bidang: 'RE', kelas: '1', peringkat: 'emas', pt: PT, idTim: null },
+    { tahun: 2024, penilaian: 'poster', bidang: 'RE', kelas: '1', peringkat: 'perak', pt: PT, idTim: null },
+    { tahun: 2024, penilaian: 'presentasi', bidang: 'K', kelas: '1', peringkat: 'emas', pt: 'Universitas Lain', idTim: null },
+    { tahun: 2024, penilaian: 'poster', bidang: 'K', kelas: '1', peringkat: 'favorit', pt: PT, idTim: null },
+  ];
+  const r = rekapMedali(db, PT);
+  sama(r.find((x) => x.tahun === 2024), { tahun: 2024, emas: 1, perak: 1, perunggu: 0, favorit: 1, skor: 2.8 });
+  sama(r.find((x) => x.tahun === 2023), { tahun: 2023, emas: null, perak: null, perunggu: null, favorit: null, skor: null });
+});

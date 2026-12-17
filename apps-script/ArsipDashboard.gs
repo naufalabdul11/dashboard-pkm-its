@@ -9,8 +9,8 @@
  * Panduan lengkap: docs/google-sheets.md di repositori dashboard.
  */
 
-var TABEL_ = ['tim', 'anggota', 'pt'];
-var POLA_IMPOR_ = /^(\d{4})_(tim|anggota|pt)$/;
+var TABEL_ = ['tim', 'anggota', 'pt', 'medali'];
+var POLA_IMPOR_ = /^(\d{4})_(tim|anggota|pt|medali)$/;
 
 function onOpen() {
   SpreadsheetApp.getUi()

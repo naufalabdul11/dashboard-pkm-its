@@ -3,7 +3,7 @@
 import { ambil, setel } from '../state.js';
 import { el, isi, judulHalaman, bagian, kartu, tabel, grafik, WARNA } from './komponen.js';
 import { ikon } from './ikon.js';
-import { KELAS_AWAL, PENILAIAN, PERINGKAT, isianKosong, setelEntri, setelJumlahKelas, kunciEntri, skorAwarding, medaliKita, normPT, keSheetAwarding, dariTemplateExcel } from '../core/awarding.js';
+import { KELAS_AWAL, PENILAIAN, PERINGKAT, isianKosong, setelEntri, setelJumlahKelas, kunciEntri, skorAwarding, medaliKita, normPT, keSheetAwarding, dariTemplateExcel, pesertaDariState } from '../core/awarding.js';
 import { simpanIsian, muatIsian, hapusIsian } from '../io/simpanAwarding.js';
 import { tahunDataset, judulPT } from './turunan.js';
 import { BIDANG } from '../core/bidang.js';
@@ -15,14 +15,8 @@ const LABEL = { emas: 'Emas', perak: 'Perak', perunggu: 'Perunggu', favorit: 'Fa
 const LABEL_PEN = { presentasi: 'Presentasi', poster: 'Poster' };
 const angka = (v) => Number(v).toLocaleString('id-ID', { maximumFractionDigits: 2 });
 
-/** Nama perguruan tinggi peserta (dari PDF PIMNAS, cadangan PDF pendanaan) dan nama PT kita. */
-export function daftarPeserta(s) {
-  const rekap = s.pimnas?.rekap?.length ? s.pimnas.rekap : (s.pendanaan?.rekap || []);
-  const daftar = [...new Set(rekap.map((r) => r.nama).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
-  const kita = [s.pimnas, s.pendanaan, s.insentif].flatMap((p) => p?.rekap || []).find((r) => r.kodePT === s.kodePT)?.nama
-    || (s.kodePT === '002002' ? 'Institut Teknologi Sepuluh Nopember' : '');
-  return { daftar, kita };
-}
+/** Nama perguruan tinggi peserta dan nama PT kita (lihat core/awarding.js). */
+export const daftarPeserta = pesertaDariState;
 
 /** Isian awarding tahun berjalan: dari state, dari penyimpanan browser, atau kosong. */
 function isianSekarang(s) {

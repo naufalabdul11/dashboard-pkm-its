@@ -710,3 +710,19 @@ test('Unggah: template awarding dikenali dan dimuat ke isian awarding', () => {
   hapusIsian(2033);
   kosongkan();
 });
+import { workbook as wbPrestasi9 } from './fixtures/prestasi.js';
+test('Unggah rekap prestasi PIMNAS -> medali masuk database tahun dari nama berkas; Perbandingan menampilkan medali', async () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  const h = prosesWorkbook('Rekap Prestasi Kontingen PIMNAS 37 (2024).xlsx', wbPrestasi9);
+  sama(h.jenis, 'prestasiPimnas');
+  sama(ambil().basisData.get(2024).medali.length, 3);
+  const d = await gambar('../js/ui/perbandingan.js');
+  const kepala = [...d.querySelectorAll('#tabel-tahunan thead th')].map((x) => x.textContent);
+  benar(kepala.includes('Emas PT kita'), kepala.join('|'));
+  const b = [...d.querySelectorAll('#tabel-tahunan tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent));
+  const iE = kepala.indexOf('Emas PT kita');
+  sama([b[0][iE], b[1][iE]], ['—', '1']);
+  d.remove();
+  kosongkan();
+});

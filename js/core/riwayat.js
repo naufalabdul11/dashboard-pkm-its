@@ -107,7 +107,44 @@ export function parseRiwayatKsn(sheets) {
       t.pimnas = true;
       t.kelas = b.kelas;
     }
-    db.set(tahun, { tahun, tim, anggota, pt: [] });
+    db.set(tahun, { tahun, tim, anggota, pt: [], medali: [] });
   }
   return { db, peringatan };
+}
+
+const MEDALI = { emas: 'emas', perak: 'perak', perunggu: 'perunggu', favorit: 'favorit' };
+
+/** Sheet rekap prestasi kontingen PIMNAS (kolom "Bidang dan Kelas" ... "Juara" dengan sub-kolom Presentasi/Poster)? */
+export function cariSheetPrestasi(sheets) {
+  for (const [nama, aoa] of Object.entries(sheets || {})) {
+    const i = (aoa || []).slice(0, 5).findIndex((r) => (r || []).some((c) => normTeks(c) === 'Bidang dan Kelas') && (r || []).some((c) => normTeks(c) === 'Juara'));
+    if (i >= 0) return { nama, i };
+  }
+  return null;
+}
+
+/**
+ * Medali PT kita dari rekap prestasi kontingen PIMNAS (bentuk "Rekap Prestasi Kontingen PIMNAS 37 (2024).xlsx").
+ * @returns {{tahun, penilaian, bidang, kelas, peringkat, pt, idTim: null, judul}[]}
+ */
+export function parsePrestasiPimnas(sheets, { tahun, ptKita }) {
+  const c = cariSheetPrestasi(sheets);
+  if (!c) return [];
+  const aoa = sheets[c.nama];
+  const h = aoa[c.i].map((x) => normTeks(x));
+  const sub = (aoa[c.i + 1] || []).map((x) => normTeks(x).toLowerCase());
+  const iB = h.indexOf('Bidang dan Kelas');
+  const iJ = h.findIndex((x) => /^judul/i.test(x));
+  const kolom = { presentasi: sub.indexOf('presentasi'), poster: sub.indexOf('poster') };
+  const hasil = [];
+  for (const r of aoa.slice(c.i + 2)) {
+    if (!r || !normTeks(r[iJ])) continue;
+    const { bidang, kelas } = bidangKelas(r[iB]);
+    for (const [penilaian, i] of Object.entries(kolom)) {
+      if (i < 0) continue;
+      const p = MEDALI[normTeks(r[i]).toLowerCase()];
+      if (p) hasil.push({ tahun, penilaian, bidang, kelas, peringkat: p, pt: ptKita, idTim: null, judul: normTeks(r[iJ]) });
+    }
+  }
+  return hasil;
 }
