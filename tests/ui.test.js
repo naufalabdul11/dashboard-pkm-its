@@ -445,7 +445,7 @@ import { ikon, pasangSprite } from '../js/ui/ikon.js';
 test('kerangka: navigasi 6 kelompok fase, semua rute ada, header berlambang', async () => {
   const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
   sama(doc.querySelectorAll('nav.samping .fase').length, 6);
-  sama([...doc.querySelectorAll('[data-rute]')].map((a) => a.dataset.rute).sort(), ['liga', 'pendanaan', 'penghargaan', 'review', 'ringkasan', 'simbelmawa', 'tentang', 'unggah']);
+  sama([...doc.querySelectorAll('[data-rute]')].map((a) => a.dataset.rute).sort(), ['database', 'liga', 'pendanaan', 'penghargaan', 'perbandingan', 'review', 'ringkasan', 'simbelmawa', 'tentang', 'unggah']);
   const img = doc.querySelector('header img');
   benar(img && img.getAttribute('alt') && img.getAttribute('src').includes('lambang-ksn.png'));
   sama(doc.querySelector('.kepala').textContent.includes('·'), false);
@@ -490,7 +490,8 @@ test('ringkasan: pita perjalanan dengan 5 perisai; garis terisi sampai tahap ter
 test('semua halaman: judul halaman h1 + penjelas; tanpa panah di tautan ajakan', async () => {
   muatSemua();
   muatPdf();
-  for (const m of ['liga', 'review', 'simbelmawa', 'pendanaan', 'penghargaan', 'unggah', 'tentang']) {
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  for (const m of ['liga', 'review', 'simbelmawa', 'pendanaan', 'penghargaan', 'database', 'perbandingan', 'unggah', 'tentang']) {
     const d = await gambar(`../js/ui/${m}.js`);
     benar(d.querySelector('.judul-halaman h1') && d.querySelector('.judul-halaman p'), `${m}: judul halaman`);
     benar(![...d.querySelectorAll('a')].some((a) => a.textContent.includes('→')), `${m}: tanpa panah`);
@@ -555,6 +556,36 @@ test('unggah: tombol arsip dan "Masukkan tahun ini ke database" memasukkan tahun
   benar(d.textContent.includes('data pribadi'), 'peringatan data pribadi');
   d.querySelector('#tombol-masuk-db').click();
   sama([...ambil().basisData.keys()], [2025]);
+  d.remove();
+  kosongkan();
+});
+
+import { saringTim } from '../js/core/basisData.js';
+test('Database: saring tahap PIMNAS -> baris tabel = hasil saringTim; tanpa database -> ajakan', async () => {
+  kosongkan();
+  const k = await gambar('../js/ui/database.js');
+  benar(k.querySelector('.ajakan'), 'keadaan kosong');
+  k.remove();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  const d = await gambar('../js/ui/database.js');
+  const pilih = d.querySelector('#saring-tahap');
+  pilih.value = 'pimnas';
+  pilih.dispatchEvent(new Event('change'));
+  const n = saringTim(ambil().basisData, { tahap: 'pimnas' }).length;
+  sama(d.querySelectorAll('#tabel-database tbody tr').length, n);
+  benar(d.querySelector('#hasil-saring').textContent.includes(String(n)));
+  benar(d.querySelector('#sakelar-simpan') && d.querySelector('#tombol-hapus-tersimpan'));
+  d.remove();
+  kosongkan();
+});
+test('Perbandingan: tahun tanpa data Liga tampil "—"; ada grafik antar-tahun', async () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  const d = await gambar('../js/ui/perbandingan.js');
+  const sel = [...d.querySelectorAll('#tabel-tahunan tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent));
+  sama(sel[0].slice(0, 3), ['2023', '—', '—']);
+  sama(sel[0][4], '2');
+  benar(d.querySelectorAll('.grafik').length >= 2);
   d.remove();
   kosongkan();
 });

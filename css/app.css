@@ -185,3 +185,7 @@ section.kategori { border-top: 1px solid var(--garis); }
   .tahap .nama { grid-column: 3; align-self: end; }
   .tahap .ket { grid-column: 3; align-self: start; }
 }
+/* saringan (Database, Perbandingan) */
+.baris-saring { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-bottom: 12px; }
+.isian-saring { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--baja); }
+.isian-saring select, .isian-saring input { font: inherit; font-weight: 400; color: var(--tinta); padding: 6px 8px; border: 1px solid var(--garis); border-radius: 7px; background: #fff; min-width: 160px; max-width: 100%; }

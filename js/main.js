@@ -17,6 +17,8 @@ const RUTE = {
   simbelmawa: () => import('./ui/simbelmawa.js'),
   pendanaan: () => import('./ui/pendanaan.js'),
   penghargaan: () => import('./ui/penghargaan.js'),
+  database: () => import('./ui/database.js'),
+  perbandingan: () => import('./ui/perbandingan.js'),
   tentang: () => import('./ui/tentang.js'),
 };
 const wadah = document.getElementById('isi');
