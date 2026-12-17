@@ -205,7 +205,8 @@ def main():
         # nominal uang bulat (kelipatan 100.000) dan angka nol bukan data pribadi
         digit = {x for x in re.findall(r"\d{8,}", t) if int(x) % 100_000}
         em = {x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", t)}
-        hit_nama = (nama & ngram) - izin_nama
+        # potongan alamat web ("en wikipedia org") bukan nama orang
+        hit_nama = {x for x in (nama & ngram) - izin_nama if not set(x.split()) & {'org', 'com', 'www', 'http', 'https', 'wikipedia'}}
         sintetis_saja = {x for x in hit_nama if all(w in kosakata for w in x.split())}
         kebetulan += len(sintetis_saja)
         hasil = {"nama": len(hit_nama - sintetis_saja), "angka": len((digit & angka) - IZIN_ANGKA), "email": len(em & email), "judul": len(judul & ngram)}

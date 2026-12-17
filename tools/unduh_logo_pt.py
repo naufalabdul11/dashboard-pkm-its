@@ -24,6 +24,9 @@ KELUAR = AKAR / "assets" / "logo-pt"
 UA = {"User-Agent": "DashboardPKM-logo/1.0 (skrip bangun situs statis; sekali jalan)"}
 CFG = json.loads((AKAR / "local" / "config.json").read_text(encoding="utf-8"))
 SINGKAT = {"Institut Pertanian Bogor": "IPB University"}
+# gambar utama halaman Wikipedia yang ternyata foto kampus, bukan logo (diperiksa manual): pakai lencana inisial
+TOLAK = {"001010", "001012", "001032", "001059"}
+TANPA_UNDUH = "--tanpa-unduh" in sys.argv  # bangun ulang SUMBER.md dan logoPt.js dari cache saja
 
 
 def norm(s):
@@ -111,9 +114,16 @@ def main():
     cache_f = KELUAR / "indeks.json"
     cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
     for kode, nama in sorted(pilih.items(), key=lambda x: x[1]):
+        if kode in TOLAK:
+            (KELUAR / f"{kode}.png").unlink(missing_ok=True)
+            gagal.append((nama, "gambar halaman bukan logo"))
+            continue
         if kode in cache and (KELUAR / f"{kode}.png").exists():  # sudah terunduh: lanjutkan dari jalan sebelumnya
             berhasil[kode] = nama
             sumber.append(cache[kode])
+            continue
+        if TANPA_UNDUH:
+            gagal.append((nama, "logo tidak ditemukan di Wikipedia"))
             continue
         try:
             info = cari_logo(nama)
