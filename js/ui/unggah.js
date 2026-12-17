@@ -1,5 +1,8 @@
 // Halaman "Unggah Data": seret-lepas file, deteksi jenis, laporan pembersihan.
-import { deteksiWorkbook, JENIS } from '../core/deteksi.js';
+import { deteksiWorkbook, JENIS, JENIS_WORKBOOK } from '../core/deteksi.js';
+import { dariSheet, gabungArsip, bangunArsip, keSheet } from '../core/arsip.js';
+import { parseRiwayatKsn } from '../core/riwayat.js';
+import * as lokal from '../io/simpanLokal.js';
 import { parseDataTim } from '../core/dataTim.js';
 import { bersihkan } from '../core/bersih.js';
 import { bernilai } from '../core/review.js';
@@ -14,6 +17,7 @@ import { kenaliTempelan, normalkanBaris, gabungTempelan } from '../core/simbelma
 import { BIDANG } from '../core/bidang.js';
 import { ambil, setel, kosongkan, keluarDariContoh, setelTahun } from '../state.js';
 import { bacaFile } from '../io/bacaFile.js';
+import { unduhSheet } from '../io/unduh.js';
 import { bacaPdf } from '../io/bacaPdf.js';
 import { deteksiPdf, parsePengumuman } from '../core/pengumuman.js';
 import { deteksiPenilaian, parsePenilaian } from '../core/penilaian.js';
@@ -83,12 +87,44 @@ export function prosesPdf(namaBerkas, halaman, opsi = {}) {
 const idDinilai = (s) => { const t = timReview(s); return t ? new Set(t.filter(bernilai).map((x) => x.id)) : null; };
 
 /** Deteksi, parse, bersihkan, simpan ke state. @returns {{jenis: string|null, peringatan: string[]}} */
+/** Gabungkan arsip (satu/beberapa tahun) atau database manual KSN ke database antar-tahun di memori. */
+function prosesDatabase(namaBerkas, sheets, jenis) {
+  const r = jenis === 'arsip' ? dariSheet(sheets) : (() => { const p = parseRiwayatKsn(sheets); return { ok: p.db.size > 0, db: p.db, pesan: p.peringatan.join(' '), peringatan: p.peringatan }; })();
+  if (!r.ok) return { jenis: null, peringatan: [`"${namaBerkas}": ${r.pesan || 'tidak ada tahun yang bisa dibaca.'}`] };
+  let db = ambil().basisData || new Map();
+  const peringatan = [...(r.peringatan || [])];
+  for (const arsip of r.db.values()) {
+    const g = gabungArsip(db, arsip);
+    db = g.db;
+    if (g.diganti) peringatan.push(`Data ${arsip.tahun} di database menggantikan data ${arsip.tahun} sebelumnya.`);
+  }
+  setel('basisData', db);
+  simpanBilaAktif(db);
+  return { jenis, peringatan, tahun: [...r.db.keys()] };
+}
+
+/** Simpan database ke laptop bila pengguna menyalakan "Simpan di laptop ini" (asinkron; galat hanya dicatat). */
+export function simpanBilaAktif(db) {
+  if (!lokal.aktif()) return;
+  lokal.simpan(db).then((h) => { if (!h.ok) console.warn(h.pesan); });
+}
+
+/** Masukkan data tahun yang sedang dimuat ke database antar-tahun. */
+export function masukkanTahunIni() {
+  const arsip = bangunArsip(ambil());
+  const g = gabungArsip(ambil().basisData || new Map(), arsip);
+  setel('basisData', g.db);
+  simpanBilaAktif(g.db);
+  return { tahun: arsip.tahun, jumlah: arsip.tim.length, diganti: g.diganti };
+}
+
 export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
   if (!opsi.dariContoh) keluarDariContoh();
   const d = deteksiWorkbook(sheets);
   if (!d.jenis) {
     return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, Excel pengumuman calon akun Simbelmawa, atau templat/form Data HMD.`] };
   }
+  if (d.jenis === 'arsip' || d.jenis === 'riwayatKsn') return prosesDatabase(namaBerkas, sheets, d.jenis);
   const baris = sheets[d.sheet];
   if (d.jenis === 'dataTim' || d.jenis === 'dataTimRingkas') {
     const ringkas = d.jenis === 'dataTimRingkas';
@@ -153,7 +189,7 @@ async function terimaFile(files, gambarUlang) {
         continue;
       }
       const h = prosesWorkbook(f.name, await bacaFile(f));
-      if (h.jenis) pesanTerakhir.push({ jenis: 'ok', teks: `"${f.name}" dimuat sebagai ${JENIS[h.jenis].label}.` });
+      if (h.jenis) pesanTerakhir.push({ jenis: 'ok', teks: `"${f.name}" dimuat sebagai ${(JENIS[h.jenis] || JENIS_WORKBOOK[h.jenis]).label}${h.tahun ? ` (tahun ${h.tahun.join(', ')})` : ''}.` });
       h.peringatan.forEach((p) => pesanTerakhir.push({ jenis: h.jenis ? 'peringatan' : 'galat', teks: p }));
     } catch (e) {
       pesanTerakhir.push({ jenis: 'galat', teks: `"${f.name}" gagal dibaca: ${e.message}` });
@@ -215,6 +251,29 @@ function laporanCalon(s) {
       baris, { namaUnduh: 'calon-akun-tidak-cocok', namaLembar: 'Tidak cocok' }));
 }
 
+/** Arsip tahunan dan database antar-tahun. */
+function bagianArsip(s, gambar) {
+  const adaTahunIni = !!(s.dataTim || s.pendanaan || s.insentif || s.pimnas || s.review || s.perangkingan);
+  const tahun = tahunDataset(s);
+  const db = s.basisData;
+  return el('section', { class: 'panel bagian' },
+    el('h2', {}, ikon('database'), 'Arsip dan database antar-tahun'),
+    el('p', { class: 'catatan' }, `Simpan data PKM ${tahun} sebagai arsip Excel bertabel, atau masukkan ke database supaya bisa dibandingkan dengan tahun lain di halaman Database dan Perbandingan. `,
+      'Arsip berisi data pribadi (nama dan NRP anggota tim): simpan hanya di penyimpanan internal KSN.'),
+    el('div', { class: 'aksi-judul' },
+      el('button', { id: 'tombol-simpan-arsip', class: 'tombol', type: 'button', disabled: adaTahunIni ? null : '',
+        onclick: () => unduhSheet(`Arsip PKM ${tahun}`, keSheet(bangunArsip(ambil()))) }, `Simpan arsip ${tahun} (Excel)`),
+      el('button', { id: 'tombol-masuk-db', class: 'tombol garis', type: 'button', disabled: adaTahunIni ? null : '',
+        onclick: () => {
+          const h = masukkanTahunIni();
+          pesanTerakhir = [{ jenis: 'ok', teks: `${h.jumlah.toLocaleString('id-ID')} tim PKM ${h.tahun} ${h.diganti ? 'menggantikan data tahun itu di database' : 'dimasukkan ke database'}.` }];
+          gambar();
+        } }, `Masukkan ${tahun} ke database`)),
+    el('p', { class: 'kecil' }, db?.size
+      ? `Database berisi ${db.size} tahun: ${[...db.keys()].join(', ')}. Buka halaman Database atau Perbandingan.`
+      : 'Database masih kosong. Unggah arsip tahunan atau database manual KSN (sheet "Pendanaan 2023", "PIMNAS 2023", dan seterusnya), atau masukkan tahun ini.'));
+}
+
 export function render(wadah) {
   const gambar = () => {
     const s = ambil();
@@ -239,6 +298,7 @@ export function render(wadah) {
       el('h3', {}, 'Data yang sudah dimuat'),
       daftarDimuat(s),
       peringatan.length ? el('div', {}, el('h3', {}, 'Peringatan'), el('ul', { class: 'pesan' }, peringatan.map((p) => el('li', { class: 'peringatan' }, p)))) : null,
+      bagianArsip(s, gambar),
       el('h3', {}, 'Laporan Pembersihan'),
       laporanPembersihan(s.dataTim),
       laporanCalon(s),

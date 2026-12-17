@@ -515,3 +515,46 @@ test('fokus keyboard: cincin fokus kontras >= 3:1 terhadap putih dan latar langi
   const rasio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   benar(rasio(warna, '#FFFFFF') >= 3 && rasio(warna, '#EDF2F9') >= 3, `warna fokus ${warna}`);
 });
+import { keSheet, bangunArsip } from '../js/core/arsip.js';
+import { workbook as wbRiwayat } from './fixtures/riwayatKsn.js';
+import { setelTahun as setelTahun8, keluarDariContoh as keluar8, setelContoh as setelContoh8 } from '../js/state.js';
+test('unggah arsip: masuk ke database; tahun sama -> pesan menggantikan; meta asing ditolak tanpa mengubah database', () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  setelTahun8(2025);
+  const sh = keSheet(bangunArsip(ambil()));
+  kosongkan();
+  const h1 = prosesWorkbook('Arsip PKM 2025.xlsx', sh);
+  sama(h1.jenis, 'arsip');
+  benar(ambil().basisData?.get(2025)?.tim.length > 0);
+  const h2 = prosesWorkbook('Arsip PKM 2025.xlsx', sh);
+  benar(h2.peringatan.some((p) => p.includes('menggantikan')), h2.peringatan.join(' | '));
+  const sebelum = ambil().basisData;
+  const h3 = prosesWorkbook('lain.xlsx', { meta: [['kunci', 'nilai'], ['skema', 'lain']], tim: [['x']] });
+  sama(h3.jenis, null);
+  benar(ambil().basisData === sebelum, 'database tidak berubah');
+  const h4 = prosesWorkbook('db.xlsx', wbRiwayat);
+  sama(h4.jenis, 'riwayatKsn');
+  sama([...ambil().basisData.keys()], [2023, 2024, 2025]);
+  kosongkan();
+});
+test('keluar dari data contoh juga membuang database contoh', () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  setelContoh8(true);
+  keluar8();
+  sama(ambil().basisData, null);
+  kosongkan();
+});
+test('unggah: tombol arsip dan "Masukkan tahun ini ke database" memasukkan tahun berjalan', async () => {
+  kosongkan();
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  setelTahun8(2025);
+  const d = await gambar('../js/ui/unggah.js');
+  benar(d.querySelector('#tombol-simpan-arsip') && d.querySelector('#tombol-masuk-db'));
+  benar(d.textContent.includes('data pribadi'), 'peringatan data pribadi');
+  d.querySelector('#tombol-masuk-db').click();
+  sama([...ambil().basisData.keys()], [2025]);
+  d.remove();
+  kosongkan();
+});

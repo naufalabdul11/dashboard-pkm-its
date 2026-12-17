@@ -1,5 +1,6 @@
-// Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #penghargaan, #unggah, #tentang.
-import { langgan, ambil } from './state.js';
+// Router hash sederhana: #ringkasan, #liga, #review, #simbelmawa, #pendanaan, #penghargaan, #database, #perbandingan, #unggah, #tentang.
+import { langgan, ambil, setel } from './state.js';
+import * as lokal from './io/simpanLokal.js';
 import { perbaruiSpanduk, muatContoh } from './ui/contoh.js';
 import { tahunDataset } from './ui/turunan.js';
 import { ikon, pasangSprite } from './ui/ikon.js';
@@ -41,8 +42,11 @@ langgan((s) => { perbaruiSpanduk(spanduk, s); tulisTahun(s); if (location.hash !
 perbaruiSpanduk(spanduk, ambil());
 tulisTahun(ambil());
 tampil();
+// "Simpan di laptop ini" menyala: muat database antar-tahun yang tersimpan (tidak untuk tautan demo)
+const demo = new URLSearchParams(location.search).has('contoh');
+if (!demo && lokal.aktif()) lokal.muat().then((db) => { if (db && !ambil().basisData) setel('basisData', db); });
 // ?contoh=1 di alamat: langsung muat data contoh (tautan demo)
-if (new URLSearchParams(location.search).has('contoh')) {
+if (demo) {
   history.replaceState(null, '', location.pathname + location.hash); // muat ulang tidak memuat contoh lagi
   muatContoh({ tanpaKonfirmasi: true }).then(() => { if (location.hash === '#unggah') tampil(); });
 }

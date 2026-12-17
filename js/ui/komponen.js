@@ -21,7 +21,7 @@ export function el(tag, atribut = {}, ...anak) {
   for (const [k, v] of Object.entries(atribut)) {
     if (k === 'class') e.className = v;
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v);
+    else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
   }
   for (const a of anak.flat()) if (a !== null && a !== undefined) e.append(a instanceof Node ? a : String(a));
   return e;
