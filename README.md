@@ -18,7 +18,8 @@ dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 | **Liga** | Rincian per bidang, departemen, dan fakultas; persentase ≥300; ranking per bidang. |
 | **Review** | Progres penilaian per dosen, proposal belum dinilai, dan peringatan selisih nilai antar-reviewer. |
 | **Simbelmawa** | Progres isian identitas → submit → validasi dosen → validasi pimpinan, sisa waktu menuju tenggat, tim tertinggal, dan validasi laporan. |
-| **Pendanaan & PIMNAS** | Posisi ITS di antara semua perguruan tinggi pada pengumuman Kemdiktisaintek, peringkat per bidang, dan daftar tim ITS. |
+| **Pendanaan & PIMNAS** | Posisi ITS di antara semua perguruan tinggi pada pengumuman Kemdiktisaintek (grafik peringkat vertikal berlogo PT), peringkat per bidang, daftar tim ITS, dan **strategi**: judul tim didanai/insentif/PIMNAS perguruan tinggi lain dan perbandingannya per bidang. |
+| **Awarding PIMNAS** | Pengganti template Excel rekap medali di lokasi PIMNAS: isi peraih medali per kelas, peringkat perguruan tinggi langsung (Favorit tidak masuk skor), medali ITS, simpan otomatis, impor/ekspor template. |
 | **Penghargaan** | Enam kategori penghargaan Liga sesuai Panduan Liga PKM ITS 2025, dengan langkah hitung per HMD. |
 | **Database** | Semua tim dari setiap tahun yang dimuat (arsip tahunan, database manual KSN 2022–2024), dengan saringan tahun, bidang, fakultas, tahap, dan pencarian; opsi simpan di laptop ini. |
 | **Perbandingan** | Jumlah tim per tahap dari tahun ke tahun, serta per bidang, fakultas, atau departemen. |

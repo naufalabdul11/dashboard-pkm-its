@@ -253,3 +253,19 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
   menampilkan peringatan saat mengimpor.
 - Ekspor "Unduh Data Tim" SIM dengan filter tahun: PKM 2024 = 2.654 tim (2.491 setelah pembersihan), PKM 2026 =
   1.790 tim (1.696 setelah pembersihan).
+
+## (l) Awarding PIMNAS, strategi, dan pelaksanaan (tahap 9)
+
+- **Skor PT** = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster.
+  Favorit tidak dihitung (keputusan pemilik). Rumus ini sama dengan sheet `REAL TIME RANKING` template KSN PIMNAS 38;
+  dicocokkan otomatis: 20 + 20 kelas, peringkat 1 Universitas Hasanuddin 32,4, ITS 11,4 (peringkat 5).
+- Sheet `Sheet6` template memuat rumus keliru (`C23*C2` seharusnya `2*C2`; kolom Perak/Perunggu poster mengambil
+  kolom Emas). Dashboard tidak memakai sheet itu.
+- Di template, kelas GFT presentasi tertulis "2" walau hanya satu kelas; dashboard mengikuti isi template apa adanya.
+- **Kelas PIMNAS 38**: RE 5, RSH 3, K 3, PM 3, KC 2, PI 1, KI 1, VGK 1, GFT 1 (presentasi dan poster).
+- **Rekap prestasi PIMNAS 37 (2024)**: ITS 17 tim; presentasi 3 Emas, 2 Perak, 2 Perunggu; poster 3 Emas, 5 Perak,
+  1 Perunggu. Tahun dibaca dari nama berkas.
+- **Strategi**: perbandingan per bidang dari rekap per PT di PDF pengumuman; daftar judul dari lampiran judul. NIM
+  mahasiswa PT lain tidak ditampilkan.
+- **Pelaksanaan**: tim dengan capaian di bawah batas (awal 50%, bisa diubah 0–100); departemen dari prodi/NIM
+  pengusul di tempelan Simbelmawa.

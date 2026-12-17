@@ -608,6 +608,55 @@ def xlsx_riwayat():
     return hasil
 
 
+KELAS_PIMNAS = {"RE": 5, "RSH": 3, "K": 3, "PM": 3, "KC": 2, "PI": 1, "KI": 1, "VGK": 1, "GFT": 1}
+
+
+def xlsx_awarding(d):
+    """Rekap awarding PIMNAS SINTETIS berbentuk template KSN (sheet Awarding). PT peserta: PT kita + 15 PT contoh.
+    Skor PT = 0,8*(3E+2P+1B) presentasi + 0,2*(3E+2P+1B) poster; Favorit tidak dihitung."""
+    r = random.Random(3838)
+    pt = [NAMA_PT] + [n for _, n in PT_LAIN[:15]]
+    bobot = [3] + [r.randint(1, 4) for _ in pt[1:]]
+    kita_per_bidang = {}
+    for t in d["pimnas"]:
+        kita_per_bidang.setdefault(t["bidang"], []).append(t["ketua_pengumuman"]["nrp"])
+    baris = [["Penilaian", "Bidang", "Kelas", "EMAS", "PERAK", "PERUNGGU", "FAVORIT", "Tim kita"]]
+    hit = collections.defaultdict(collections.Counter)
+    for pen in ("Presentasi", "Poster"):
+        awal = True
+        for bid, n in KELAS_PIMNAS.items():
+            for k in range(1, n + 1):
+                pilih = r.choices(pt, bobot, k=4)
+                tim = ";".join(f"{m}:{kita_per_bidang[bid][0]}" for m, x in zip(("emas", "perak", "perunggu"), pilih) if x == NAMA_PT and kita_per_bidang.get(bid))
+                baris.append([pen if awal else None, bid if k == 1 else None, k, *pilih, tim or None])
+                awal = False
+                for m, x in zip(("emas", "perak", "perunggu"), pilih[:3]):
+                    hit[x][f"{m}_{pen.lower()}"] += 1
+    tulis_xlsx("Awarding PIMNAS (contoh).xlsx", [("Awarding", baris)])
+    skor = {p: (8 * (3 * c["emas_presentasi"] + 2 * c["perak_presentasi"] + c["perunggu_presentasi"])
+                + 2 * (3 * c["emas_poster"] + 2 * c["perak_poster"] + c["perunggu_poster"])) / 10 for p, c in hit.items()}
+    urut = sorted(skor.items(), key=lambda x: (-x[1], x[0]))
+    return {"peringkat1": urut[0][0], "skor1": urut[0][1], "skorKita": skor.get(NAMA_PT, 0),
+            "peringkatKita": 1 + sum(1 for v in skor.values() if v > skor.get(NAMA_PT, 0) + 1e-9)}
+
+
+def xlsx_prestasi():
+    """Rekap prestasi kontingen PIMNAS 2024 SINTETIS (bentuk "Rekap Prestasi Kontingen PIMNAS 37 (2024).xlsx")."""
+    g = Gen()
+    g.r = random.Random(2024)
+    baris = [["Bidang dan Kelas", "Judul PKM", "Nama Mahasiswa", "NIM", "Departemen", "Dosen Pembimbing", "Departemen Dosen Pembimbing", "Penghargaan", "Juara", None],
+             [None, None, None, None, None, None, None, None, "Presentasi", "Poster"]]
+    juara = [("RE", 2, "Emas", "Perak"), ("K", 1, None, "Emas"), ("KC", 2, "Perunggu", None), ("PM", 3, "Perak", "Perak"), ("RSH", 1, None, None)]
+    hit = collections.Counter()
+    for bid, kelas, pres, pos in juara:
+        baris.append([f"PKM-{bid} ({kelas})", g.judul(), g.nama(), f"500320{9000 + kelas}", "Statistika", "Dosen Contoh", "Departemen Statistika", None, pres, pos])
+        for pen, m in (("presentasi", pres), ("poster", pos)):
+            if m:
+                hit[m.lower()] += 1
+    tulis_xlsx("Rekap Prestasi Kontingen PIMNAS 2024 (contoh).xlsx", [("Sheet1", baris)])
+    return dict(hit)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     DEMO.mkdir(exist_ok=True)
@@ -618,13 +667,16 @@ def main():
     html_tempel(d)
     a = acuan(d, hmd, rekap_dana, rekap_ins, pimnas_kita)
     a["riwayat"] = xlsx_riwayat()
+    a["awarding"] = xlsx_awarding(d)
+    a["prestasi2024"] = xlsx_prestasi()
     (DEMO / "acuan-demo.json").write_text(json.dumps(a, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     berkas = []
     for nama, jenis in [("Data Tim (contoh).xlsx", "xlsx"), ("Laporan Review (contoh).xlsx", "xlsx"), ("Perangkingan (contoh).xlsx", "xlsx"),
                         ("Calon Akun Simbelmawa (contoh).xlsx", "xlsx"),
                         ("Data HMD (contoh).xlsx", "xlsx"), ("Pengumuman Pendanaan (contoh).pdf", "pdf"), ("Pengumuman Insentif (contoh).pdf", "pdf"),
                         ("Peserta PIMNAS (contoh).pdf", "pdf"), ("Hasil Penilaian (contoh).pdf", "pdf"), ("Tempel Simbelmawa (contoh).html", "tempel"),
-                        ("Database Pendanaan dan PIMNAS (contoh).xlsx", "xlsx")]:
+                        ("Database Pendanaan dan PIMNAS (contoh).xlsx", "xlsx"), ("Rekap Prestasi Kontingen PIMNAS 2024 (contoh).xlsx", "xlsx"),
+                        ("Awarding PIMNAS (contoh).xlsx", "xlsx")]:
         berkas.append({"nama": nama, "jenis": jenis, "base64": base64.b64encode((DEMO / nama).read_bytes()).decode()})
     (DEMO / "data-contoh.js").write_text(
         "// DIBUAT OTOMATIS oleh tools/buat_data_sintetis.py — DATA SINTETIS, bukan data asli. Jangan diedit manual.\n"

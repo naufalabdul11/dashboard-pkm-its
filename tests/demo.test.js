@@ -26,7 +26,14 @@ test('data contoh: semua berkas dikenali dan angka sama dengan demo/acuan-demo.j
     { juaraUmum: acuan.juara.juaraUmum, mahasiswaTerbanyak: acuan.juara.mahasiswaTerbanyak, terkontributif: acuan.juara.terkontributif, terprogresif: acuan.juara.terprogresif });
   const md = medali(B);
   sama(Object.fromEntries(Object.keys(acuan.juara.medaliEmas).map((k) => [k, md[k].peringkat.filter((x) => x.peringkat === 1).map((x) => normJudul(x.tim.judul)).sort()])), acuan.juara.medaliEmas);
-  benar(BERKAS.length === 11);
+  benar(BERKAS.length === 13);
+  const { skorAwarding, pesertaDariState } = await import('../js/core/awarding.js');
+  const { daftar, kita } = pesertaDariState(s);
+  const aw = skorAwarding(s.awarding, daftar);
+  sama([aw[0].pt, aw[0].skor, aw.find((x) => x.pt === kita)?.skor, aw.find((x) => x.pt === kita)?.peringkat],
+    [acuan.awarding.peringkat1, acuan.awarding.skor1, acuan.awarding.skorKita, acuan.awarding.peringkatKita]);
+  const m24 = s.basisData.get(2024).medali;
+  sama(['emas', 'perak', 'perunggu'].map((p) => m24.filter((x) => x.peringkat === p).length), [acuan.prestasi2024.emas, acuan.prestasi2024.perak, acuan.prestasi2024.perunggu]);
   const db = ambil().basisData;
   sama(Object.fromEntries(['2023', '2024'].map((t) => [t, ['didanai', 'insentif', 'pimnas'].map((k) => db.get(Number(t)).tim.filter((x) => x[k] === true).length)])),
     Object.fromEntries(Object.entries(acuan.riwayat).map(([t, a]) => [t, [a.didanai, a.insentif, a.pimnas]])));

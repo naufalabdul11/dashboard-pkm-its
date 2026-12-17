@@ -65,6 +65,19 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
 4. Kalau dashboard memberi peringatan bahwa jumlah tidak sama dengan Grand Total, kemungkinan PDF berubah format. Periksa
    angkanya secara manual.
 
+### 3b. Awarding PIMNAS (di lokasi PIMNAS)
+
+- Buka **Awarding PIMNAS**. Unggah dulu PDF peserta PIMNAS supaya nama perguruan tinggi bisa dipilih dari daftar.
+- Saat pengumuman, isi peraih Emas, Perak, Perunggu, dan Favorit setiap kelas (presentasi dan poster). Nama boleh
+  diketik singkat (UGM, ITS, UNAIR): dashboard menyeragamkannya. Bila peraihnya ITS, pilih timnya.
+- Skor PT = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster.
+  Favorit dicatat, tidak masuk skor. Peringkat diperbarui setiap kali satu kotak selesai diisi.
+- Isian tersimpan otomatis di browser yang dipakai (per tahun), jadi tidak hilang bila tab tertutup. Isian hanya ada
+  di satu browser: bagikan hasilnya dengan **Unduh Excel**, atau impor template Excel dari rekan.
+- Jumlah kelas per bidang bisa diubah bila PIMNAS tahun itu berbeda dari PIMNAS 38.
+- Rekap prestasi kontingen tahun lalu (Excel berkolom "Bidang dan Kelas" … "Juara") bisa diseret ke Unggah data;
+  medalinya masuk database dan tampil di Perbandingan.
+
 ### 4. Penghargaan Liga
 
 1. Di halaman **Penghargaan**, klik **Unduh templat Data HMD**. Isi untuk setiap HMD: mahasiswa aktif, total pengurus,

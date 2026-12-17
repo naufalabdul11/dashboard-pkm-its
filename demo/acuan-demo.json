@@ -65,5 +65,16 @@
       "insentif": 0,
       "pimnas": 6
     }
+  },
+  "awarding": {
+    "peringkat1": "Universitas Contoh 015",
+    "skor1": 25.6,
+    "skorKita": 7.6,
+    "peringkatKita": 6
+  },
+  "prestasi2024": {
+    "emas": 2,
+    "perak": 3,
+    "perunggu": 1
   }
 }

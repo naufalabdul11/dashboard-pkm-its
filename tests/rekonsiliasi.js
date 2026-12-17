@@ -17,7 +17,8 @@ import { hitungFunnel, gabungTim, rincian, rincianHasil, TIDAK_DIKENAL } from '.
 import { kodeHmd } from '../js/core/hmd.js';
 import { parsePerangkingan } from '../js/core/perangkingan.js';
 import { parseDataTimRingkas } from '../js/core/dataTimRingkas.js';
-import { parseRiwayatKsn } from '../js/core/riwayat.js';
+import { parseRiwayatKsn, parsePrestasiPimnas } from '../js/core/riwayat.js';
+import { dariTemplateExcel, skorAwarding } from '../js/core/awarding.js';
 import { bangunArsip, keSheet, dariSheet } from '../js/core/arsip.js';
 import { rekapTahunan } from '../js/core/basisData.js';
 import { prosesWorkbook, prosesPdf } from '../js/ui/unggah.js';
@@ -347,6 +348,29 @@ async function main() {
     info.push(`Data Tim ${th}: ${s.dataTim.mentah.length} tim -> ${s.dataTim.bersih.length} bersih.`);
   }
   kosongkan();
+
+  // --- tahap 9: awarding PIMNAS 38 dan rekap prestasi PIMNAS 37
+  const aw = acuan.awarding || {};
+  const wbAw = aw.pimnas38 ? await bukuBerkas('awarding38') : null;
+  if (wbAw) {
+    cek('awarding 38: jenis terdeteksi', deteksiWorkbook(wbAw).jenis, 'awarding');
+    const isian = dariTemplateExcel(wbAw);
+    const n = (pen) => Object.keys(isian.entri).filter((k) => k.startsWith(pen)).length;
+    cek('awarding 38: kelas terisi presentasi / poster', [n('presentasi'), n('poster')], [aw.pimnas38.jumlahKelas.presentasi, aw.pimnas38.jumlahKelas.poster]);
+    const r = skorAwarding(isian, []);
+    cek('awarding 38: 10 besar (PT, skor)', r.slice(0, 10).map((x) => [x.pt, Math.round(x.skor * 1e6) / 1e6]), aw.pimnas38.peringkat10);
+    const its = r.find((x) => x.pt === 'Institut Teknologi Sepuluh Nopember');
+    cek('awarding 38: ITS skor / peringkat', [Math.round(its.skor * 1e6) / 1e6, its.peringkat], [aw.pimnas38.its.skor, aw.pimnas38.its.peringkat]);
+    cek('awarding 38: PT bermedali', r.filter((x) => x.skor > 0).length, aw.pimnas38.ptBermedali);
+  } else info.push('Awarding PIMNAS 38 asli tidak tersedia — dilewati.');
+  const wbP37 = aw.pimnas37Its ? await bukuBerkas('prestasi37') : null;
+  if (wbP37) {
+    cek('prestasi 37: jenis terdeteksi', deteksiWorkbook(wbP37).jenis, 'prestasiPimnas');
+    const m = parsePrestasiPimnas(wbP37, { tahun: 2024, ptKita: 'Institut Teknologi Sepuluh Nopember' });
+    const hit = (pen) => m.filter((x) => x.penilaian === pen).reduce((o, x) => ((o[x.peringkat[0].toUpperCase() + x.peringkat.slice(1)] = (o[x.peringkat[0].toUpperCase() + x.peringkat.slice(1)] || 0) + 1), o), {});
+    cek('prestasi 37: medali ITS presentasi', hit('presentasi'), aw.pimnas37Its.presentasi);
+    cek('prestasi 37: medali ITS poster', hit('poster'), aw.pimnas37Its.poster);
+  } else info.push('Rekap prestasi PIMNAS 37 asli tidak tersedia — dilewati.');
 
   const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
   cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);
