@@ -17,6 +17,11 @@ import { hitungFunnel, gabungTim, rincian, rincianHasil, TIDAK_DIKENAL } from '.
 import { kodeHmd } from '../js/core/hmd.js';
 import { parsePerangkingan } from '../js/core/perangkingan.js';
 import { parseDataTimRingkas } from '../js/core/dataTimRingkas.js';
+import { parseRiwayatKsn } from '../js/core/riwayat.js';
+import { bangunArsip, keSheet, dariSheet } from '../js/core/arsip.js';
+import { rekapTahunan } from '../js/core/basisData.js';
+import { prosesWorkbook, prosesPdf } from '../js/ui/unggah.js';
+import { kosongkan, ambil, setelTahun } from '../js/state.js';
 import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, terkontributif, terprogresif, medali } from '../js/core/penghargaan.js';
 
 const el = document.getElementById('hasil');
@@ -116,9 +121,11 @@ async function main() {
   const hitungBidang = (daftar) => daftar.reduce((m, j) => ((m[j.bidang] = (m[j.bidang] || 0) + 1), m), {});
   const kanon = (d) => cariDepartemen(d)?.departemen ?? `?${d}`;
   const cocokPdf = {};
+  const halPdf = {};
   for (const k of ['pendanaan', 'insentif', 'pimnas']) {
     const a = acuan.pdf[k];
     const h = await bacaPdf(await (await fetch(`/_asli_pdf/${k}`)).arrayBuffer());
+    halPdf[k] = h.halaman;
     cek(`${k}: jenis PDF terdeteksi`, deteksiPdf(h.halaman), k);
     const p = parsePengumuman(k, h.halaman, KODE);
     const its = p.rekap.find((r) => r.kodePT === KODE);
@@ -296,6 +303,50 @@ async function main() {
     cek('data tim ringkas: irisan dengan Data Tim lama', rk.tim.filter((t) => lama.has(t.id)).length, fb.dataTimRingkas.irisanDataTimLama);
     cek('data tim ringkas: ketua per tim', [...rk.anggota.values()].filter((a) => a.length === 1).length, rk.tim.length - [...rk.anggota.values()].filter((a) => a.length === 0).length);
   } else info.push('Data Tim ringkas asli tidak tersedia — dilewati.');
+
+  // --- tahap 8: riwayat database manual KSN, arsip tahunan
+  const wbRiw = acuan.riwayat ? await bukuBerkas('riwayatKsn') : null;
+  if (wbRiw) {
+    cek('riwayat: jenis terdeteksi', deteksiWorkbook(wbRiw).jenis, 'riwayatKsn');
+    const { db, peringatan } = parseRiwayatKsn(wbRiw);
+    cek('riwayat: tahun', [...db.keys()].map(String), Object.keys(acuan.riwayat).sort());
+    for (const [th, a] of Object.entries(acuan.riwayat)) {
+      const tim = db.get(Number(th))?.tim || [];
+      const n = (k) => tim.filter((t) => t[k] === true).length;
+      cek(`riwayat ${th}: didanai / insentif / PIMNAS`, [n('didanai'), n('insentif'), n('pimnas')], [a.didanai, a.insentif, a.pimnas]);
+      for (const k of ['didanai', 'insentif']) {
+        cek(`riwayat ${th}: ${k} per bidang`, tim.filter((t) => t[k] === true).reduce((m, t) => ((m[t.bidang || '?'] = (m[t.bidang || '?'] || 0) + 1), m), {}), a.perBidang[k]);
+      }
+      cek(`riwayat ${th}: didanai per departemen ketua`, tim.filter((t) => t.didanai === true).reduce((m, t) => ((m[t.departemen] = (m[t.departemen] || 0) + 1), m), {}), a.perDepartemen.didanai);
+    }
+    info.push(`riwayat: ${peringatan.length} peringatan impor (${peringatan.slice(0, 3).join(' | ')}${peringatan.length > 3 ? ' …' : ''})`);
+  } else info.push('Database manual KSN asli tidak tersedia — dilewati.');
+  // arsip 2025 lewat jalur unggah dashboard, bolak-balik Excel, lalu rekap tahunan
+  kosongkan();
+  prosesWorkbook(acuan.sumber.daftar, wbDaftar);
+  prosesWorkbook(acuan.sumber.review, wbReview);
+  for (const k of ['pendanaan', 'insentif', 'pimnas']) if (halPdf[k]) prosesPdf(`${k}.pdf`, halPdf[k]);
+  setelTahun(2025);
+  const ars = dariSheet(keSheet(bangunArsip(ambil())));
+  cek('arsip 2025: terbaca kembali', ars.ok, true);
+  const rk25 = rekapTahunan(ars.db)[0];
+  cek('arsip 2025: pendaftar / ≥300 / didanai / insentif / PIMNAS', [rk25.pendaftar, rk25.minimal300, rk25.didanai, rk25.insentif, rk25.pimnas],
+    [acuan.setelahDuplikat, acuan.minimal300, acuan.pdf.pendanaan.its.total, acuan.pdf.insentif.its.total, acuan.pdf.pimnas.jumlahJudulIts]);
+  for (const th of ['2024', '2026']) {
+    const a = fb[`dataTimRingkas${th}`];
+    const wb = a ? await bukuBerkas(`dataTimRingkas${th}`) : null;
+    if (!wb) { info.push(`Data Tim ${th} asli tidak tersedia — dilewati.`); continue; }
+    kosongkan();
+    const h = prosesWorkbook(`Data Tim ${th}.xlsx`, wb);
+    setelTahun(Number(th));
+    const s = ambil();
+    const status = s.dataTim.mentah.reduce((m, t) => ((m[t.statusUpload] = (m[t.statusUpload] || 0) + 1), m), {});
+    cek(`data tim ${th}: jenis / tim / status`, [h.jenis, s.dataTim.mentah.length, status], ['dataTimRingkas', a.tim, a.status]);
+    const r = rekapTahunan(dariSheet(keSheet(bangunArsip(s))).db)[0];
+    cek(`arsip ${th}: pendaftar = tim bersih; tahap lain tanpa data`, [r.tahun, r.pendaftar, r.minimal300, r.didanai], [Number(th), s.dataTim.bersih.length, null, null]);
+    info.push(`Data Tim ${th}: ${s.dataTim.mentah.length} tim -> ${s.dataTim.bersih.length} bersih.`);
+  }
+  kosongkan();
 
   const tidakDikenal = rincian(gabungTim(b.bersih, rv.tim), 'fakultas').find((r) => r.nama === TIDAK_DIKENAL);
   cek('tim tanpa fakultas (Tidak dikenal)', tidakDikenal ? tidakDikenal.pendaftar : 0, 0);

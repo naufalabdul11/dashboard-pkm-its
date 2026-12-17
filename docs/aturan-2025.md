@@ -229,3 +229,27 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 | Perangkingan (LIGA PKM ITS 2025, pelatihan Upload Proposal) | 1.644 tim; 1.453 bernilai; 935 ≥300; nilai sama dengan BISMILLAH INI BENAR untuk 1.469 dari 1.640 ID yang ada di keduanya |
 | Data Tim ringkas (filter PKM 2025) | 2.303 tim (SUDAH 2.095, BELUM 208), mencakup semua 2.244 ID Data Tim format lama |
 | PDF pengumuman | daftar judul semua PT = jumlah rekap (pendanaan 1.590) |
+
+## (k) Database antar-tahun dan riwayat 2022–2024 (tahap 8)
+
+- **Arsip tahunan** berisi tabel `tim` (satu baris per tim, tahap yang dicapai bernilai ya/tidak/kosong), `anggota`
+  (urutan 1 = ketua), dan `pt` (rekap per perguruan tinggi dari PDF pengumuman). Kosong berarti data tahap itu tidak
+  dimuat tahun itu, bukan "tidak lolos".
+- Tim di PDF pengumuman yang tidak cocok dengan tim Liga tetap masuk arsip dengan ID `P-<NIM ketua>` dan sumber
+  `pengumuman`.
+- **Riwayat dari database manual KSN** (`Database Pendanaan & PIMNAS 3 Tahun Terakhir.xlsx`): tim = baris yang kolom
+  Judul-nya terisi; baris berikutnya anggota. Bidang AI dan GFT di sheet Pendanaan dihitung skema insentif. Tim PIMNAS
+  digabung ke tim pendanaan tahun yang sama lewat judul (huruf kecil, spasi dirapikan) atau NRP ketua.
+- Hasil (dicocokkan otomatis dengan hitungan Python terpisah):
+
+  | Tahun | Didanai | Insentif | PIMNAS |
+  |---|---|---|---|
+  | 2022 | 59 | 0 | 30 |
+  | 2023 | 172 | 33 | 35 |
+  | 2024 | 147 | 0 | 44 |
+
+- Lima tim PIMNAS 2022–2024 tidak ditemukan di sheet Pendanaan tahun yang sama (judul berubah, atau tim skema insentif
+  yang tidak tercatat di sheet Pendanaan). Tim itu tetap dihitung PIMNAS dengan status pendanaan "tidak", dan dashboard
+  menampilkan peringatan saat mengimpor.
+- Ekspor "Unduh Data Tim" SIM dengan filter tahun: PKM 2024 = 2.654 tim (2.491 setelah pembersihan), PKM 2026 =
+  1.790 tim (1.696 setelah pembersihan).

@@ -11,7 +11,7 @@ AKAR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(AKAR / "tools"))
 from jalankan_tes import KANDIDAT  # noqa: E402
 
-HALAMAN = ["ringkasan", "liga", "review", "simbelmawa", "pendanaan", "penghargaan"]
+HALAMAN = ["ringkasan", "liga", "review", "simbelmawa", "pendanaan", "penghargaan", "perbandingan"]
 
 
 def main():

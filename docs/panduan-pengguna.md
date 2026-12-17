@@ -80,6 +80,21 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
 - **Unduh ringkasan PDF** di halaman Ringkasan membuka dialog cetak. Pilih printer **Simpan sebagai PDF**. Ringkasannya
   muat dalam satu halaman A4.
 
+### 6. Database antar-tahun
+
+- Di akhir setiap tahun, buka **Unggah data** dan tekan **Simpan arsip <tahun> (Excel)**. Simpan berkasnya di
+  penyimpanan internal KSN: berkas ini berisi nama dan NRP anggota tim.
+- Tekan **Masukkan <tahun> ke database** untuk membandingkannya dengan tahun lain. Arsip tahun lalu dan database manual
+  KSN (sheet `Pendanaan 2023`, `PIMNAS 2023`, ...) cukup diseret ke halaman Unggah data.
+- Halaman **Database** menampilkan semua tim dari semua tahun. Saring per tahun, bidang, fakultas, atau tahap
+  (misalnya semua tim yang lolos PIMNAS), cari judul atau nama anggota, lalu unduh hasilnya ke Excel.
+- Halaman **Perbandingan** menampilkan jumlah tim per tahap dari tahun ke tahun. Tanda "—" berarti data tahap itu
+  tidak ada untuk tahun tersebut.
+- **Simpan di laptop ini** (halaman Database) menyimpan database di browser laptop Anda, sehingga tidak perlu diunggah
+  ulang setiap membuka dashboard. Mati secara bawaan. Jangan nyalakan di komputer bersama. Tombol **Hapus semua data
+  tersimpan** menghapusnya.
+- Untuk database bersama pengurus, pakai Google Sheets KSN: lihat [google-sheets.md](google-sheets.md).
+
 ## Arti angka utama
 
 | Angka | Arti |

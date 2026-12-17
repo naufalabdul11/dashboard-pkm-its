@@ -394,6 +394,15 @@ def acuan_format_baru(review, mentah, cfg):
             "perBidang": dict(sorted(collections.Counter(norm_bidang(r[i["Bidang"]]) or "?" for r in tim).items())),
             "adaDiReviewBenar": sum(1 for k in rata if k in review), "nilaiSamaDenganBenar": sama,
         }
+    for th in ("2024", "2026"):
+        if b.get(f"dataTimRingkas{th}"):
+            ws = openpyxl.load_workbook(b[f"dataTimRingkas{th}"], data_only=True).worksheets[0]
+            R = list(ws.iter_rows(values_only=True))
+            ids, status = [], collections.Counter()
+            for r in R[2:]:
+                if r and norm_teks(r[9]):
+                    ids.append(norm_teks(r[9])); status[norm_teks(r[2]).upper()] += 1
+            hasil[f"dataTimRingkas{th}"] = {"tim": len(ids), "idUnik": len(set(ids)), "status": dict(status)}
     if b.get("dataTimRingkas2025"):
         ws = openpyxl.load_workbook(b["dataTimRingkas2025"], data_only=True).worksheets[0]
         R = list(ws.iter_rows(values_only=True))

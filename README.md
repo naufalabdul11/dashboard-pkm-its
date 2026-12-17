@@ -20,15 +20,19 @@ dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 | **Simbelmawa** | Progres isian identitas → submit → validasi dosen → validasi pimpinan, sisa waktu menuju tenggat, tim tertinggal, dan validasi laporan. |
 | **Pendanaan & PIMNAS** | Posisi ITS di antara semua perguruan tinggi pada pengumuman Kemdiktisaintek, peringkat per bidang, dan daftar tim ITS. |
 | **Penghargaan** | Enam kategori penghargaan Liga sesuai Panduan Liga PKM ITS 2025, dengan langkah hitung per HMD. |
-| **Unggah Data** | Seret file (jenisnya dikenali otomatis), kotak tempel Simbelmawa, dan laporan pembersihan data. |
+| **Database** | Semua tim dari setiap tahun yang dimuat (arsip tahunan, database manual KSN 2022–2024), dengan saringan tahun, bidang, fakultas, tahap, dan pencarian; opsi simpan di laptop ini. |
+| **Perbandingan** | Jumlah tim per tahap dari tahun ke tahun, serta per bidang, fakultas, atau departemen. |
+| **Unggah Data** | Seret file (jenisnya dikenali otomatis), kotak tempel Simbelmawa, laporan pembersihan data, dan tombol simpan arsip tahunan. |
 | **Tentang** | Atribusi, privasi, panduan singkat, dan file contoh. |
 
-Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG.
+Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun bisa disimpan sebagai arsip Excel bertabel
+(tabel `tim`, `anggota`, `pt`) dan digabung di Google Sheets KSN: lihat [docs/google-sheets.md](docs/google-sheets.md).
 
 | | |
 |---|---|
 | ![Liga](docs/gambar/liga.png) | ![Review](docs/gambar/review.png) |
 | ![Pendanaan & PIMNAS](docs/gambar/pendanaan.png) | ![Penghargaan](docs/gambar/penghargaan.png) |
+| ![Perbandingan antar-tahun](docs/gambar/perbandingan.png) | ![Simbelmawa](docs/gambar/simbelmawa.png) |
 
 ## Sumber data yang diolah
 
@@ -78,12 +82,13 @@ Lokasi data asli diatur di `local/config.json`, yang masuk `.gitignore`.
 index.html, css/        halaman dan gaya
 js/core/                logika murni: pembaca file, pembersihan, agregasi, rumus penghargaan (diuji)
 js/ui/                  halaman-halaman dashboard
-js/io/                  membaca Excel/PDF, unduhan Excel/PNG
+js/io/                  membaca Excel/PDF, unduhan Excel/PNG, simpan di laptop (IndexedDB)
 js/data/                tabel rujukan departemen–fakultas–HMD dan kode prodi NRP (boleh diedit)
 demo/                   data sintetis untuk demo
 docs/                   panduan pengguna, aturan perhitungan, rancangan
 tests/                  tes unit, fixture sintetis, rekonsiliasi lokal
 tools/                  skrip bantu Python
+apps-script/            Apps Script untuk spreadsheet database KSN
 ```
 
 ## Memperbarui tabel rujukan

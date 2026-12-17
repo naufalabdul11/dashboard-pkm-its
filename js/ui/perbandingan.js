@@ -45,8 +45,9 @@ export function render(wadah) {
     grid: { left: 8, right: 24, top: 40, bottom: 8, containLabel: true },
     xAxis: { type: 'category', data: tahun },
     yAxis: { type: 'value', minInterval: 1 },
-    series: TAHAP.map((t, i) => ({
-      name: LABEL_TAHAP[t], type: 'line', connectNulls: false, symbolSize: 8, color: warnaTahap(t, i),
+    // hanya hasil nasional: tahap Liga (ratusan–ribuan) membuat garis didanai/PIMNAS (puluhan) tak terbaca
+    series: ['didanai', 'insentif', 'pimnas'].map((t, i) => ({
+      name: LABEL_TAHAP[t], type: 'line', connectNulls: false, symbolSize: 8, color: warnaTahap(t, i), label: { show: true, position: 'top' },
       data: rekap.map((r) => r[KUNCI_REKAP[t]] ?? '-'),
     })),
   };
@@ -58,7 +59,8 @@ export function render(wadah) {
     bagian('Per tahun', 'banding',
       el('p', { class: 'catatan' }, '"—" berarti data tahap itu tidak ada untuk tahun tersebut (mis. riwayat 2022–2024 hanya mencatat pendanaan dan PIMNAS).'),
       el('div', { id: 'tabel-tahunan' }, tabel(kolom, baris, { namaUnduh: 'perbandingan-per-tahun' })),
-      grafik(opsiGaris, { namaUnduh: 'perbandingan-per-tahun', label: 'Jumlah tim per tahap per tahun', tinggi: 340 })),
+      el('h3', {}, 'Hasil nasional per tahun'),
+      grafik(opsiGaris, { namaUnduh: 'hasil-nasional-per-tahun', label: 'Jumlah tim didanai, insentif, dan PIMNAS per tahun', tinggi: 320 })),
     bagian('Per kategori', 'liga',
       el('div', { class: 'baris-saring' },
         el('label', { class: 'isian-saring', for: 'banding-kunci' }, 'Kelompokkan per ',

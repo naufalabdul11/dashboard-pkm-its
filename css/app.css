@@ -189,3 +189,6 @@ section.kategori { border-top: 1px solid var(--garis); }
 .baris-saring { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-bottom: 12px; }
 .isian-saring { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--baja); }
 .isian-saring select, .isian-saring input { font: inherit; font-weight: 400; color: var(--tinta); padding: 6px 8px; border: 1px solid var(--garis); border-radius: 7px; background: #fff; min-width: 160px; max-width: 100%; }
+.isian-saring { max-width: 100%; min-width: 0; }
+.isian-saring select { width: 100%; text-overflow: ellipsis; }
+@media (max-width: 640px) { .isian-saring { flex: 1 1 100%; } .isian-saring select, .isian-saring input { min-width: 0; } }

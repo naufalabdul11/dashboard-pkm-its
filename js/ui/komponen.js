@@ -32,7 +32,7 @@ const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('id-ID') : v ?? '')
 /** Tabel dengan tombol "Unduh Excel". */
 export function tabel(kolom, baris, opsi = {}) {
   const kepala = el('tr', {}, kolom.map((k) => el('th', {}, k.label)));
-  const isi = baris.map((b) => el('tr', {}, kolom.map((k) => el('td', typeof b[k.kunci] === 'number' ? { class: 'angka' } : {}, fmt(b[k.kunci])))));
+  const isi = baris.map((b) => el('tr', {}, kolom.map((k) => el('td', typeof b[k.kunci] === 'number' || b[k.kunci] === '—' ? { class: 'angka' } : {}, fmt(b[k.kunci])))));
   const tombol = opsi.namaUnduh
     ? el('button', { class: 'tombol kecil', type: 'button', onclick: () => unduhExcel(opsi.namaUnduh, [{ nama: opsi.namaLembar || 'Data', kolom, baris }]) }, 'Unduh Excel')
     : null;
