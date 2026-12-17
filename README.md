@@ -34,6 +34,7 @@ Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun b
 | ![Liga](docs/gambar/liga.png) | ![Review](docs/gambar/review.png) |
 | ![Pendanaan & PIMNAS](docs/gambar/pendanaan.png) | ![Penghargaan](docs/gambar/penghargaan.png) |
 | ![Perbandingan antar-tahun](docs/gambar/perbandingan.png) | ![Simbelmawa](docs/gambar/simbelmawa.png) |
+| ![Awarding PIMNAS](docs/gambar/awarding.png) | |
 
 ## Sumber data yang diolah
 

@@ -777,3 +777,31 @@ test('Simbelmawa: pemantauan pelaksanaan dengan batas capaian, rekap per departe
   d.remove();
   kosongkan();
 });
+test('Awarding: isian yang diganti dari luar (data contoh, impor di Unggah) langsung tampil', async () => {
+  kosongkan();
+  setelTahun8(2034);
+  hapusIsian(2034);
+  const d = await gambar('../js/ui/awarding.js');
+  sama(nilaiKartuLabel(d, 'Emas poster'), '0');
+  const { setel: setelLuar } = await import('../js/state.js');
+  setelLuar('awarding', setelEntri9(isianKosong9({ RE: 1 }), 'poster', 'RE', 1, { emas: 'ITS' }));
+  sama(nilaiKartuLabel(d, 'Emas poster'), '1');
+  sama(d.querySelector('#aw-poster-RE-1-emas').value, 'ITS');
+  d.remove();
+  hapusIsian(2034);
+  kosongkan();
+});
+test('Awarding: setelah halaman lain digambar di wadah yang sama, perubahan isian tidak menggambar Awarding lagi', async () => {
+  kosongkan();
+  setelTahun8(2035);
+  hapusIsian(2035);
+  const d = await gambar('../js/ui/awarding.js');
+  const { render: renderTentang } = await import('../js/ui/tentang.js');
+  renderTentang(d);
+  const { setel: setelLuar } = await import('../js/state.js');
+  setelLuar('awarding', isianKosong9({ RE: 1 }));
+  benar(d.querySelector('h1').textContent.startsWith('Tentang'), d.querySelector('h1').textContent);
+  d.remove();
+  hapusIsian(2035);
+  kosongkan();
+});

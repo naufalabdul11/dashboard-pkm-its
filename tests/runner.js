@@ -34,6 +34,7 @@ export function benar(kondisi, pesan) {
 export async function jalankan(el) {
   const detail = [];
   for (const { nama, fn } of daftar) {
+    if (el) el.dataset.berjalan = nama; // untuk melacak tes yang menggantung
     try {
       await fn();
       detail.push({ nama, ok: true, pesan: '' });

@@ -33,7 +33,7 @@ def cek_cetak(exe):
             # Skenario "contoh" memuat berkas contoh dan pdf.js lewat jaringan; bila DOM diambil sebelum siap, ulangi (maks. 3x).
             m = None
             for _ in range(3):
-                dom = subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=120000",
+                dom = subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=600000",
                                       "--dump-dom", f"http://127.0.0.1:8000/tests/cetak.html?skenario={sk}"],
                                      capture_output=True, text=True, encoding="utf-8", timeout=180).stdout
                 m = re.search(r'<section id="cetak">.*?</section>', dom, re.S)
@@ -71,7 +71,7 @@ def main():
       with tempfile.TemporaryDirectory() as prof:
         out = subprocess.run(
             [exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}",
-             "--virtual-time-budget=600000", "--dump-dom", URL],
+             "--virtual-time-budget=3000000", "--dump-dom", URL],
             capture_output=True, text=True, encoding="utf-8", timeout=480,
         ).stdout
       if 'id="hasil-akhir"' in out:

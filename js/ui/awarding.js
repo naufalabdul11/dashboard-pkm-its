@@ -1,6 +1,6 @@
 // Halaman Awarding PIMNAS: isi peraih medali per kelas, peringkat perguruan tinggi langsung, medali PT kita.
 // Halaman ini menggambar bagiannya sendiri (seperti Unggah) supaya fokus kotak isian tidak hilang saat mengetik.
-import { ambil, setel } from '../state.js';
+import { ambil, setel, langgan } from '../state.js';
 import { el, isi, judulHalaman, bagian, kartu, tabel, grafik, WARNA } from './komponen.js';
 import { ikon } from './ikon.js';
 import { KELAS_AWAL, PENILAIAN, PERINGKAT, isianKosong, setelEntri, setelJumlahKelas, kunciEntri, skorAwarding, medaliKita, normPT, keSheetAwarding, dariTemplateExcel, pesertaDariState } from '../core/awarding.js';
@@ -27,16 +27,28 @@ function isianSekarang(s) {
   return i;
 }
 
+// Isian terakhir yang ditulis halaman ini sendiri; perubahan lain (data contoh, impor di Unggah) menggambar ulang halaman.
+let terakhir = null;
+let lepas = null;
+
 /** Simpan isian ke state dan (bila bukan data contoh) ke browser. */
 function simpan(isian) {
   const s = ambil();
+  terakhir = isian;
   setel('awarding', isian);
   if (!s.contoh) simpanIsian(tahunDataset(s), isian);
 }
 
 export function render(wadah) {
+  lepas?.();
   const s0 = ambil();
-  isianSekarang(s0);
+  terakhir = isianSekarang(s0);
+  // wadah #isi dipakai bersama semua halaman: berhenti bila elemen halaman ini sudah tidak tampil
+  let tanda = null;
+  lepas = langgan((s) => {
+    if (!tanda?.isConnected) { lepas?.(); lepas = null; return; }
+    if (s.awarding !== terakhir) render(wadah);
+  });
   const { daftar, kita } = daftarPeserta(ambil());
   const idList = 'aw-daftar-pt';
   const datalist = el('datalist', { id: idList }, daftar.map((n) => el('option', { value: n })));
@@ -152,4 +164,5 @@ export function render(wadah) {
       } }, 'Kosongkan isian awarding')));
   gambarRingkas();
   gambarForm();
+  tanda = wadah.firstElementChild;
 }
