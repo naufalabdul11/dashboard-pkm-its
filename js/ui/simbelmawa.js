@@ -18,6 +18,47 @@ function teksSisa(s) {
   return w.lewat ? 'Tenggat terlewat' : `${w.hari} hari ${w.jam} jam`;
 }
 
+let batasCapaian = 50;
+
+/** Tim dengan capaian di bawah batas (bisa diubah) dan rekap per departemen ketua. */
+function pemantauanPelaksanaan(pelaksanaan) {
+  const daftar = el('div', {});
+  const pesan = el('p', { id: 'pesan-batas-capaian', class: 'kecil', role: 'status' });
+  const gambar = () => {
+    const rendah = pelaksanaan.filter((x) => (x.capaian ?? 0) < batasCapaian).sort((a, b) => (a.capaian ?? 0) - (b.capaian ?? 0));
+    daftar.replaceChildren(el('p', { class: 'kecil' }, `${rendah.length} dari ${pelaksanaan.length} tim di bawah ${batasCapaian}%.`),
+      el('div', { id: 'tabel-capaian-rendah' }, tabel([{ kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' }, { kunci: 'departemen', label: 'Departemen' },
+        { kunci: 'capaian', label: 'Capaian (%)' }, { kunci: 'sisaDana', label: 'Sisa dana (Rp)' }],
+      rendah.map((x) => ({ ...x, departemen: departemen(x) })), { namaUnduh: `capaian-di-bawah-${batasCapaian}`, namaLembar: 'Capaian rendah' })));
+  };
+  const per = new Map();
+  for (const x of pelaksanaan) {
+    const d = departemen(x);
+    if (!per.has(d)) per.set(d, { departemen: d, tim: 0, total: 0, sisaDana: 0 });
+    const r = per.get(d);
+    r.tim++; r.total += x.capaian ?? 0; r.sisaDana += x.sisaDana ?? 0;
+  }
+  const rekap = [...per.values()].map((r) => ({ ...r, rata: Math.round((r.total / r.tim) * 10) / 10 })).sort((a, b) => a.rata - b.rata || b.tim - a.tim);
+  gambar();
+  return el('div', {},
+    el('h3', {}, 'Pemantauan capaian'),
+    el('div', { class: 'baris-isian' },
+      el('label', { for: 'batas-capaian' }, 'Tandai tim dengan capaian di bawah (%): '),
+      el('input', { id: 'batas-capaian', type: 'text', inputmode: 'numeric', class: 'isian-kecil', value: String(batasCapaian),
+        onchange: (e) => {
+          const t = String(e.target.value).trim();
+          const n = /^\d{1,3}$/.test(t) ? Number(t) : NaN;
+          if (!(n >= 0 && n <= 100)) { pesan.textContent = 'Isi bilangan bulat 0–100.'; return; }
+          pesan.textContent = '';
+          batasCapaian = n;
+          gambar();
+        } }), pesan),
+    daftar,
+    el('h3', {}, 'Pelaksanaan per departemen ketua'),
+    el('div', { id: 'tabel-pelaksanaan-dept' }, tabel([{ kunci: 'departemen', label: 'Departemen' }, { kunci: 'tim', label: 'Tim' }, { kunci: 'rata', label: 'Rata-rata capaian (%)' },
+      { kunci: 'sisaDana', label: 'Total sisa dana (Rp)' }], rekap, { namaUnduh: 'pelaksanaan-per-departemen' })));
+}
+
 export function render(wadah) {
   const s = ambil();
   const usulan = s.simbelmawa?.usulan || [];
@@ -89,6 +130,7 @@ export function render(wadah) {
         { kunci: 'departemen', label: 'Departemen' }, { kunci: 'capaian', label: 'Capaian (%)' }, { kunci: 'sisaDana', label: 'Sisa dana (Rp)' }, { kunci: 'waktuMenit', label: 'Waktu kegiatan (menit)' }],
       [...pelaksanaan].sort((a, b) => (a.capaian ?? 0) - (b.capaian ?? 0)).map((x) => ({ ...x, bidang: NAMA_BIDANG[x.bidang] || TIDAK_DIKENAL, departemen: departemen(x) })),
       { namaUnduh: 'pelaksanaan-kegiatan', namaLembar: 'Pelaksanaan' })),
+      pemantauanPelaksanaan(pelaksanaan),
     );
   }
 

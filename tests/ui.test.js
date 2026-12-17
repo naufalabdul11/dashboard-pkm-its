@@ -758,3 +758,22 @@ test('Pendanaan: bagian strategi memilih PT lain dan menampilkan judul serta per
   d.remove();
   kosongkan();
 });
+import { htmlPelaksanaan as htmlPel9 } from './fixtures/tempelan2.js';
+test('Simbelmawa: pemantauan pelaksanaan dengan batas capaian, rekap per departemen, isian tak valid', async () => {
+  kosongkan();
+  prosesTempelan({ html: htmlPel9 });
+  const d = await gambar('../js/ui/simbelmawa.js');
+  const batas = d.querySelector('#batas-capaian');
+  sama(batas.value, '50');
+  sama(d.querySelectorAll('#tabel-capaian-rendah tbody tr').length, 1);
+  benar(d.querySelector('#tabel-pelaksanaan-dept').textContent.includes('Teknik Elektro'));
+  batas.value = '101'; batas.dispatchEvent(new Event('change'));
+  sama(d.querySelectorAll('#tabel-capaian-rendah tbody tr').length, 1, 'batas tak valid: daftar tidak berubah');
+  benar(d.querySelector('#pesan-batas-capaian').textContent.includes('0–100'));
+  batas.value = '100'; batas.dispatchEvent(new Event('change'));
+  sama(d.querySelectorAll('#tabel-capaian-rendah tbody tr').length, 1);
+  batas.value = '100,5'; batas.dispatchEvent(new Event('change'));
+  benar(d.querySelector('#pesan-batas-capaian').textContent.includes('0–100'));
+  d.remove();
+  kosongkan();
+});
