@@ -1,13 +1,14 @@
 // Halaman Awarding PIMNAS: isi peraih medali per kelas, peringkat perguruan tinggi langsung, medali PT kita.
 // Halaman ini menggambar bagiannya sendiri (seperti Unggah) supaya fokus kotak isian tidak hilang saat mengetik.
 import { ambil, setel, langgan } from '../state.js';
-import { el, isi, judulHalaman, bagian, kartu, tabel, grafik, WARNA } from './komponen.js';
+import { el, isi, judulHalaman, bagian, kartu, tabel, grafik } from './komponen.js';
 import { ikon } from './ikon.js';
 import { KELAS_AWAL, PENILAIAN, PERINGKAT, isianKosong, setelEntri, setelJumlahKelas, kunciEntri, skorAwarding, medaliKita, normPT, keSheetAwarding, dariTemplateExcel, pesertaDariState } from '../core/awarding.js';
 import { simpanIsian, muatIsian, hapusIsian } from '../io/simpanAwarding.js';
 import { tahunDataset, judulPT } from './turunan.js';
 import { BIDANG } from '../core/bidang.js';
 import { unduhSheet } from '../io/unduh.js';
+import { opsiTeratas } from './pendanaan.js';
 import { bacaFile } from '../io/bacaFile.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
@@ -72,13 +73,8 @@ export function render(wadah) {
         kartu('Favorit', m.presentasi.favorit + m.poster.favorit, 'Dicatat, tidak masuk skor', { ikon: 'penghargaan' })));
     const atas = r.slice(0, 15);
     peringkat.replaceChildren(
-      r.length ? grafik({
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
-        xAxis: { type: 'category', data: atas.map((x) => x.pt), axisLabel: { interval: 0, rotate: 35, width: 140, overflow: 'truncate' } },
-        yAxis: { type: 'value' },
-        series: [{ type: 'bar', data: atas.map((x) => ({ value: Math.round(x.skor * 100) / 100, itemStyle: { color: x === pk ? WARNA.emas : WARNA.kesatria } })), label: { show: true, position: 'top' } }],
-      }, { namaUnduh: 'peringkat-awarding-pimnas', label: 'Peringkat perguruan tinggi awarding PIMNAS', tinggi: 380 }) : el('p', { class: 'kosong' }, 'Belum ada medali yang diisi.'),
+      r.length ? grafik(opsiTeratas(atas.map((x) => ({ kodePT: x === pk ? 'kita' : '', nama: x.pt, total: Math.round(x.skor * 100) / 100, peringkat: x.peringkat })), 'kita'),
+        { namaUnduh: 'peringkat-awarding-pimnas', label: 'Peringkat perguruan tinggi awarding PIMNAS', tinggi: 420 }) : el('p', { class: 'kosong' }, 'Belum ada medali yang diisi.'),
       el('div', { id: 'tabel-peringkat-aw' }, tabel([
         { kunci: 'peringkat', label: 'Peringkat' }, { kunci: 'pt', label: 'Perguruan tinggi' },
         { kunci: 'emasPresentasi', label: 'Emas presentasi' }, { kunci: 'perakPresentasi', label: 'Perak presentasi' }, { kunci: 'perungguPresentasi', label: 'Perunggu presentasi' },
