@@ -6,6 +6,7 @@ import { departemenDariNrp } from './rujukan.js';
 import { normTeks } from './teks.js';
 import { TIDAK_DIKENAL } from './agregasi.js';
 import { PERINGKAT, normPT, pesertaDariState } from './awarding.js';
+import { muatIsian } from '../io/simpanAwarding.js';
 
 export const SKEMA = 'dashboard-pkm-its';
 export const VERSI = 1;
@@ -90,13 +91,15 @@ export function bangunArsip(s) {
     }
   }
   const medali = [];
-  if (s.awarding) {
+  // isian awarding: dari state (tahun yang sama) atau dari penyimpanan browser bila halaman Awarding belum dibuka
+  const awarding = s.awarding && (s.awarding.tahun ?? tahun) === tahun ? s.awarding : (s.contoh ? null : muatIsian(tahun));
+  if (awarding) {
     const { daftar, kita } = pesertaDariState(s);
     const namaKita = normPT(kita, daftar)?.nama;
     // NIM ketua di PDF -> ID tim arsip: dari pencocokan pengumuman (tim Liga) dan tim pengumuman (P-…); cadangan NRP ketua Liga
     const ketuaKe = new Map(anggota.filter((a) => a.urutan === 1 && a.nrp).map((a) => [normTeks(a.nrp), a.id]));
     for (const c of Object.values(cocokId)) for (const [id, item] of c) if (normTeks(item.nim)) ketuaKe.set(normTeks(item.nim), id);
-    for (const [kunci, e] of Object.entries(s.awarding.entri || {})) {
+    for (const [kunci, e] of Object.entries(awarding.entri || {})) {
       const [penilaian, bidang, kelas] = kunci.split('|');
       for (const p of PERINGKAT) {
         const n = normPT(e[p], daftar);

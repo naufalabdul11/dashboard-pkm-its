@@ -69,3 +69,11 @@ test('template Excel: impor bentuk sheet Awarding dan bolak-balik ekspor', () =>
   sama([p[0][0], p[1][1], p[1][p[0].indexOf('Total Nilai PT')]], ['Peringkat', 'Universitas Contoh Satu', 6.4]);
   sama(dariTemplateExcel({ Lain: [['x']] }), null);
 });
+test('skorAwarding tanpa daftar peserta: beda huruf besar-kecil tetap satu PT; PT kita dikenali', () => {
+  let i = isianKosong({ RE: 2 });
+  i = setelEntri(i, 'presentasi', 'RE', 1, { emas: 'Universitas Gadjah Mada', perak: 'institut teknologi sepuluh nopember' });
+  i = setelEntri(i, 'presentasi', 'RE', 2, { emas: 'universitas gadjah mada' });
+  const r = skorAwarding(i, []);
+  sama([r.length, r[0].pt, r[0].emasPresentasi], [2, 'Universitas Gadjah Mada', 2]);
+  sama(medaliKita(i, ITS, []).presentasi.perak, 1);
+});

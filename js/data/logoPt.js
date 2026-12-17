@@ -3,7 +3,6 @@ export const LOGO_PT = {
 "001004": "assets/logo-pt/001004.png",
 "001005": "assets/logo-pt/001005.png",
 "001006": "assets/logo-pt/001006.png",
-"001008": "assets/logo-pt/001008.png",
 "001013": "assets/logo-pt/001013.png",
 "001026": "assets/logo-pt/001026.png",
 "001033": "assets/logo-pt/001033.png",
@@ -18,9 +17,7 @@ export const LOGO_PT = {
 "002014": "assets/logo-pt/002014.png",
 "011003": "assets/logo-pt/011003.png",
 "041002": "assets/logo-pt/041002.png",
-"041057": "assets/logo-pt/041057.png",
-"061026": "assets/logo-pt/061026.png",
-"121015": "assets/logo-pt/121015.png"
+"041057": "assets/logo-pt/041057.png"
 };
 export const NAMA_KE_KODE = {
 "institut pertanian bogor": "002003",
@@ -28,12 +25,9 @@ export const NAMA_KE_KODE = {
 "institut teknologi sumatera": "002014",
 "universitas airlangga": "001004",
 "universitas andalas": "001006",
-"universitas diponegoro": "001008",
-"universitas halmahera": "121015",
 "universitas hasanuddin": "001005",
 "universitas islam bandung": "041002",
 "universitas lampung": "001026",
-"universitas muhammadiyah semarang": "061026",
 "universitas muhammadiyah sumatera utara": "011003",
 "universitas negeri jakarta": "001037",
 "universitas negeri malang": "001033",

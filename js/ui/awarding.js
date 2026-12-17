@@ -21,9 +21,11 @@ export const daftarPeserta = pesertaDariState;
 
 /** Isian awarding tahun berjalan: dari state, dari penyimpanan browser, atau kosong. */
 function isianSekarang(s) {
-  if (s.awarding) return s.awarding;
-  const tersimpan = s.contoh ? null : muatIsian(tahunDataset(s));
-  const i = tersimpan || isianKosong(KELAS_AWAL);
+  const tahun = tahunDataset(s);
+  // isian terikat tahun: bila tahun berubah (isian Unggah, Data Tim tahun lain), muat isian tahun itu
+  if (s.awarding && (s.awarding.tahun ?? tahun) === tahun) return s.awarding;
+  const tersimpan = s.contoh ? null : muatIsian(tahun);
+  const i = { ...(tersimpan || isianKosong(KELAS_AWAL)), tahun };
   setel('awarding', i);
   return i;
 }
@@ -37,7 +39,7 @@ function simpan(isian) {
   const s = ambil();
   terakhir = isian;
   setel('awarding', isian);
-  if (!s.contoh) simpanIsian(tahunDataset(s), isian);
+  if (!s.contoh) simpanIsian(isian.tahun ?? tahunDataset(s), isian);
 }
 
 export function render(wadah) {
@@ -93,20 +95,23 @@ export function render(wadah) {
           const lama = ambil().awarding.entri[kunciEntri(pen, bid, k)] || {};
           simpan(setelEntri(ambil().awarding, pen, bid, k, { ...lama, [p]: ev.target.value }));
           gambarRingkas();
-          baris.replaceWith(barisKelas(pen, bid, k));
-          document.getElementById(id)?.focus?.();
+          // hanya pilihan "tim kita" di sel ini yang diperbarui: kotak tidak diganti dan fokus tidak ditarik kembali
+          slot.replaceChildren(...pilihTim(ev.target.value));
         } });
-      const kitaDiSini = kita && normPT(e[p], daftar)?.nama === normPT(kita, daftar)?.nama;
-      const pilihan = kitaDiSini ? timKitaPilihan(bid) : [];
-      const pilihTim = kitaDiSini && pilihan.length ? el('select', { class: 'pilih-tim', 'aria-label': `Tim kita peraih ${LABEL[p]}`,
-        onchange: (ev) => {
-          const lama = ambil().awarding.entri[kunciEntri(pen, bid, k)] || {};
-          simpan(setelEntri(ambil().awarding, pen, bid, k, { ...lama, timKita: { ...(lama.timKita || {}), [p]: ev.target.value } }));
-        } }, el('option', { value: '' }, 'Pilih tim kita…'), pilihan.map((j) => el('option', { value: j.nim, selected: e.timKita?.[p] === j.nim ? '' : null }, j.judul))) : null;
-      return el('div', { class: `sel-medali ${p}` }, el('label', { for: id, class: k > 1 ? 'kecil sr' : 'kecil' }, LABEL[p]), masukan, pilihTim);
+      const pilihTim = (nilai) => {
+        const kitaDiSini = kita && normPT(nilai, daftar)?.nama?.toLowerCase() === normPT(kita, daftar)?.nama?.toLowerCase();
+        const pilihan = kitaDiSini ? timKitaPilihan(bid) : [];
+        const tim = ambil().awarding.entri[kunciEntri(pen, bid, k)]?.timKita?.[p];
+        return kitaDiSini && pilihan.length ? [el('select', { class: 'pilih-tim', 'aria-label': `Tim kita peraih ${LABEL[p]}`,
+          onchange: (ev) => {
+            const lama = ambil().awarding.entri[kunciEntri(pen, bid, k)] || {};
+            simpan(setelEntri(ambil().awarding, pen, bid, k, { ...lama, timKita: { ...(lama.timKita || {}), [p]: ev.target.value } }));
+          } }, el('option', { value: '' }, 'Pilih tim kita…'), pilihan.map((j) => el('option', { value: j.nim, selected: tim === j.nim ? '' : null }, j.judul)))] : [];
+      };
+      const slot = el('div', {}, ...pilihTim(e[p]));
+      return el('div', { class: `sel-medali ${p}` }, el('label', { for: id, class: k > 1 ? 'kecil sr' : 'kecil' }, LABEL[p]), masukan, slot);
     });
-    const baris = el('div', { class: 'baris-kelas' }, el('div', { class: `nama-kelas${k > 1 ? ' tanpa-label' : ''}` }, `Kelas ${k}`), ...sel);
-    return baris;
+    return el('div', { class: 'baris-kelas' }, el('div', { class: `nama-kelas${k > 1 ? ' tanpa-label' : ''}` }, `Kelas ${k}`), ...sel);
   }
 
   function gambarForm() {
@@ -134,7 +139,7 @@ export function render(wadah) {
       const i = dariTemplateExcel(await bacaFile(f));
       if (!i) { tulisPesan({ jenis: 'galat', teks: `"${f.name}" tidak berisi sheet "Awarding" berbentuk template.` }); return; }
       if (Object.keys(ambil().awarding.entri).length && !globalThis.confirm('Isian awarding yang ada akan diganti isi berkas ini. Lanjutkan?')) return;
-      simpan(i); gambarForm(); gambarRingkas();
+      simpan({ ...i, tahun: ambil().awarding.tahun }); gambarForm(); gambarRingkas();
       tulisPesan({ jenis: 'ok', teks: `"${f.name}" dimuat: ${Object.keys(i.entri).length} kelas terisi.` });
     } });
 
@@ -144,7 +149,7 @@ export function render(wadah) {
       el('label', { class: 'tombol garis', for: 'aw-impor' }, 'Impor template Excel'), inputImpor),
     pesanEl,
     el('p', { class: 'catatan' }, `Skor PT = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster. Favorit dicatat, tidak masuk skor. `,
-      ambil().contoh ? 'Data contoh: isian tidak disimpan.' : 'Isian tersimpan otomatis di browser ini, per tahun.',
+      ambil().contoh ? 'Data contoh: isian tidak disimpan.' : `Isian PKM ${ambil().awarding.tahun} tersimpan otomatis di browser ini (per tahun; ubah tahun di halaman Unggah Data).`,
       daftar.length ? '' : ' Unggah PDF peserta PIMNAS supaya nama perguruan tinggi bisa dipilih dari daftar.'),
     datalist,
     ringkas,
@@ -153,7 +158,7 @@ export function render(wadah) {
     bagian('Jumlah kelas per bidang', 'saring', el('p', { class: 'kecil' }, 'Bawaan PIMNAS 38. Mengubah jumlah kelas tidak menghapus isian kelas lain.'), pengaturan(),
       el('button', { class: 'tombol bahaya', type: 'button', onclick: () => {
         if (!globalThis.confirm('Kosongkan semua isian awarding tahun ini? Tindakan ini tidak bisa dibatalkan.')) return;
-        const i = isianKosong(ambil().awarding.kelas);
+        const i = isianKosong(ambil().awarding.kelas, ambil().awarding.tahun);
         simpan(i);
         if (!ambil().contoh) hapusIsian(tahunDataset(ambil()));
         gambarForm(); gambarRingkas();

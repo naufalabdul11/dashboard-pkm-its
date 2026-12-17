@@ -611,7 +611,7 @@ test('Database: sakelar simpan dinonaktifkan selama data contoh dimuat', async (
   d.remove();
   kosongkan();
 });
-import { kosongkanUnggahan, simpanBilaAktif as simpan8 } from '../js/ui/unggah.js';
+import { kosongkanUnggahan, simpanBilaAktif as simpan8, masukkanTahunIni as masukkanTahunIni9 } from '../js/ui/unggah.js';
 import { idbPalsu as idbPalsu8 } from './fixtures/idbPalsu.js';
 import { aktif as aktif8 } from '../js/io/simpanLokal.js';
 test('Unggah: "Hapus data yang diunggah" tidak mengosongkan database antar-tahun', async () => {
@@ -804,4 +804,84 @@ test('Awarding: setelah halaman lain digambar di wadah yang sama, perubahan isia
   d.remove();
   hapusIsian(2035);
   kosongkan();
+});
+test('Awarding: menyelesaikan satu kotak tidak menarik fokus kembali dan kotak tidak diganti', async () => {
+  kosongkan();
+  setelTahun8(2036);
+  hapusIsian(2036);
+  const d = await gambar('../js/ui/awarding.js');
+  const a = d.querySelector('#aw-presentasi-RE-1-emas');
+  const b = d.querySelector('#aw-presentasi-RE-1-perak');
+  a.value = 'UGM';
+  b.focus(); // pengguna sudah pindah (Tab/klik) sebelum event change kotak lama diproses
+  a.dispatchEvent(new Event('change'));
+  sama(document.activeElement, b, 'fokus tetap di kotak berikutnya');
+  benar(d.contains(a), 'kotak lama tidak diganti elemen baru');
+  d.remove();
+  hapusIsian(2036);
+  kosongkan();
+});
+test('Awarding: isian terikat tahun; ganti tahun memuat isian tahun itu, tidak menimpa', async () => {
+  kosongkan();
+  hapusIsian(2037); hapusIsian(2038);
+  setelTahun8(2037);
+  let d = await gambar('../js/ui/awarding.js');
+  isiKotak(d, 'aw-poster-KC-1-emas', 'ITS');
+  d.remove();
+  setelTahun8(2038);
+  d = await gambar('../js/ui/awarding.js');
+  sama(d.querySelector('#aw-poster-KC-1-emas').value, '', 'tahun lain kosong');
+  benar(d.textContent.includes('PKM 2038'), 'tahun isian tampil');
+  isiKotak(d, 'aw-poster-KC-1-perak', 'UGM');
+  d.remove();
+  sama([muatIsian(2037)?.entri['poster|KC|1']?.emas, muatIsian(2037)?.entri['poster|KC|1']?.perak], ['ITS', '']);
+  setelTahun8(2037);
+  d = await gambar('../js/ui/awarding.js');
+  sama(d.querySelector('#aw-poster-KC-1-emas').value, 'ITS');
+  d.remove();
+  hapusIsian(2037); hapusIsian(2038);
+  kosongkan();
+});
+test('Masukkan ke database: medali dari isian tersimpan dipakai walau halaman Awarding belum dibuka; medali lama tidak terhapus', () => {
+  kosongkan();
+  setelTahun8(2039);
+  hapusIsian(2039);
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  prosesWorkbook('Rekap Prestasi Kontingen PIMNAS (2039).xlsx', wbPrestasi9);
+  sama(ambil().basisData.get(2039).medali.length, 3);
+  masukkanTahunIni9();
+  sama(ambil().basisData.get(2039).medali.length, 3, 'medali rekap prestasi tetap ada');
+  hapusIsian(2039);
+  kosongkan();
+});
+test('Unggah template awarding menanyakan dulu bila isian tahun itu sudah ada; batal -> isian tetap', () => {
+  kosongkan();
+  setelTahun8(2040);
+  hapusIsian(2040);
+  const sh = keSheetAwarding(setelEntri9(isianKosong9({ RE: 1 }), 'poster', 'RE', 1, { emas: 'Universitas Lama' }));
+  prosesWorkbook('aw1.xlsx', sh);
+  const asli = window.confirm;
+  window.confirm = () => false;
+  try {
+    const h = prosesWorkbook('aw2.xlsx', keSheetAwarding(setelEntri9(isianKosong9({ RE: 1 }), 'poster', 'RE', 1, { emas: 'Universitas Baru' })));
+    benar(h.peringatan.join(' ').includes('dibatalkan'), h.peringatan.join(' | '));
+  } finally { window.confirm = asli; }
+  sama(ambil().awarding.entri['poster|RE|1'].emas, 'Universitas Lama');
+  sama(muatIsian(2040).entri['poster|RE|1'].emas, 'Universitas Lama');
+  hapusIsian(2040);
+  kosongkan();
+});
+test('Unggah rekap prestasi yang tidak terbaca tidak menghapus medali tahun itu', () => {
+  kosongkan();
+  prosesWorkbook('Rekap Prestasi Kontingen PIMNAS 37 (2024).xlsx', wbPrestasi9);
+  const rusak = { Sheet1: wbPrestasi9.Sheet1.map((r, i) => (i === 0 ? r.map((c) => (c === 'Judul PKM' ? 'Kolom Lain' : c)) : r)) };
+  const h = prosesWorkbook('Rekap Prestasi PIMNAS 2023 ke (2024).xlsx', rusak);
+  sama(ambil().basisData.get(2024).medali.length, 3);
+  benar(h.peringatan.join(' ').includes('tidak ada medali'), h.peringatan.join(' | '));
+  kosongkan();
+});
+test('grafik peringkat: nama PT di tooltip di-escape; inisial tanpa tanda kurung kurawal', () => {
+  const o = opsiTeratas([{ kodePT: '1', nama: '<b>{X} Univ</b>', total: 1, peringkat: 1 }], '0', { logo: () => null });
+  benar(!o.tooltip.formatter([{ dataIndex: 0, value: 1 }]).includes('<b>'));
+  benar(!/[{}|]/.test(inisialPT('{X} Univ|Contoh')));
 });

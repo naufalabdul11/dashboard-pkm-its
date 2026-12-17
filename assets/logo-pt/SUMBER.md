@@ -2,6 +2,8 @@
 
 Diunduh dari Wikipedia/Wikimedia Commons dengan `tools/unduh_logo_pt.py`, diubah ke PNG 64×64.
 Logo adalah merek milik perguruan tinggi masing-masing dan dipakai hanya untuk menandai perguruan tinggi di grafik.
+Untuk berkas berlisensi CC BY-SA, penulis dan syarat lisensi tercantum di halaman berkas yang ditautkan; versi 64×64 di sini adalah turunan dengan lisensi yang sama.
+Berkas berstatus "DU-PemerintahIndonesia" adalah lambang lembaga pemerintah menurut halaman berkasnya.
 
 | Perguruan tinggi | Berkas | Sumber | Lisensi (menurut halaman berkas) |
 |---|---|---|---|
@@ -10,12 +12,9 @@ Logo adalah merek milik perguruan tinggi masing-masing dan dipakai hanya untuk m
 | Institut Teknologi Sumatera | `002014.png` | [Institut Teknologi Sumatera](https://commons.wikimedia.org/wiki/File:Logo_ITERA.png) | Public domain |
 | Universitas Airlangga | `001004.png` | [Universitas Airlangga](https://commons.wikimedia.org/wiki/File:Logo-Branding-UNAIR-biru.png) | CC BY-SA 4.0 |
 | Universitas Andalas | `001006.png` | [Universitas Andalas](https://commons.wikimedia.org/wiki/File:Logo_Unand_PTNBH.png) | CC BY-SA 3.0 |
-| Universitas Diponegoro | `001008.png` | [Universitas Diponegoro](https://id.wikipedia.org/wiki/Berkas:UNDIPOfficial.png) | tidak tercantum |
-| Universitas Halmahera | `121015.png` | [Universitas Halmahera](https://id.wikipedia.org/wiki/Berkas:Universitas_Halmahera.png) | tidak tercantum |
 | Universitas Hasanuddin | `001005.png` | [Universitas Hasanuddin](https://commons.wikimedia.org/wiki/File:Logo-Resmi-Unhas-1.png) | Public domain |
 | Universitas Islam Bandung | `041002.png` | [Universitas Islam Bandung](https://commons.wikimedia.org/wiki/File:Lambang-Universitas_Islam_Bandung.png) | CC BY-SA 4.0 |
 | Universitas Lampung | `001026.png` | [Universitas Lampung](https://id.wikipedia.org/wiki/Berkas:Logo_UnivLampung.png) | DU-PemerintahIndonesia |
-| Universitas Muhammadiyah Semarang | `061026.png` | [Universitas Muhammadiyah Semarang](https://id.wikipedia.org/wiki/Berkas:Logo-Universitas-Muhammadiyah-Semarang.png) | tidak tercantum |
 | Universitas Muhammadiyah Sumatera Utara | `011003.png` | [Universitas Muhammadiyah Sumatera Utara](https://commons.wikimedia.org/wiki/File:Logo_UMSU.png) | Public domain |
 | Universitas Negeri Jakarta | `001037.png` | [Universitas Negeri Jakarta](https://commons.wikimedia.org/wiki/File:Lambang_baru_UNJ.png) | CC BY 4.0 |
 | Universitas Negeri Malang | `001033.png` | [Universitas Negeri Malang](https://id.wikipedia.org/wiki/Berkas:Lambang_Universitas_Negeri_Malang.jpg) | DU-PemerintahIndonesia |
@@ -36,14 +35,17 @@ PT tanpa logo (memakai lencana inisial):
 - Universitas Almarisah Madani (logo tidak ditemukan di Wikipedia)
 - Universitas Brawijaya (logo tidak ditemukan di Wikipedia)
 - Universitas Buana Perjuangan Karawang (logo tidak ditemukan di Wikipedia)
+- Universitas Diponegoro (lisensi tidak tercantum di halaman berkas)
 - Universitas Gadjah Mada (logo tidak ditemukan di Wikipedia)
 - Universitas Gunadarma (logo tidak ditemukan di Wikipedia)
+- Universitas Halmahera (lisensi tidak tercantum di halaman berkas)
 - Universitas Jenderal Soedirman (logo tidak ditemukan di Wikipedia)
 - Universitas Lambung Mangkurat (gambar halaman bukan logo)
 - Universitas Muhammadiyah Banjarmasin (logo tidak ditemukan di Wikipedia)
 - Universitas Muhammadiyah Bone (logo tidak ditemukan di Wikipedia)
 - Universitas Muhammadiyah Malang (logo tidak ditemukan di Wikipedia)
 - Universitas Muhammadiyah Purwokerto (logo tidak ditemukan di Wikipedia)
+- Universitas Muhammadiyah Semarang (lisensi tidak tercantum di halaman berkas)
 - Universitas Muhammadiyah Surakarta (logo tidak ditemukan di Wikipedia)
 - Universitas Muhammadiyah Yogyakarta (logo tidak ditemukan di Wikipedia)
 - Universitas Negeri Makassar (logo tidak ditemukan di Wikipedia)

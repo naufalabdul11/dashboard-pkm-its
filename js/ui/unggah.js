@@ -4,7 +4,7 @@ import { dariSheet, gabungArsip, bangunArsip, keSheet } from '../core/arsip.js';
 import { parseRiwayatKsn, parsePrestasiPimnas } from '../core/riwayat.js';
 import { normJudul } from '../core/teks.js';
 import { dariTemplateExcel, pesertaDariState } from '../core/awarding.js';
-import { simpanIsian } from '../io/simpanAwarding.js';
+import { simpanIsian, muatIsian } from '../io/simpanAwarding.js';
 import * as lokal from '../io/simpanLokal.js';
 import { parseDataTim } from '../core/dataTim.js';
 import { bersihkan } from '../core/bersih.js';
@@ -132,7 +132,10 @@ async function pesanSimpan(p) {
 
 /** Masukkan data tahun yang sedang dimuat ke database antar-tahun. */
 export function masukkanTahunIni() {
-  const arsip = bangunArsip(ambil());
+  let arsip = bangunArsip(ambil());
+  // tanpa isian awarding tahun ini, medali yang sudah ada di database (mis. dari rekap prestasi) dipertahankan
+  const lama = ambil().basisData?.get(arsip.tahun);
+  if (!arsip.medali.length && lama?.medali?.length) arsip = { ...arsip, medali: lama.medali };
   const g = gabungArsip(ambil().basisData || new Map(), arsip);
   setel('basisData', g.db);
   return { tahun: arsip.tahun, jumlah: arsip.tim.length, diganti: g.diganti, simpan: simpanBilaAktif(g.db) };
@@ -146,9 +149,12 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
   }
   if (d.jenis === 'arsip' || d.jenis === 'riwayatKsn') return prosesDatabase(namaBerkas, sheets, d.jenis);
   if (d.jenis === 'prestasiPimnas') {
-    const tahun = Number((String(namaBerkas).match(/20\d\d/) || [])[0]) || tahunDataset(ambil());
+    const nb = String(namaBerkas);
+    const tahun = Number((nb.match(/\((20\d\d)\)/) || nb.match(/(20\d\d)/) || [])[1]) || tahunDataset(ambil());
     const { kita } = pesertaDariState(ambil());
+    if (!kita) return { jenis: null, peringatan: [`"${namaBerkas}": PT kita belum dikenal (isi kode PT di halaman Pendanaan atau unggah PDF pengumuman).`] };
     const m = parsePrestasiPimnas(sheets, { tahun, ptKita: kita });
+    if (!m.length) return { jenis: null, peringatan: [`"${namaBerkas}": tidak ada medali yang terbaca (periksa kolom "Judul PKM" dan "Juara"). Database tidak diubah.`] };
     let db = ambil().basisData || new Map();
     const lama = db.get(tahun) || { tahun, tim: [], anggota: [], pt: [], medali: [] };
     const perJudul = new Map(lama.tim.map((t) => [normJudul(t.judul), t.id]));
@@ -159,9 +165,14 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
     return { jenis: 'prestasiPimnas', tahun: [tahun], peringatan: [`${m.length} medali ${kita} tahun ${tahun} dimasukkan ke database (tahun dibaca dari nama berkas).`], simpan: simpanBilaAktif(db) };
   }
   if (d.jenis === 'awarding') {
-    const isian = dariTemplateExcel(sheets);
+    const tahun = tahunDataset(ambil());
+    const isian = { ...dariTemplateExcel(sheets), tahun };
+    const ada = (ambil().awarding?.tahun === tahun && Object.keys(ambil().awarding.entri).length) || (!ambil().contoh && Object.keys(muatIsian(tahun)?.entri || {}).length);
+    if (ada && !globalThis.confirm(`Isian awarding PKM ${tahun} yang sudah ada akan diganti isi "${namaBerkas}". Lanjutkan?`)) {
+      return { jenis: 'awarding', peringatan: [`Impor "${namaBerkas}" dibatalkan; isian awarding tidak diubah.`] };
+    }
     setel('awarding', isian);
-    if (!ambil().contoh) simpanIsian(tahunDataset(ambil()), isian);
+    if (!ambil().contoh) simpanIsian(tahun, isian);
     return { jenis: 'awarding', peringatan: [`${Object.keys(isian.entri).length} kelas terisi; buka halaman Awarding PIMNAS.`] };
   }
   const baris = sheets[d.sheet];

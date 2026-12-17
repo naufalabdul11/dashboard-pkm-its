@@ -26,6 +26,8 @@ CFG = json.loads((AKAR / "local" / "config.json").read_text(encoding="utf-8"))
 SINGKAT = {"Institut Pertanian Bogor": "IPB University"}
 # gambar utama halaman Wikipedia yang ternyata foto kampus, bukan logo (diperiksa manual): pakai lencana inisial
 TOLAK = {"001010", "001012", "001032", "001059"}
+# lisensi tidak tercantum di halaman berkas (kemungkinan unggahan lokal tidak bebas): tidak dibundel di repo publik
+TOLAK_LISENSI = {"001008", "121015", "061026"}
 TANPA_UNDUH = "--tanpa-unduh" in sys.argv  # bangun ulang SUMBER.md dan logoPt.js dari cache saja
 
 
@@ -114,9 +116,9 @@ def main():
     cache_f = KELUAR / "indeks.json"
     cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
     for kode, nama in sorted(pilih.items(), key=lambda x: x[1]):
-        if kode in TOLAK:
+        if kode in TOLAK or kode in TOLAK_LISENSI:
             (KELUAR / f"{kode}.png").unlink(missing_ok=True)
-            gagal.append((nama, "gambar halaman bukan logo"))
+            gagal.append((nama, "gambar halaman bukan logo" if kode in TOLAK else "lisensi tidak tercantum di halaman berkas"))
             continue
         if kode in cache and (KELUAR / f"{kode}.png").exists():  # sudah terunduh: lanjutkan dari jalan sebelumnya
             berhasil[kode] = nama
@@ -142,7 +144,9 @@ def main():
             gagal.append((nama, str(e)[:80]))
     (KELUAR / "SUMBER.md").write_text(
         "# Sumber logo perguruan tinggi\n\nDiunduh dari Wikipedia/Wikimedia Commons dengan `tools/unduh_logo_pt.py`, diubah ke PNG 64×64.\n"
-        "Logo adalah merek milik perguruan tinggi masing-masing dan dipakai hanya untuk menandai perguruan tinggi di grafik.\n\n"
+        "Logo adalah merek milik perguruan tinggi masing-masing dan dipakai hanya untuk menandai perguruan tinggi di grafik.\n"
+        "Untuk berkas berlisensi CC BY-SA, penulis dan syarat lisensi tercantum di halaman berkas yang ditautkan; versi 64×64 di sini adalah turunan dengan lisensi yang sama.\n"
+        "Berkas berstatus \"DU-PemerintahIndonesia\" adalah lambang lembaga pemerintah menurut halaman berkasnya.\n\n"
         "| Perguruan tinggi | Berkas | Sumber | Lisensi (menurut halaman berkas) |\n|---|---|---|---|\n" + "\n".join(sumber) + "\n\n"
         + ("PT tanpa logo (memakai lencana inisial):\n\n" + "\n".join(f"- {n} ({a})" for n, a in gagal) + "\n" if gagal else ""), encoding="utf-8", newline="\n")
     alias = {n.lower(): k for n, k in nama_ke_kode.items() if k in berhasil}

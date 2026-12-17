@@ -23,6 +23,8 @@ const rp = (n) => `Rp${n.toLocaleString('id-ID')}`;
  * Peringkat PT vertikal: batang per PT, logo PT (atau lencana inisial) di ujung batang, PT kita berwarna emas.
  * @param {{logo?: (kode: string) => string|null}} opsi `logo` bisa diganti untuk tes
  */
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 export function opsiTeratas(teratas, kodePT, opsi = {}) {
   const cariLogo = opsi.logo || ((k) => logoPT(k));
   const logo = teratas.map((r) => cariLogo(r.kodePT) || cariLogo(r.nama));
@@ -32,7 +34,7 @@ export function opsiTeratas(teratas, kodePT, opsi = {}) {
   };
   logo.forEach((l, i) => { if (l) rich[`logo${i}`] = { backgroundColor: { image: l }, width: 28, height: 28 }; });
   return {
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (p) => `#${teratas[p[0].dataIndex].peringkat} ${teratas[p[0].dataIndex].nama}: ${Number(p[0].value).toLocaleString('id-ID')}` },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (p) => `#${teratas[p[0].dataIndex].peringkat} ${escHtml(teratas[p[0].dataIndex].nama)}: ${Number(p[0].value).toLocaleString('id-ID')}` },
     grid: { left: 8, right: 8, top: 56, bottom: 8, containLabel: true },
     xAxis: { type: 'category', data: teratas.map((r) => inisialPT(r.nama)), axisLabel: { interval: 0, fontWeight: 600 } },
     yAxis: { type: 'value', minInterval: 1 },

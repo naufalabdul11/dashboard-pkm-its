@@ -17,5 +17,5 @@ export function logoPT(kodeAtauNama) {
 export function inisialPT(nama) {
   const t = normTeks(nama);
   return SINGKAT_DARI_NAMA[t.toLowerCase()]
-    || t.split(' ').filter((w) => w && !KATA_SAMBUNG.has(w.toLowerCase())).map((w) => w[0].toUpperCase()).join('').slice(0, 4);
+    || t.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w && !KATA_SAMBUNG.has(w.toLowerCase())).map((w) => w[0].toUpperCase()).join('').slice(0, 4);
 }

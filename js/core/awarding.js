@@ -21,8 +21,8 @@ export const SINGKATAN = {
 export const kunciEntri = (penilaian, bidang, kelas) => `${penilaian}|${bidang}|${kelas}`;
 
 /** @returns {{kelas: Object<string, number>, entri: Object<string, object>}} */
-export function isianKosong(kelas = KELAS_AWAL) {
-  return { kelas: { ...kelas }, entri: {} };
+export function isianKosong(kelas = KELAS_AWAL, tahun = null) {
+  return { tahun, kelas: { ...kelas }, entri: {} };
 }
 
 /** Isian baru dengan satu entri kelas diganti (isian lama tidak diubah). */
@@ -52,16 +52,17 @@ const kolom = (peringkat, penilaian) => `${peringkat}${penilaian === 'presentasi
 
 /** Peringkat PT dari isian awarding (urut skor turun; seri = peringkat sama). */
 export function skorAwarding(isian, daftarPT = []) {
-  const m = new Map();
+  const m = new Map(); // kunci huruf kecil: "universitas x" dan "Universitas X" satu PT; ejaan pertama ditampilkan
   for (const [k, e] of Object.entries(isian.entri || {})) {
     const [penilaian] = k.split('|');
     for (const p of PERINGKAT) {
       const n = normPT(e[p], daftarPT);
       if (!n) continue;
-      if (!m.has(n.nama)) {
-        m.set(n.nama, { pt: n.nama, emasPresentasi: 0, perakPresentasi: 0, perungguPresentasi: 0, emasPoster: 0, perakPoster: 0, perungguPoster: 0, favorit: 0, skor: 0, peringkat: 0, dikenal: n.dikenal });
+      const kunci = n.nama.toLowerCase();
+      if (!m.has(kunci)) {
+        m.set(kunci, { pt: n.nama, emasPresentasi: 0, perakPresentasi: 0, perungguPresentasi: 0, emasPoster: 0, perakPoster: 0, perungguPoster: 0, favorit: 0, skor: 0, peringkat: 0, dikenal: n.dikenal });
       }
-      const r = m.get(n.nama);
+      const r = m.get(kunci);
       if (p === 'favorit') r.favorit++;
       else r[kolom(p, penilaian)]++;
     }
@@ -74,14 +75,14 @@ export function skorAwarding(isian, daftarPT = []) {
 
 /** Medali PT kita: hitungan per penilaian, skor, dan daftar entri (dengan ID tim kita bila diisi). */
 export function medaliKita(isian, ptKita, daftarPT = []) {
-  const kita = normPT(ptKita, daftarPT)?.nama;
+  const kita = normPT(ptKita, daftarPT)?.nama?.toLowerCase();
   const kosong = () => ({ emas: 0, perak: 0, perunggu: 0, favorit: 0 });
   const h = { presentasi: kosong(), poster: kosong(), skor: 0, entri: [] };
   if (!kita) return h;
   for (const [k, e] of Object.entries(isian.entri || {})) {
     const [penilaian, bidang, kelas] = k.split('|');
     for (const p of PERINGKAT) {
-      if (normPT(e[p], daftarPT)?.nama !== kita) continue;
+      if (normPT(e[p], daftarPT)?.nama?.toLowerCase() !== kita) continue;
       h[penilaian][p]++;
       h.entri.push({ penilaian, bidang, kelas: Number(kelas), peringkat: p, timKita: e.timKita?.[p] || null });
     }
