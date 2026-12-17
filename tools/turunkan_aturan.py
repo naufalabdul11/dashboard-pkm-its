@@ -411,6 +411,49 @@ def acuan_format_baru(review, mentah, cfg):
     return hasil
 
 
+def bidang_kelas(teks):
+    """Port independen dari bidangKelas() (js/core/riwayat.js): 'RE2' -> ('RE','2'), 'PKM-K (4)' -> ('K','4')."""
+    t = norm_teks(teks).upper()
+    if not t:
+        return None, None
+    m = re.match(r"^(?:PKM)?[-\s]*([A-Z]+)\s*\(?\s*(\d+)?\s*\)?$", t)
+    if m and m.group(1) in KODE:
+        return m.group(1), m.group(2)
+    return None, None
+
+
+def acuan_riwayat():
+    """Acuan tahap 8: jumlah tim per tahun dari database manual KSN (Pendanaan YYYY / PIMNAS YYYY).
+    Tim = baris yang kolom Judul-nya terisi; ketua = baris itu. Bidang AI/GFT di sheet Pendanaan = skema insentif."""
+    f = Path(CFG["berkas_asli"]["riwayatKsn"])
+    wb = openpyxl.load_workbook(f, data_only=True)
+    hasil = {}
+    for ws in wb.worksheets:
+        m = re.match(r"^(Pendanaan|PIMNAS)\s+(\d{4})$", ws.title.strip())
+        if not m:
+            continue
+        jenis, th = m.group(1), m.group(2)
+        rows = [r for r in ws.iter_rows(values_only=True) if any(c is not None for c in r)]
+        h = [norm_teks(x) for x in rows[0]]
+        kj = next(i for i, x in enumerate(h) if x.startswith("Judul"))
+        kb = next(i for i, x in enumerate(h) if x.startswith("Bidang"))
+        kn = next(i for i, x in enumerate(h) if x in ("NRP", "NIM"))
+        kd = h.index("Departemen")
+        a = hasil.setdefault(th, {"didanai": 0, "insentif": 0, "pimnas": 0, "perBidang": {"didanai": {}, "insentif": {}, "pimnas": {}}, "perDepartemen": {"didanai": {}, "pimnas": {}}})
+        for r in rows[1:]:
+            if not norm_teks(r[kj]):
+                continue
+            b, _ = bidang_kelas(r[kb])
+            tahap = "pimnas" if jenis == "PIMNAS" else ("insentif" if b in ("AI", "GFT") else "didanai")
+            a[tahap] += 1
+            a["perBidang"][tahap][b or "?"] = a["perBidang"][tahap].get(b or "?", 0) + 1
+            if tahap != "insentif":
+                nrp = r[kn]
+                d = departemen_ketua(str(int(nrp)) if isinstance(nrp, float) else norm_teks(nrp), r[kd]) or "Tidak dikenal"
+                a["perDepartemen"][tahap][d] = a["perDepartemen"][tahap].get(d, 0) + 1
+    return hasil
+
+
 def main():
     mentah, wb = baca_data_tim()
     uji = [t for t in mentah if uji_coba(t["judul"])]
@@ -516,6 +559,9 @@ def main():
     acuan["pdf"] = acuan_pdf()
     acuan["simbel"] = acuan_simbel()
     acuan["penghargaan"] = acuan_penghargaan()
+    acuan["riwayat"] = acuan_riwayat()
+    for th, a in sorted(acuan["riwayat"].items()):
+        print(f"riwayat {th}: didanai {a['didanai']} insentif {a['insentif']} pimnas {a['pimnas']} tak-dikenal-dept {a['perDepartemen']['didanai'].get('Tidak dikenal', 0)}/{a['perDepartemen']['pimnas'].get('Tidak dikenal', 0)} bidang-? {sum(v.get('?', 0) for v in a['perBidang'].values())}")
     acuan["formatBaru"] = acuan_format_baru(review, mentah, json.loads((Path(__file__).resolve().parent.parent / "local" / "config.json").read_text(encoding="utf-8")))
     print("format baru:", json.dumps(acuan["formatBaru"], ensure_ascii=False))
     acuan["sumber"]["pdf"] = {k: Path(v).name for k, v in CFG.get("pdf_asli", {}).items()}
