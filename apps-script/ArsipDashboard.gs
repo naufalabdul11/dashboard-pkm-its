@@ -37,6 +37,30 @@ function gabungBaris_(master, impor, tahun) {
   return [kepala.slice()].concat(tetap, impor.slice(1).map(function (r) { return r.slice(); }));
 }
 
+/**
+ * Rencanakan penggabungan SEMUA sheet impor sebelum ada yang ditulis: bila satu sheet tidak cocok, galat dilempar
+ * dan spreadsheet tidak berubah sama sekali.
+ * @param {Object<string, Array<Array<*>>>} master isi sheet master per nama tabel (boleh tidak ada)
+ * @param {Array<{nama: string, isi: Array<Array<*>>}>} impor sheet impor ("2025_tim", ...)
+ * @return {{hasil: Object<string, Array<Array<*>>>, tahun: number[]}}
+ */
+function siapkanGabung_(master, impor) {
+  var hasil = {};
+  var tahun = [];
+  impor.forEach(function (s) {
+    var m = s.nama.match(POLA_IMPOR_);
+    var t = Number(m[1]);
+    var nama = m[2];
+    try {
+      hasil[nama] = gabungBaris_(hasil[nama] || master[nama] || [], s.isi, t);
+    } catch (e) {
+      throw new Error('Sheet "' + s.nama + '": ' + e.message);
+    }
+    if (tahun.indexOf(t) < 0) tahun.push(t);
+  });
+  return { hasil: hasil, tahun: tahun };
+}
+
 function gabungkanArsip() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var ui = SpreadsheetApp.getUi();
@@ -45,20 +69,28 @@ function gabungkanArsip() {
     ui.alert('Tidak ada sheet arsip yang diimpor (nama seperti "2025_tim"). Impor dulu berkas "Arsip PKM <tahun>.xlsx" lewat File > Impor > Unggah > Sisipkan sheet baru.');
     return;
   }
-  var tahunDigabung = {};
-  impor.forEach(function (sh) {
-    var m = sh.getName().match(POLA_IMPOR_);
-    var tahun = Number(m[1]);
-    var nama = m[2];
-    var isiImpor = sh.getDataRange().getValues();
-    var master = ss.getSheetByName(nama) || ss.insertSheet(nama);
-    var isiMaster = master.getLastRow() ? master.getDataRange().getValues() : [];
-    var hasil = gabungBaris_(isiMaster, isiImpor, tahun);
-    master.clearContents();
-    master.getRange(1, 1, hasil.length, hasil[0].length).setValues(hasil);
-    ss.deleteSheet(sh);
-    tahunDigabung[tahun] = true;
+  // 1) baca dan periksa semuanya dulu; 2) baru tulis. Galat di langkah 1 tidak mengubah spreadsheet.
+  var master = {};
+  TABEL_.forEach(function (n) {
+    var sh = ss.getSheetByName(n);
+    if (sh && sh.getLastRow()) master[n] = sh.getDataRange().getValues();
   });
+  var rencana;
+  try {
+    rencana = siapkanGabung_(master, impor.map(function (sh) { return { nama: sh.getName(), isi: sh.getDataRange().getValues() }; }));
+  } catch (e) {
+    ui.alert('Penggabungan dibatalkan, spreadsheet tidak diubah. ' + e.message);
+    return;
+  }
+  Object.keys(rencana.hasil).forEach(function (n) {
+    var sh = ss.getSheetByName(n) || ss.insertSheet(n);
+    var isi = rencana.hasil[n];
+    sh.clearContents();
+    sh.getRange(1, 1, isi.length, isi[0].length).setValues(isi);
+  });
+  impor.forEach(function (sh) { ss.deleteSheet(sh); });
+  var tahunDigabung = {};
+  rencana.tahun.forEach(function (t) { tahunDigabung[t] = true; });
   // sheet "meta" dari arsip yang diimpor bisa bernama lain karena bentrok (mis. "meta 2", "Salinan meta"): buang
   ss.getSheets().forEach(function (sh) {
     var n = sh.getName();

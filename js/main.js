@@ -46,7 +46,8 @@ tulisTahun(ambil());
 tampil();
 // "Simpan di laptop ini" menyala: muat database antar-tahun yang tersimpan (tidak untuk tautan demo)
 const demo = new URLSearchParams(location.search).has('contoh');
-if (!demo && lokal.aktif()) lokal.muat().then((db) => { if (db && !ambil().basisData) setel('basisData', db); });
+// gabungkan dengan yang mungkin sudah diunggah sebelum pemuatan selesai (tahun di memori menang); tidak untuk data contoh
+if (!demo && lokal.aktif()) lokal.muat().then((db) => { if (db && !ambil().contoh) setel('basisData', new Map([...db, ...(ambil().basisData || new Map())].sort((a, b) => a[0] - b[0]))); });
 // ?contoh=1 di alamat: langsung muat data contoh (tautan demo)
 if (demo) {
   history.replaceState(null, '', location.pathname + location.hash); // muat ulang tidak memuat contoh lagi

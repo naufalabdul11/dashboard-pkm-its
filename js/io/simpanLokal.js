@@ -31,14 +31,17 @@ function buka(idb) {
 
 const pesanGagal = (e) => `Browser ini tidak bisa menyimpan data di laptop (${e?.message || e}). Data tetap ada selama tab ini terbuka.`;
 
-/** @param {Map<number, object>} db @returns {Promise<{ok: boolean, pesan?: string}>} */
+/**
+ * Simpan (tambah/ganti) setiap tahun di `db`. Tahun lain yang sudah tersimpan dibiarkan; menghapus hanya lewat hapusSemua().
+ * @param {Map<number, object>} db @returns {Promise<{ok: boolean, pesan?: string}>}
+ */
 export async function simpan(db, idb = globalThis.indexedDB) {
   try {
     const d = await buka(idb);
     await new Promise((ok, gagal) => {
       const tx = d.transaction(STORE, 'readwrite');
       const st = tx.objectStore(STORE);
-      st.clear();
+      // upsert per tahun: tahun yang tersimpan tapi tidak ada di memori TIDAK dihapus
       for (const [tahun, arsip] of db) st.put(arsip, tahun);
       tx.oncomplete = () => ok();
       tx.onerror = () => gagal(tx.error);

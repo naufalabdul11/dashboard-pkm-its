@@ -25,3 +25,13 @@ test('Apps Script: impor arsip 1 tahun (sheet 2024_tim) dikenali', async () => {
   const pola = await fungsi('POLA_IMPOR_');
   sama([pola.test('2024_tim'), pola.test('2025_anggota'), pola.test('tim'), pola.test('2024_lain')], [true, true, false, false]);
 });
+test('Apps Script siapkanGabung_: semua sheet impor diperiksa dulu; satu tidak cocok -> galat sebelum ada yang ditulis', async () => {
+  const siapkanGabung_ = await fungsi('siapkanGabung_');
+  const master = { tim: [['tahun', 'id'], [2024, 'A1']], anggota: [['tahun', 'id', 'nama'], [2024, 'A1', 'X']] };
+  const impor = [{ nama: '2025_tim', isi: [['tahun', 'id'], [2025, 'B1']] }, { nama: '2025_anggota', isi: [['tahun', 'nama'], [2025, 'Y']] }];
+  let pesan = '';
+  try { siapkanGabung_(master, impor); } catch (e) { pesan = e.message; }
+  benar(pesan.includes('2025_anggota') && pesan.includes('kolom arsip tidak sama'), pesan);
+  const ok = siapkanGabung_(master, [impor[0]]);
+  sama([ok.hasil.tim, ok.tahun], [[['tahun', 'id'], [2024, 'A1'], [2025, 'B1']], [2025]]);
+});

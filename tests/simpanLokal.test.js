@@ -32,3 +32,9 @@ test('simpan lokal: sakelar mati secara bawaan dan bisa dinyalakan/dimatikan', (
   setelAktif(false);
   sama(aktif(), false);
 });
+test('simpan lokal: menyimpan sebagian tahun TIDAK menghapus tahun lain yang sudah tersimpan', async () => {
+  const idb = idbPalsu();
+  await simpan(new Map([[2024, arsip(2024)], [2025, arsip(2025)]]), idb);
+  await simpan(new Map([[2026, arsip(2026)]]), idb);
+  sama([...(await muat(idb)).keys()], [2024, 2025, 2026]);
+});

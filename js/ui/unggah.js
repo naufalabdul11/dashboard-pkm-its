@@ -99,8 +99,7 @@ function prosesDatabase(namaBerkas, sheets, jenis) {
     if (g.diganti) peringatan.push(`Data ${arsip.tahun} di database menggantikan data ${arsip.tahun} sebelumnya.`);
   }
   setel('basisData', db);
-  simpanBilaAktif(db);
-  return { jenis, peringatan, tahun: [...r.db.keys()] };
+  return { jenis, peringatan, tahun: [...r.db.keys()], simpan: simpanBilaAktif(db) };
 }
 
 /**
@@ -108,10 +107,24 @@ function prosesDatabase(namaBerkas, sheets, jenis) {
  * Tidak pernah saat dashboard berisi data contoh, supaya database asli yang tersimpan tidak tertimpa data sintetis.
  * @returns {boolean} true bila penyimpanan dimulai
  */
-export function simpanBilaAktif(db) {
+export function simpanBilaAktif(db, idb = globalThis.indexedDB) {
   if (!lokal.aktif() || ambil().contoh) return false;
-  lokal.simpan(db).then((h) => { if (!h.ok) console.warn(h.pesan); });
-  return true;
+  return lokal.simpan(db, idb).then((h) => {
+    if (!h.ok) lokal.setelAktif(false); // jangan biarkan pengguna mengira data tersimpan
+    return h;
+  });
+}
+
+/** Hapus data yang diunggah (tahun berjalan); database antar-tahun tetap. */
+export function kosongkanUnggahan() {
+  kosongkan({ pertahankanDatabase: true });
+}
+
+/** Pesan untuk hasil simpan otomatis (Promise dari simpanBilaAktif) bila gagal. */
+async function pesanSimpan(p) {
+  if (!p) return;
+  const h = await p;
+  if (!h.ok) pesanTerakhir.push({ jenis: 'galat', teks: `${h.pesan} "Simpan di laptop ini" dimatikan.` });
 }
 
 /** Masukkan data tahun yang sedang dimuat ke database antar-tahun. */
@@ -119,8 +132,7 @@ export function masukkanTahunIni() {
   const arsip = bangunArsip(ambil());
   const g = gabungArsip(ambil().basisData || new Map(), arsip);
   setel('basisData', g.db);
-  simpanBilaAktif(g.db);
-  return { tahun: arsip.tahun, jumlah: arsip.tim.length, diganti: g.diganti };
+  return { tahun: arsip.tahun, jumlah: arsip.tim.length, diganti: g.diganti, simpan: simpanBilaAktif(g.db) };
 }
 
 export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
@@ -196,6 +208,7 @@ async function terimaFile(files, gambarUlang) {
       const h = prosesWorkbook(f.name, await bacaFile(f));
       if (h.jenis) pesanTerakhir.push({ jenis: 'ok', teks: `"${f.name}" dimuat sebagai ${(JENIS[h.jenis] || JENIS_WORKBOOK[h.jenis]).label}${h.tahun ? ` (tahun ${h.tahun.join(', ')})` : ''}.` });
       h.peringatan.forEach((p) => pesanTerakhir.push({ jenis: h.jenis ? 'peringatan' : 'galat', teks: p }));
+      await pesanSimpan(h.simpan);
     } catch (e) {
       pesanTerakhir.push({ jenis: 'galat', teks: `"${f.name}" gagal dibaca: ${e.message}` });
     }
@@ -269,9 +282,11 @@ function bagianArsip(s, gambar) {
       el('button', { id: 'tombol-simpan-arsip', class: 'tombol', type: 'button', disabled: adaTahunIni ? null : '',
         onclick: () => unduhSheet(`Arsip PKM ${tahun}`, keSheet(bangunArsip(ambil()))) }, `Simpan arsip ${tahun} (Excel)`),
       el('button', { id: 'tombol-masuk-db', class: 'tombol garis', type: 'button', disabled: adaTahunIni ? null : '',
-        onclick: () => {
+        onclick: async () => {
           const h = masukkanTahunIni();
           pesanTerakhir = [{ jenis: 'ok', teks: `${h.jumlah.toLocaleString('id-ID')} tim PKM ${h.tahun} ${h.diganti ? 'menggantikan data tahun itu di database' : 'dimasukkan ke database'}.` }];
+          gambar();
+          await pesanSimpan(h.simpan);
           gambar();
         } }, `Masukkan ${tahun} ke database`)),
     el('p', { class: 'kecil' }, db?.size
@@ -324,7 +339,8 @@ export function render(wadah) {
           .filter(([k]) => s.simbelmawa[k]?.length).map(([k, l]) => `${s.simbelmawa[k].length} ${l}`).join(', ')}.`),
         el('button', { class: 'tombol kecil', type: 'button', onclick: () => { kosongkanTempelan(); gambar(); } }, 'Kosongkan tempelan')) : null,
       el('div', { class: 'aksi-bawah' },
-        el('button', { class: 'tombol bahaya', type: 'button', onclick: () => { pesanTerakhir = []; kosongkan(); gambar(); } }, 'Hapus semua data')),
+        el('button', { id: 'tombol-hapus-unggahan', class: 'tombol bahaya', type: 'button', onclick: () => { pesanTerakhir = []; kosongkanUnggahan(); gambar(); } }, 'Hapus data yang diunggah'),
+        el('span', { class: 'kecil' }, ' Database antar-tahun tidak ikut terhapus; kelola di halaman Database.')),
     ].filter(Boolean));
   };
   gambar();

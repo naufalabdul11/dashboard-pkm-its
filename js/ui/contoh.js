@@ -24,7 +24,7 @@ export async function muatBerkas(berkas) {
   return hasil;
 }
 
-const adaData = (s) => ['dataTim', 'review', 'calonAkun', 'pendanaan', 'insentif', 'pimnas', 'simbelmawa', 'dataHmd', 'penilaian'].some((k) => s[k]);
+const adaData = (s) => ['dataTim', 'review', 'calonAkun', 'pendanaan', 'insentif', 'pimnas', 'simbelmawa', 'dataHmd', 'penilaian'].some((k) => s[k]) || !!s.basisData?.size;
 
 /**
  * Ganti isi dashboard dengan data contoh. Bila sudah ada data (bukan contoh), minta konfirmasi dulu.

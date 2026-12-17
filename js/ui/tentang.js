@@ -39,7 +39,7 @@ export function render(wadah) {
     el('h3', {}, 'Privasi'),
     el('ul', {},
       el('li', {}, 'Semua file diolah di browser Anda. Halaman ini dikunci (Content Security Policy) sehingga tidak dapat mengirim data ke server mana pun.'),
-      el('li', {}, 'Data hanya ada di memori tab ini dan hilang saat tab ditutup atau tombol "Hapus semua data" ditekan.'),
+      el('li', {}, 'Secara bawaan data hanya ada di memori tab ini dan hilang saat tab ditutup. Bila "Simpan di laptop ini" (halaman Database) dinyalakan, database antar-tahun disimpan di browser laptop ini sampai Anda menekan "Hapus semua data tersimpan".'),
       el('li', {}, 'Data contoh di situs ini sepenuhnya sintetis: nama, NRP, dan judul buatan.')),
     el('h3', {}, 'Panduan singkat'),
     el('ol', { class: 'langkah' }, LANGKAH.map(([j, t]) => el('li', {}, el('strong', {}, `${j}. `), t))),

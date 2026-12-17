@@ -5,10 +5,12 @@ import { saringTim, tahapTertinggi, TAHAP, LABEL_TAHAP } from '../core/basisData
 import { BIDANG } from '../core/bidang.js';
 import { namaFakultas } from '../core/rujukan.js';
 import * as lokal from '../io/simpanLokal.js';
+import { dbKeSheet } from '../core/arsip.js';
+import { unduhSheet } from '../io/unduh.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const BATAS_TAMPIL = 500;
-let saring = { tahun: '', bidang: '', fakultas: '', tahap: '', cari: '' };
+let saring = { tahun: '', bidang: '', fakultas: '', departemen: '', tahap: '', cari: '' };
 let pesan = null;
 
 const pilihan = (id, label, opsi, nilai, ubah) => el('label', { class: 'isian-saring', for: id }, label,
@@ -18,7 +20,8 @@ const pilihan = (id, label, opsi, nilai, ubah) => el('label', { class: 'isian-sa
 function hasil(db) {
   const f = {
     tahun: saring.tahun ? [Number(saring.tahun)] : undefined, bidang: saring.bidang ? [saring.bidang] : undefined,
-    fakultas: saring.fakultas ? [saring.fakultas] : undefined, tahap: saring.tahap || undefined, cari: saring.cari || undefined,
+    fakultas: saring.fakultas ? [saring.fakultas] : undefined, departemen: saring.departemen ? [saring.departemen] : undefined,
+    tahap: saring.tahap || undefined, cari: saring.cari || undefined,
   };
   const tim = saringTim(db, f);
   const ketua = new Map();
@@ -48,11 +51,18 @@ function panelSimpan(db, gambar) {
     el('label', { class: 'baris-isian', for: 'sakelar-simpan' },
       el('input', { type: 'checkbox', id: 'sakelar-simpan', checked: nyala ? '' : null, disabled: contoh ? '' : null,
         onchange: async (e) => {
-          lokal.setelAktif(e.target.checked);
-          if (e.target.checked && db) {
-            const h = await lokal.simpan(db);
-            pesan = h.ok ? { jenis: 'ok', teks: `Database (${db.size} tahun) disimpan di laptop ini.` } : { jenis: 'galat', teks: h.pesan };
-          } else if (!e.target.checked) pesan = { jenis: 'ok', teks: 'Penyimpanan di laptop dimatikan. Data yang sudah tersimpan tetap ada sampai dihapus.' };
+          if (e.target.checked) {
+            // gabungkan dulu dengan yang sudah tersimpan (tahun di memori menang), lalu simpan
+            const tersimpan = (await lokal.muat()) || new Map();
+            const gabung = new Map([...tersimpan, ...(ambil().basisData || new Map())].sort((a, b) => a[0] - b[0]));
+            const h = await lokal.simpan(gabung);
+            lokal.setelAktif(h.ok);
+            if (h.ok && gabung.size) setel('basisData', gabung);
+            pesan = h.ok ? { jenis: 'ok', teks: `Database (${gabung.size} tahun) disimpan di laptop ini.` } : { jenis: 'galat', teks: h.pesan };
+          } else {
+            lokal.setelAktif(false);
+            pesan = { jenis: 'ok', teks: 'Penyimpanan di laptop dimatikan. Data yang sudah tersimpan tetap ada sampai dihapus.' };
+          }
           gambar();
         } }),
       ' Simpan database di laptop ini'),
@@ -82,6 +92,7 @@ export function render(wadah) {
     const semua = [...db.values()].flatMap((a) => a.tim);
     const bidang = [...new Set(semua.map((t) => t.bidang).filter(Boolean))].sort();
     const fakultas = [...new Set(semua.map((t) => t.fakultas).filter(Boolean))].sort();
+    const departemen = [...new Set(semua.map((t) => t.departemen).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
     const wadahHasil = el('div', {}, hasil(db));
     const segarkan = () => wadahHasil.replaceChildren(hasil(db));
     const ubah = (k) => (v) => { saring = { ...saring, [k]: v }; segarkan(); };
@@ -90,11 +101,16 @@ export function render(wadah) {
         kartu('Tahun dalam database', tahun.length, tahun.join(', '), { ikon: 'database' }),
         kartu('Tim', semua.length, 'Semua tahun, semua tahap', { ikon: 'orang' }),
         kartu('Tim PIMNAS', semua.filter((t) => t.pimnas === true).length, 'Semua tahun', { ikon: 'pimnas' })),
+      el('div', { class: 'aksi-judul' },
+        el('button', { id: 'tombol-unduh-db', class: 'tombol garis', type: 'button', onclick: () => unduhSheet(`Database PKM ${tahun[tahun.length - 1]}-${tahun[0]}`, dbKeSheet(db)) },
+          'Unduh seluruh database (Excel)'),
+        el('span', { class: 'kecil' }, ' Semua tahun dalam satu berkas, untuk diimpor ke Google Sheets KSN. Berisi data pribadi.')),
       bagian('Saring tim', 'saring',
         el('div', { class: 'baris-saring' },
           pilihan('saring-tahun', 'Tahun ', tahun.map((t) => [t, String(t)]), saring.tahun, ubah('tahun')),
           pilihan('saring-bidang', 'Bidang ', bidang.map((b) => [b, NAMA_BIDANG[b] || b]), saring.bidang, ubah('bidang')),
           pilihan('saring-fakultas', 'Fakultas ', fakultas.map((f) => [f, namaFakultas(f)]), saring.fakultas, ubah('fakultas')),
+          pilihan('saring-departemen', 'Departemen ketua ', departemen.map((d) => [d, d]), saring.departemen, ubah('departemen')),
           pilihan('saring-tahap', 'Mencapai tahap ', TAHAP.map((t) => [t, LABEL_TAHAP[t]]), saring.tahap, ubah('tahap')),
           el('label', { class: 'isian-saring', for: 'saring-cari' }, 'Cari ',
             el('input', { id: 'saring-cari', type: 'search', value: saring.cari, placeholder: 'Judul, ID, atau nama anggota', oninput: (e) => ubah('cari')(e.target.value) }))),

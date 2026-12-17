@@ -17,8 +17,10 @@ export function setel(jenis, isi) {
   kabari();
 }
 
-export function kosongkan() {
-  data = awal();
+/** Kosongkan semua data. `pertahankanDatabase`: database antar-tahun tetap (kecuali database contoh). */
+export function kosongkan({ pertahankanDatabase = false } = {}) {
+  const db = pertahankanDatabase && !data.contoh ? data.basisData : null;
+  data = { ...awal(), basisData: db };
   kabari();
 }
 

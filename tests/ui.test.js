@@ -611,3 +611,54 @@ test('Database: sakelar simpan dinonaktifkan selama data contoh dimuat', async (
   d.remove();
   kosongkan();
 });
+import { kosongkanUnggahan, simpanBilaAktif as simpan8 } from '../js/ui/unggah.js';
+import { idbPalsu as idbPalsu8 } from './fixtures/idbPalsu.js';
+import { aktif as aktif8 } from '../js/io/simpanLokal.js';
+test('Unggah: "Hapus data yang diunggah" tidak mengosongkan database antar-tahun', async () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  prosesWorkbook('a.xlsx', { 'Data Tim': dataTim });
+  kosongkanUnggahan();
+  sama([ambil().dataTim, [...ambil().basisData.keys()]], [null, [2023, 2024]]);
+  const d = await gambar('../js/ui/unggah.js');
+  benar(d.querySelector('#tombol-hapus-unggahan')?.textContent.includes('diunggah'));
+  benar(d.textContent.includes('Database antar-tahun tidak ikut terhapus'));
+  d.remove();
+  kosongkan();
+});
+test('Muat data contoh meminta konfirmasi bila database antar-tahun sudah berisi; batal -> database tetap', async () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  const asli = window.confirm;
+  let ditanya = false;
+  window.confirm = () => { ditanya = true; return false; };
+  try {
+    const { muatContoh: mc } = await import('../js/ui/contoh.js');
+    sama(await mc(), false);
+  } finally { window.confirm = asli; }
+  benar(ditanya, 'konfirmasi ditanyakan');
+  sama([...ambil().basisData.keys()], [2023, 2024]);
+  kosongkan();
+});
+test('simpan otomatis gagal (IndexedDB ditolak) -> hasil {ok:false, pesan} dan sakelar dimatikan', async () => {
+  kosongkan();
+  setelAktif8(true);
+  const p = simpan8(new Map([[2025, { tahun: 2025, tim: [], anggota: [], pt: [] }]]), idbPalsu8({ gagal: true }));
+  benar(p && typeof p.then === 'function', 'mengembalikan Promise');
+  const h = await p;
+  benar(!h.ok && h.pesan.includes('tidak bisa menyimpan'), h.pesan);
+  sama(aktif8(), false);
+  kosongkan();
+});
+test('Database: saringan departemen dan tombol unduh seluruh database', async () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  const d = await gambar('../js/ui/database.js');
+  const dep = d.querySelector('#saring-departemen');
+  benar(dep && d.querySelector('#tombol-unduh-db'));
+  dep.value = 'Statistika';
+  dep.dispatchEvent(new Event('change'));
+  sama(d.querySelectorAll('#tabel-database tbody tr').length, saringTim(ambil().basisData, { departemen: ['Statistika'] }).length);
+  d.remove();
+  kosongkan();
+});
