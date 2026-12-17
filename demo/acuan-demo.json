@@ -2,8 +2,8 @@
   "pendaftar": 618,
   "setelahUjiCoba": 610,
   "bersih": 600,
-  "bernilai": 548,
-  "minimal300": 490,
+  "bernilai": 555,
+  "minimal300": 478,
   "calonAkun": 152,
   "akun": 149,
   "didanai": 24,
@@ -13,7 +13,7 @@
   "peringkatInsentif": 2,
   "juara": {
     "juaraUmum": [
-      "HIMKA"
+      "HIMATEKTRO"
     ],
     "mahasiswaTerbanyak": [
       "HIMKA"
@@ -22,33 +22,48 @@
       "HIMKA"
     ],
     "terprogresif": [
-      "HIMASTA"
+      "HMTK"
     ],
     "medaliEmas": {
       "RE": [
-        "aplikasi deteksi dini penyakit berbasis limbah organik di perkotaan"
+        "platform pembelajaran sains berbasis pembelajaran mesin di sekolah dasar berkelanjutan"
       ],
       "RSH": [
-        "detektor efisiensi logistik berbasis augmented reality di kawasan industri"
+        "prototipe literasi digital remaja berbasis limbah organik di desa wisata"
       ],
       "K": [
-        "desain kesehatan ibu dan anak hemat energi di perkotaan"
+        "kajian pembelajaran sains berbasis augmented reality di pulau kecil"
+      ],
+      "PM": [
+        "detektor pemantauan kualitas air terintegrasi sensor di pesisir kenjeran"
       ],
       "PI": [
-        "strategi pengurangan emisi berbasis augmented reality di perkotaan"
+        "modul pemantauan kualitas air berbasis pembelajaran mesin di perkotaan"
       ],
       "KC": [
-        "analisis deteksi dini penyakit dari serat alam di lahan gambut"
+        "pemetaan pemantauan kualitas air berbasis iot di pesisir kenjeran"
       ],
-      "VGK": [
-        "model ketahanan pangan ramah lingkungan di pesisir kenjeran"
+      "KI": [
+        "platform konservasi pesisir berbasis augmented reality di sekolah dasar"
       ],
       "GFT": [
-        "formulasi mitigasi banjir berbasis limbah organik di perkotaan"
+        "desain deteksi dini penyakit hemat energi di perkotaan"
       ],
       "AI": [
-        "membran deteksi dini penyakit berbasis komunitas di kampung nelayan"
+        "pemetaan efisiensi logistik ramah lingkungan di pesisir kenjeran"
       ]
+    }
+  },
+  "riwayat": {
+    "2023": {
+      "didanai": 22,
+      "insentif": 4,
+      "pimnas": 7
+    },
+    "2024": {
+      "didanai": 18,
+      "insentif": 0,
+      "pimnas": 6
     }
   }
 }

@@ -48,3 +48,8 @@ test('deteksi: database manual KSN dan arsip dikenali; format lama tetap', () =>
   sama(deteksiWorkbook({ 'Data Tim': dataTim }).jenis, 'dataTim');
   sama(deteksiWorkbook({ R: review }).jenis, 'review');
 });
+test('riwayat KSN: baris judul/tanda di atas kepala kolom dilewati', () => {
+  const wb = { 'Pendanaan 2024': [['DATA SINTETIS – CONTOH'], [], ...workbook['Pendanaan 2024']] };
+  const { db } = parseRiwayatKsn(wb);
+  sama(db.get(2024)?.tim.length, 1);
+});

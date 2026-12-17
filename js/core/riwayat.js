@@ -51,7 +51,11 @@ export function parseRiwayatKsn(sheets) {
     if (!m) continue;
     const jenis = m[1] === 'PIMNAS' ? 'pimnas' : 'pendanaan';
     const tahun = Number(m[2]);
-    const [kepala = [], ...isi] = (aoa || []).filter((r) => r && r.some((v) => v !== null && v !== undefined && v !== ''));
+    const semua = (aoa || []).filter((r) => r && r.some((v) => v !== null && v !== undefined && v !== ''));
+    // kepala = baris (dalam 10 baris pertama) yang memuat kolom Judul dan Bidang; baris judul/tanda di atasnya dilewati
+    const iKepala = Math.max(0, semua.slice(0, 10).findIndex((r) => r.some((x) => /^judul/i.test(normTeks(x))) && r.some((x) => /^bidang/i.test(normTeks(x)))));
+    const kepala = semua[iKepala] || [];
+    const isi = semua.slice(iKepala + 1);
     const c = kolom(kepala);
     if (c.judul < 0) { peringatan.push(`Sheet "${nama}": kolom Judul tidak ditemukan, sheet dilewati.`); continue; }
     if (c.nama < 0 || c.bidang < 0) { peringatan.push(`Sheet "${nama}": kolom Nama atau Bidang tidak ditemukan, sheet dilewati.`); continue; }

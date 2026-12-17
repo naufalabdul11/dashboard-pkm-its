@@ -573,6 +573,41 @@ def acuan(d, hmd_data, rekap_dana, rekap_ins, pimnas_kita):
     }
 
 
+def xlsx_riwayat():
+    """Database manual KSN SINTETIS 2023–2024 (bentuk sama dengan "Database Pendanaan & PIMNAS 3 Tahun Terakhir.xlsx").
+    Seed acak sendiri; NRP angkatan 19–20 urut 9xxx supaya tidak bertabrakan dengan data contoh 2025."""
+    g = Gen()
+    g.r = random.Random(2023)
+    r = g.r
+    urut = collections.Counter()
+
+    def mhs(angkatan):
+        kode, nama_prodi, dept, hmd = r.choice(g.prodi)
+        urut[(kode, angkatan)] += 1
+        return g.nama(), f"{kode}{angkatan}1{9000 + urut[(kode, angkatan)]}", f"Departemen {dept}"
+
+    hasil = {}
+    lembar = []
+    for tahun, n_dana, n_ins, angkatan in [(2023, 22, 4, "19"), (2024, 18, 0, "20")]:
+        tim = []
+        for i in range(n_dana + n_ins):
+            kode = r.choice(["AI", "GFT"]) if i >= n_dana else r.choice(PENDANAAN)
+            tim.append({"kode": 100 + i, "bidang": kode, "judul": g.judul(), "anggota": [mhs(angkatan) for _ in range(r.randint(3, 5))]})
+        pimnas = r.sample(tim[:n_dana], 6) + ([tim[n_dana]] if n_ins else [])
+        dana = [["Kode Tim", "Bidang PKM", "Nama", "NRP", "Departemen", "Judul", "Dosen Pendamping"]]
+        for t in tim:
+            for j, (nama, nrp, dept) in enumerate(t["anggota"]):
+                dana.append([t["kode"], f"PKM {t['bidang']}", nama, nrp, dept, t["judul"], "Dosen Contoh"] if j == 0 else [None, None, nama, nrp, dept, None, None])
+        pim = [["Bidang", "Kelas PIMNAS", "Nama", "NRP", "Departemen", "Judul", "Dosen Pendamping"]]
+        for k, t in enumerate(pimnas):
+            for j, (nama, nrp, dept) in enumerate(t["anggota"]):
+                pim.append([f"PKM {t['bidang']}", f"PKM {t['bidang']} {k % 4 + 1}", nama, nrp, dept, t["judul"], "Dosen Contoh"] if j == 0 else [None, None, nama, nrp, dept, None, None])
+        lembar += [(f"Pendanaan {tahun}", dana), (f"PIMNAS {tahun}", pim)]
+        hasil[str(tahun)] = {"didanai": n_dana, "insentif": n_ins, "pimnas": len(pimnas)}
+    tulis_xlsx("Database Pendanaan dan PIMNAS (contoh).xlsx", lembar)
+    return hasil
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     DEMO.mkdir(exist_ok=True)
@@ -582,12 +617,14 @@ def main():
     rekap_dana = pdf_pendanaan(d); rekap_ins = pdf_insentif(d); pimnas_kita = pdf_pimnas(d); pdf_penilaian(d)
     html_tempel(d)
     a = acuan(d, hmd, rekap_dana, rekap_ins, pimnas_kita)
+    a["riwayat"] = xlsx_riwayat()
     (DEMO / "acuan-demo.json").write_text(json.dumps(a, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     berkas = []
     for nama, jenis in [("Data Tim (contoh).xlsx", "xlsx"), ("Laporan Review (contoh).xlsx", "xlsx"), ("Perangkingan (contoh).xlsx", "xlsx"),
                         ("Calon Akun Simbelmawa (contoh).xlsx", "xlsx"),
                         ("Data HMD (contoh).xlsx", "xlsx"), ("Pengumuman Pendanaan (contoh).pdf", "pdf"), ("Pengumuman Insentif (contoh).pdf", "pdf"),
-                        ("Peserta PIMNAS (contoh).pdf", "pdf"), ("Hasil Penilaian (contoh).pdf", "pdf"), ("Tempel Simbelmawa (contoh).html", "tempel")]:
+                        ("Peserta PIMNAS (contoh).pdf", "pdf"), ("Hasil Penilaian (contoh).pdf", "pdf"), ("Tempel Simbelmawa (contoh).html", "tempel"),
+                        ("Database Pendanaan dan PIMNAS (contoh).xlsx", "xlsx")]:
         berkas.append({"nama": nama, "jenis": jenis, "base64": base64.b64encode((DEMO / nama).read_bytes()).decode()})
     (DEMO / "data-contoh.js").write_text(
         "// DIBUAT OTOMATIS oleh tools/buat_data_sintetis.py — DATA SINTETIS, bukan data asli. Jangan diedit manual.\n"

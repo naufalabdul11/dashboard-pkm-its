@@ -589,3 +589,25 @@ test('Perbandingan: tahun tanpa data Liga tampil "—"; ada grafik antar-tahun',
   d.remove();
   kosongkan();
 });
+import { simpanBilaAktif } from '../js/ui/unggah.js';
+import { setelAktif as setelAktif8 } from '../js/io/simpanLokal.js';
+test('simpan otomatis tidak menimpa database tersimpan selama dashboard berisi data contoh', () => {
+  kosongkan();
+  setelAktif8(true);
+  setelContoh8(true);
+  sama(simpanBilaAktif(new Map()), false);
+  setelContoh8(false);
+  setelAktif8(false);
+  sama(simpanBilaAktif(new Map()), false, 'sakelar mati');
+  kosongkan();
+});
+test('Database: sakelar simpan dinonaktifkan selama data contoh dimuat', async () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  setelContoh8(true);
+  const d = await gambar('../js/ui/database.js');
+  benar(d.querySelector('#sakelar-simpan').disabled, 'sakelar mati untuk data contoh');
+  benar(d.textContent.includes('data contoh'));
+  d.remove();
+  kosongkan();
+});

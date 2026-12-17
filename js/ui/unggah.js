@@ -103,10 +103,15 @@ function prosesDatabase(namaBerkas, sheets, jenis) {
   return { jenis, peringatan, tahun: [...r.db.keys()] };
 }
 
-/** Simpan database ke laptop bila pengguna menyalakan "Simpan di laptop ini" (asinkron; galat hanya dicatat). */
+/**
+ * Simpan database ke laptop bila pengguna menyalakan "Simpan di laptop ini" (asinkron; galat hanya dicatat).
+ * Tidak pernah saat dashboard berisi data contoh, supaya database asli yang tersimpan tidak tertimpa data sintetis.
+ * @returns {boolean} true bila penyimpanan dimulai
+ */
 export function simpanBilaAktif(db) {
-  if (!lokal.aktif()) return;
+  if (!lokal.aktif() || ambil().contoh) return false;
   lokal.simpan(db).then((h) => { if (!h.ok) console.warn(h.pesan); });
+  return true;
 }
 
 /** Masukkan data tahun yang sedang dimuat ke database antar-tahun. */

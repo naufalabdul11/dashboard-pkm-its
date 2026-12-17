@@ -19,6 +19,7 @@ const CONTOH = [
   ['Peserta PIMNAS (contoh).pdf', 'PDF peserta PIMNAS'],
   ['Hasil Penilaian (contoh).pdf', 'PDF Hasil Penilaian Simbelmawa'],
   ['Tempel Simbelmawa (contoh).html', 'tabel untuk dicoba disalin-tempel'],
+  ['Database Pendanaan dan PIMNAS (contoh).xlsx', 'database manual KSN 2023–2024 (riwayat pendanaan dan PIMNAS)'],
 ];
 
 const LANGKAH = [

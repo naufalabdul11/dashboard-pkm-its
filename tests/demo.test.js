@@ -26,7 +26,10 @@ test('data contoh: semua berkas dikenali dan angka sama dengan demo/acuan-demo.j
     { juaraUmum: acuan.juara.juaraUmum, mahasiswaTerbanyak: acuan.juara.mahasiswaTerbanyak, terkontributif: acuan.juara.terkontributif, terprogresif: acuan.juara.terprogresif });
   const md = medali(B);
   sama(Object.fromEntries(Object.keys(acuan.juara.medaliEmas).map((k) => [k, md[k].peringkat.filter((x) => x.peringkat === 1).map((x) => normJudul(x.tim.judul)).sort()])), acuan.juara.medaliEmas);
-  benar(BERKAS.length === 10);
+  benar(BERKAS.length === 11);
+  const db = ambil().basisData;
+  sama(Object.fromEntries(['2023', '2024'].map((t) => [t, ['didanai', 'insentif', 'pimnas'].map((k) => db.get(Number(t)).tim.filter((x) => x[k] === true).length)])),
+    Object.fromEntries(Object.entries(acuan.riwayat).map(([t, a]) => [t, [a.didanai, a.insentif, a.pimnas]])));
   kosongkan();
 });
 import { muatContoh, perbaruiSpanduk } from '../js/ui/contoh.js';
@@ -95,7 +98,9 @@ test('perjalanan PKM: lima tahap dari data contoh; tahap tanpa data "belum diung
   kosongkan();
   await muatContoh({ tanpaKonfirmasi: true });
   const t = tahapPerjalanan(ambil());
-  sama(t.map((x) => x.angka), [600, 490, 149, 31, 7]);
+  const ac = await (await fetch('../demo/acuan-demo.json')).json();
+  sama(t.map((x) => x.angka), [ac.bersih, ac.minimal300, ac.akun, ac.didanai + ac.insentif, ac.pimnas]);
+  sama([...ambil().basisData.keys()], [2023, 2024, 2025], 'Muat data contoh mengisi database 3 tahun');
   sama(t.map((x) => !!x.puncak), [false, false, false, false, true]);
   kosongkan();
   pw10('t.xlsx', { 'Data Tim': dt10 });

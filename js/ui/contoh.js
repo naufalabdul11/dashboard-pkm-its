@@ -1,7 +1,7 @@
 // Data contoh (SINTETIS) untuk demo: berkas di demo/ diproses lewat pipeline unggah yang sama dengan file asli.
 import { bacaFile } from '../io/bacaFile.js';
 import { bacaPdf } from '../io/bacaPdf.js';
-import { prosesWorkbook, prosesPdf, prosesTempelan } from './unggah.js';
+import { prosesWorkbook, prosesPdf, prosesTempelan, masukkanTahunIni } from './unggah.js';
 import { ambil, kosongkan, setelContoh, setelTahun } from '../state.js';
 
 const keBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -42,6 +42,7 @@ export function muatContoh(opsi = {}) {
     const { BERKAS, TAHUN } = await import('../../demo/data-contoh.js');
     await muatBerkas(BERKAS);
     if (TAHUN) setelTahun(TAHUN); // ekspor Data Tim terbaru tidak mencantumkan tahun
+    masukkanTahunIni(); // database contoh: riwayat 2023–2024 + tahun contoh, untuk halaman Database dan Perbandingan
     return true;
   })().finally(() => { memuat = null; });
   return memuat;

@@ -41,11 +41,12 @@ function hasil(db) {
 
 function panelSimpan(db, gambar) {
   const nyala = lokal.aktif();
+  const contoh = ambil().contoh;
   return bagian('Simpan di laptop ini', 'database',
     el('p', { class: 'catatan' }, 'Bila dinyalakan, database antar-tahun disimpan di browser laptop ini (IndexedDB) dan dimuat lagi saat dashboard dibuka. ',
       'Data tidak dikirim ke mana pun. Jangan nyalakan di komputer bersama.'),
     el('label', { class: 'baris-isian', for: 'sakelar-simpan' },
-      el('input', { type: 'checkbox', id: 'sakelar-simpan', checked: nyala ? '' : null,
+      el('input', { type: 'checkbox', id: 'sakelar-simpan', checked: nyala ? '' : null, disabled: contoh ? '' : null,
         onchange: async (e) => {
           lokal.setelAktif(e.target.checked);
           if (e.target.checked && db) {
@@ -55,6 +56,7 @@ function panelSimpan(db, gambar) {
           gambar();
         } }),
       ' Simpan database di laptop ini'),
+    contoh ? el('p', { class: 'kecil' }, 'Tidak tersedia selama dashboard berisi data contoh, supaya data yang tersimpan tidak tertimpa data sintetis.') : null,
     el('button', { id: 'tombol-hapus-tersimpan', class: 'tombol bahaya', type: 'button',
       onclick: async () => {
         if (!globalThis.confirm('Hapus semua data yang tersimpan di laptop ini? Database di tab ini juga dikosongkan. Tindakan ini tidak bisa dibatalkan.')) return;
