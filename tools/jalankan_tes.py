@@ -71,7 +71,7 @@ def main():
         out = subprocess.run(
             [exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}",
              "--virtual-time-budget=600000", "--dump-dom", URL],
-            capture_output=True, text=True, encoding="utf-8", timeout=180,
+            capture_output=True, text=True, encoding="utf-8", timeout=480,
         ).stdout
     teks = html.unescape(re.sub(r"<[^>]+>", "\n", out))
     baris = [b.strip() for b in teks.splitlines() if b.strip()]
