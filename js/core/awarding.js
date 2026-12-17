@@ -11,7 +11,7 @@ export const PERINGKAT = ['emas', 'perak', 'perunggu', 'favorit'];
 const BOBOT = { emas: 3, perak: 2, perunggu: 1 };
 const LABEL_PENILAIAN = { presentasi: 'Presentasi', poster: 'Poster' };
 
-const SINGKATAN = {
+export const SINGKATAN = {
   UGM: 'Universitas Gadjah Mada', ITB: 'Institut Teknologi Bandung', IPB: 'Institut Pertanian Bogor', UI: 'Universitas Indonesia',
   ITS: 'Institut Teknologi Sepuluh Nopember', UNAIR: 'Universitas Airlangga', UB: 'Universitas Brawijaya', UNDIP: 'Universitas Diponegoro',
   UNHAS: 'Universitas Hasanuddin', UNY: 'Universitas Negeri Yogyakarta', UNS: 'Universitas Sebelas Maret', UPI: 'Universitas Pendidikan Indonesia',

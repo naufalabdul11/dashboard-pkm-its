@@ -726,3 +726,21 @@ test('Unggah rekap prestasi PIMNAS -> medali masuk database tahun dari nama berk
   d.remove();
   kosongkan();
 });
+import { opsiTeratas } from '../js/ui/pendanaan.js';
+import { inisialPT, logoPT } from '../js/ui/logo.js';
+test('peringkat PT vertikal: sumbu kategori = PT, logo di ujung batang (atau inisial), PT kita emas', () => {
+  const teratas = [{ kodePT: '000001', nama: 'Universitas Contoh Satu', total: 30, peringkat: 1 }, { kodePT: '002002', nama: 'Institut Teknologi Sepuluh Nopember', total: 20, peringkat: 2 }];
+  const o = opsiTeratas(teratas, '002002', { logo: (k) => (k === '000001' ? 'assets/logo-pt/000001.png' : null) });
+  sama([o.xAxis.type, o.yAxis.type], ['category', 'value']);
+  sama(o.xAxis.data, ['UCS', 'ITS']);
+  const rich = o.series[0].label.rich;
+  sama(rich.logo0.backgroundColor.image, 'assets/logo-pt/000001.png');
+  benar(!rich.logo1 && rich.inisial, 'PT tanpa logo memakai lencana inisial');
+  const lab = o.series[0].label.formatter;
+  benar(lab({ dataIndex: 0, value: 30 }).includes('{logo0|}') && lab({ dataIndex: 1, value: 20 }).includes('{inisial|ITS}'));
+  sama(o.series[0].data[1].itemStyle.color, WARNA.emas);
+});
+test('logo PT: inisial dan pencarian logo berdasarkan kode atau nama', () => {
+  sama([inisialPT('Institut Teknologi Sepuluh Nopember'), inisialPT('Universitas Gadjah Mada'), inisialPT('Universitas Negeri Jakarta dan Sekitarnya')], ['ITS', 'UGM', 'UNJS']);
+  sama(logoPT('999999'), null);
+});

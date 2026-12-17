@@ -6,6 +6,7 @@ import { peringkatPT } from '../core/peringkat.js';
 import { BIDANG } from '../core/bidang.js';
 import { el, kartu, tabel, grafik, ajakan, isi, judulHalaman, WARNA } from './komponen.js';
 import { turunan, judulPT } from './turunan.js';
+import { logoPT, inisialPT } from './logo.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const SUMBER = [
@@ -16,16 +17,28 @@ const SUMBER = [
 const CARA = { nim: 'NIM ketua', 'nim-anggota': 'NIM anggota (ketua berganti)', 'judul+bidang': 'Judul + bidang', judul: 'Judul', 'ketua+bidang': 'Ketua + bidang' };
 const rp = (n) => `Rp${n.toLocaleString('id-ID')}`;
 
-function opsiTeratas(teratas, kodePT) {
-  const urut = [...teratas].reverse();
+/**
+ * Peringkat PT vertikal: batang per PT, logo PT (atau lencana inisial) di ujung batang, PT kita berwarna emas.
+ * @param {{logo?: (kode: string) => string|null}} opsi `logo` bisa diganti untuk tes
+ */
+export function opsiTeratas(teratas, kodePT, opsi = {}) {
+  const cariLogo = opsi.logo || ((k) => logoPT(k));
+  const logo = teratas.map((r) => cariLogo(r.kodePT) || cariLogo(r.nama));
+  const rich = {
+    nilai: { fontWeight: 700, color: '#14233B', fontSize: 13, padding: [2, 0, 0, 0] },
+    inisial: { backgroundColor: '#E6EEFA', color: '#0C2D5E', borderRadius: 14, width: 28, height: 28, align: 'center', fontSize: 10, fontWeight: 700 },
+  };
+  logo.forEach((l, i) => { if (l) rich[`logo${i}`] = { backgroundColor: { image: l }, width: 28, height: 28 }; });
   return {
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: 8, right: 32, top: 8, bottom: 8, containLabel: true },
-    xAxis: { type: 'value', minInterval: 1 },
-    yAxis: { type: 'category', data: urut.map((r) => `#${r.peringkat} ${r.nama}`), axisLabel: { width: 260, overflow: 'truncate' } },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (p) => `#${teratas[p[0].dataIndex].peringkat} ${teratas[p[0].dataIndex].nama}: ${p[0].value}` },
+    grid: { left: 8, right: 8, top: 56, bottom: 8, containLabel: true },
+    xAxis: { type: 'category', data: teratas.map((r) => inisialPT(r.nama)), axisLabel: { interval: 0, fontWeight: 600 } },
+    yAxis: { type: 'value', minInterval: 1 },
     series: [{
-      type: 'bar', label: { show: true, position: 'right' },
-      data: urut.map((r) => ({ value: r.total, itemStyle: { color: r.kodePT === kodePT ? WARNA.emas : WARNA.kesatria } })),
+      type: 'bar', barMaxWidth: 44,
+      label: { show: true, position: 'top', rich,
+        formatter: (p) => `${logo[p.dataIndex] ? `{logo${p.dataIndex}|}` : `{inisial|${inisialPT(teratas[p.dataIndex].nama)}}`}\n{nilai|${p.value}}` },
+      data: teratas.map((r) => ({ value: r.total, itemStyle: { color: r.kodePT === kodePT ? WARNA.emas : WARNA.kesatria } })),
     }],
   };
 }
@@ -97,7 +110,8 @@ export function render(wadah) {
     { namaUnduh: 'peringkat-per-bidang', namaLembar: 'Peringkat per bidang' }),
     ada.map((x) => [
       el('h3', {}, `10 besar perguruan tinggi — ${x.label}`),
-      grafik(opsiTeratas(per[x.kunci].teratas, kode), { namaUnduh: `10-besar-${x.pdf}`, label: `10 besar ${x.label}`, tinggi: 360 }),
+      grafik(opsiTeratas(per[x.kunci].teratas, kode), { namaUnduh: `10-besar-${x.pdf}`, label: `10 besar ${x.label}`, tinggi: 400 }),
+      el('p', { class: 'kecil' }, per[x.kunci].teratas.map((r) => `${inisialPT(r.nama)} = ${r.nama}`).join('; ')),
     ]),
     el('h3', {}, 'Tim PT kita'),
     takCocok ? el('p', { class: 'catatan' }, `${takCocok} judul tidak cocok dengan tim Liga (judul/ketua berubah atau tim tidak ikut Liga).`) : null,
