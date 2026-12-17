@@ -14,7 +14,7 @@ const k = (kunci, tipe) => ({ kunci, tipe });
 export const TABEL = {
   tim: [k('tahun', 'angka'), k('id', 'teks'), k('judul', 'teks'), k('bidang', 'teks'), k('departemen', 'teks'), k('fakultas', 'teks'),
     k('hmd', 'teks'), k('sumber', 'teks'), k('liga', 'ya'), k('nilai', 'angka'), k('minimal300', 'ya'), k('calonAkun', 'ya'),
-    k('akun', 'ya'), k('didanai', 'ya'), k('insentif', 'ya'), k('pimnas', 'ya'), k('dana', 'angka')],
+    k('akun', 'ya'), k('didanai', 'ya'), k('insentif', 'ya'), k('pimnas', 'ya'), k('kelas', 'teks'), k('dana', 'angka')],
   anggota: [k('tahun', 'angka'), k('id', 'teks'), k('urutan', 'angka'), k('nama', 'teks'), k('nrp', 'teks'), k('departemen', 'teks')],
   pt: [k('tahun', 'angka'), k('jenis', 'teks'), k('kodePT', 'teks'), k('pt', 'teks'), k('total', 'angka'), k('perBidang', 'teks')],
 };

@@ -1,6 +1,13 @@
 // Mengenali jenis sheet dari baris header-nya, bukan dari nama file.
 import { normTeks } from './teks.js';
 
+// Jenis tingkat workbook (dikenali dari nama/isi sheet, bukan header): arsip dashboard dan database manual KSN.
+export const JENIS_WORKBOOK = {
+  arsip: { label: 'Arsip dashboard (Excel bertabel)' },
+  riwayatKsn: { label: 'Database manual KSN (Pendanaan/PIMNAS per tahun)' },
+};
+const POLA_RIWAYAT = /^(Pendanaan|PIMNAS)\s+\d{4}$/;
+
 export const JENIS = {
   dataTim: { label: 'Data Tim (SIM Puspresnas)', wajib: ['ID Tim', 'Judul Luaran', 'Bidang Kompetisi'] },
   review: { label: 'Laporan Review (SIM Puspresnas)', wajib: ['Tim/Judul', 'Review Dosen', 'Nilai Rata-rata'] },
@@ -37,6 +44,9 @@ export function jenisSheet(baris) {
  * @returns {{jenis: 'dataTim'|'review'|null, sheet: string|null, peringatan: string[]}}
  */
 export function deteksiWorkbook(sheets) {
+  const meta = sheets?.meta;
+  if (meta && (meta || []).some((r) => r && normTeks(r[0]) === 'skema')) return { jenis: 'arsip', sheet: 'meta', peringatan: [] };
+  if (Object.keys(sheets || {}).some((n) => POLA_RIWAYAT.test(normTeks(n)))) return { jenis: 'riwayatKsn', sheet: null, peringatan: [] };
   let hasil = { jenis: null, sheet: null, peringatan: [] };
   const takDikenal = [];
   for (const [nama, baris] of Object.entries(sheets || {})) {
