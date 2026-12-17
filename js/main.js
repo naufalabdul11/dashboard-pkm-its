@@ -16,6 +16,7 @@ const RUTE = {
   review: () => import('./ui/review.js'),
   simbelmawa: () => import('./ui/simbelmawa.js'),
   pendanaan: () => import('./ui/pendanaan.js'),
+  awarding: () => import('./ui/awarding.js'),
   penghargaan: () => import('./ui/penghargaan.js'),
   database: () => import('./ui/database.js'),
   perbandingan: () => import('./ui/perbandingan.js'),
@@ -40,7 +41,7 @@ window.addEventListener('hashchange', tampil);
 const spanduk = document.getElementById('spanduk-contoh');
 const labelTahun = document.getElementById('label-tahun');
 const tulisTahun = (s) => { if (labelTahun) labelTahun.textContent = `PKM ${tahunDataset(s)}`; };
-langgan((s) => { perbaruiSpanduk(spanduk, s); tulisTahun(s); if (location.hash !== '#unggah') tampil(); });
+langgan((s) => { perbaruiSpanduk(spanduk, s); tulisTahun(s); if (!['#unggah', '#awarding'].includes(location.hash)) tampil(); });
 perbaruiSpanduk(spanduk, ambil());
 tulisTahun(ambil());
 tampil();

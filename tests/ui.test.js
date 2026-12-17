@@ -445,7 +445,7 @@ import { ikon, pasangSprite } from '../js/ui/ikon.js';
 test('kerangka: navigasi 6 kelompok fase, semua rute ada, header berlambang', async () => {
   const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
   sama(doc.querySelectorAll('nav.samping .fase').length, 6);
-  sama([...doc.querySelectorAll('[data-rute]')].map((a) => a.dataset.rute).sort(), ['database', 'liga', 'pendanaan', 'penghargaan', 'perbandingan', 'review', 'ringkasan', 'simbelmawa', 'tentang', 'unggah']);
+  sama([...doc.querySelectorAll('[data-rute]')].map((a) => a.dataset.rute).sort(), ['awarding', 'database', 'liga', 'pendanaan', 'penghargaan', 'perbandingan', 'review', 'ringkasan', 'simbelmawa', 'tentang', 'unggah']);
   const img = doc.querySelector('header img');
   benar(img && img.getAttribute('alt') && img.getAttribute('src').includes('lambang-ksn.png'));
   sama(doc.querySelector('.kepala').textContent.includes('·'), false);
@@ -491,7 +491,7 @@ test('semua halaman: judul halaman h1 + penjelas; tanpa panah di tautan ajakan',
   muatSemua();
   muatPdf();
   prosesWorkbook('db.xlsx', wbRiwayat);
-  for (const m of ['liga', 'review', 'simbelmawa', 'pendanaan', 'penghargaan', 'database', 'perbandingan', 'unggah', 'tentang']) {
+  for (const m of ['liga', 'review', 'simbelmawa', 'pendanaan', 'awarding', 'penghargaan', 'database', 'perbandingan', 'unggah', 'tentang']) {
     const d = await gambar(`../js/ui/${m}.js`);
     benar(d.querySelector('.judul-halaman h1') && d.querySelector('.judul-halaman p'), `${m}: judul halaman`);
     benar(![...d.querySelectorAll('a')].some((a) => a.textContent.includes('→')), `${m}: tanpa panah`);
@@ -660,5 +660,53 @@ test('Database: saringan departemen dan tombol unduh seluruh database', async ()
   dep.dispatchEvent(new Event('change'));
   sama(d.querySelectorAll('#tabel-database tbody tr').length, saringTim(ambil().basisData, { departemen: ['Statistika'] }).length);
   d.remove();
+  kosongkan();
+});
+import { muatIsian, hapusIsian } from '../js/io/simpanAwarding.js';
+const nilaiKartuLabel = (d, label) => [...d.querySelectorAll('.kartu')].find((k) => k.querySelector('.kartu-label')?.textContent.trim() === label)?.querySelector('.kartu-nilai')?.textContent;
+const isiKotak = (d, id, v) => { const e = d.querySelector(`#${id}`); e.value = v; e.dispatchEvent(new Event('change')); };
+test('Awarding: isi Emas RE kelas 1 = PT kita -> kartu dan skor; tersimpan dan kembali setelah dimuat ulang', async () => {
+  kosongkan();
+  setelTahun8(2031);
+  hapusIsian(2031);
+  const d = await gambar('../js/ui/awarding.js');
+  isiKotak(d, 'aw-presentasi-RE-1-emas', 'ITS');
+  sama([nilaiKartuLabel(d, 'Emas presentasi'), nilaiKartuLabel(d, 'Skor PT kita')], ['1', '2,4']);
+  benar(d.querySelector('#tabel-peringkat-aw tbody tr'), 'peringkat PT tampil');
+  d.remove();
+  sama(muatIsian(2031).entri['presentasi|RE|1'].emas, 'ITS');
+  kosongkan();
+  setelTahun8(2031);
+  const d2 = await gambar('../js/ui/awarding.js');
+  sama(d2.querySelector('#aw-presentasi-RE-1-emas').value, 'ITS');
+  d2.remove();
+  hapusIsian(2031);
+  kosongkan();
+});
+test('Awarding: data contoh tidak menyimpan isian; ubah jumlah kelas tidak menghapus isian lain', async () => {
+  kosongkan();
+  setelTahun8(2032);
+  hapusIsian(2032);
+  setelContoh8(true);
+  const d = await gambar('../js/ui/awarding.js');
+  isiKotak(d, 'aw-presentasi-RE-2-perak', 'Universitas Contoh');
+  sama(muatIsian(2032), null, 'tidak tersimpan untuk data contoh');
+  isiKotak(d, 'aw-kelas-RE', '6');
+  benar(d.querySelector('#aw-presentasi-RE-6-emas'), 'kelas 6 muncul');
+  sama(d.querySelector('#aw-presentasi-RE-2-perak').value, 'Universitas Contoh');
+  d.remove();
+  kosongkan();
+});
+import { keSheetAwarding, isianKosong as isianKosong9, setelEntri as setelEntri9 } from '../js/core/awarding.js';
+test('Unggah: template awarding dikenali dan dimuat ke isian awarding', () => {
+  kosongkan();
+  setelTahun8(2033);
+  hapusIsian(2033);
+  const sh = keSheetAwarding(setelEntri9(isianKosong9({ RE: 1 }), 'poster', 'RE', 1, { emas: 'Universitas Contoh' }));
+  const h = prosesWorkbook('Awarding PIMNAS 38.xlsx', sh);
+  sama(h.jenis, 'awarding');
+  sama(ambil().awarding.entri['poster|RE|1'].emas, 'Universitas Contoh');
+  sama(muatIsian(2033)?.entri['poster|RE|1'].emas, 'Universitas Contoh');
+  hapusIsian(2033);
   kosongkan();
 });

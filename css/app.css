@@ -192,3 +192,18 @@ section.kategori { border-top: 1px solid var(--garis); }
 .isian-saring { max-width: 100%; min-width: 0; }
 .isian-saring select { width: 100%; text-overflow: ellipsis; }
 @media (max-width: 640px) { .isian-saring { flex: 1 1 100%; } .isian-saring select, .isian-saring input { min-width: 0; } }
+/* Awarding PIMNAS */
+.penilaian { margin-bottom: 12px; }
+.penilaian > summary { font-weight: 700; color: var(--zirah); cursor: pointer; padding: 6px 0; }
+.blok-bidang h4 { margin: 14px 0 6px; font-size: 14px; color: var(--zirah); }
+.baris-kelas { display: grid; grid-template-columns: 72px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--garis); }
+.nama-kelas { font-weight: 600; font-size: 13px; padding-top: 22px; }
+.sel-medali { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sel-medali input, .sel-medali select { font: inherit; font-size: 13px; padding: 5px 7px; border: 1px solid var(--garis); border-radius: 6px; min-width: 0; width: 100%; }
+.sel-medali.emas input { border-left: 4px solid var(--emas); }
+.sel-medali.perak input { border-left: 4px solid #9AA7B8; }
+.sel-medali.perunggu input { border-left: 4px solid #B07A4A; }
+@media (max-width: 640px) { .baris-kelas { grid-template-columns: 1fr 1fr; } .nama-kelas { grid-column: 1 / -1; padding-top: 0; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nama-kelas.tanpa-label { padding-top: 6px; }
+.baris-kelas + .baris-kelas { border-top: 0; padding-top: 0; }

@@ -5,6 +5,7 @@ import { normTeks } from './teks.js';
 export const JENIS_WORKBOOK = {
   arsip: { label: 'Arsip dashboard (Excel bertabel)' },
   riwayatKsn: { label: 'Database manual KSN (Pendanaan/PIMNAS per tahun)' },
+  awarding: { label: 'Rekap awarding PIMNAS (template KSN)' },
 };
 const POLA_RIWAYAT = /^(Pendanaan|PIMNAS)\s+\d{4}$/;
 
@@ -47,6 +48,10 @@ export function deteksiWorkbook(sheets) {
   const meta = sheets?.meta;
   if (meta && (meta || []).some((r) => r && normTeks(r[0]) === 'skema')) return { jenis: 'arsip', sheet: 'meta', peringatan: [] };
   if (Object.keys(sheets || {}).some((n) => POLA_RIWAYAT.test(normTeks(n)))) return { jenis: 'riwayatKsn', sheet: null, peringatan: [] };
+  const aw = sheets?.Awarding;
+  if (aw && aw.slice(0, 10).some((r) => (r || []).some((c) => normTeks(c) === 'Penilaian') && (r || []).some((c) => normTeks(c).toUpperCase() === 'EMAS'))) {
+    return { jenis: 'awarding', sheet: 'Awarding', peringatan: [] };
+  }
   let hasil = { jenis: null, sheet: null, peringatan: [] };
   const takDikenal = [];
   for (const [nama, baris] of Object.entries(sheets || {})) {

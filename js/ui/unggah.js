@@ -2,6 +2,8 @@
 import { deteksiWorkbook, JENIS, JENIS_WORKBOOK } from '../core/deteksi.js';
 import { dariSheet, gabungArsip, bangunArsip, keSheet } from '../core/arsip.js';
 import { parseRiwayatKsn } from '../core/riwayat.js';
+import { dariTemplateExcel } from '../core/awarding.js';
+import { simpanIsian } from '../io/simpanAwarding.js';
 import * as lokal from '../io/simpanLokal.js';
 import { parseDataTim } from '../core/dataTim.js';
 import { bersihkan } from '../core/bersih.js';
@@ -142,6 +144,12 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
     return { jenis: null, peringatan: [`"${namaBerkas}": format tidak dikenali. Gunakan ekspor Data Tim atau Laporan Review dari SIM Puspresnas, Excel pengumuman calon akun Simbelmawa, atau templat/form Data HMD.`] };
   }
   if (d.jenis === 'arsip' || d.jenis === 'riwayatKsn') return prosesDatabase(namaBerkas, sheets, d.jenis);
+  if (d.jenis === 'awarding') {
+    const isian = dariTemplateExcel(sheets);
+    setel('awarding', isian);
+    if (!ambil().contoh) simpanIsian(tahunDataset(ambil()), isian);
+    return { jenis: 'awarding', peringatan: [`${Object.keys(isian.entri).length} kelas terisi; buka halaman Awarding PIMNAS.`] };
+  }
   const baris = sheets[d.sheet];
   if (d.jenis === 'dataTim' || d.jenis === 'dataTimRingkas') {
     const ringkas = d.jenis === 'dataTimRingkas';
