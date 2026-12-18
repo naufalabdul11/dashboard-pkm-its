@@ -662,7 +662,7 @@ test('Database: saringan departemen dan tombol unduh seluruh database', async ()
   d.remove();
   kosongkan();
 });
-import { muatIsian, hapusIsian } from '../js/io/simpanAwarding.js';
+import { muatIsian, hapusIsian, simpanIsian as simpanIsian9 } from '../js/io/simpanAwarding.js';
 const nilaiKartuLabel = (d, label) => [...d.querySelectorAll('.kartu')].find((k) => k.querySelector('.kartu-label')?.textContent.trim() === label)?.querySelector('.kartu-nilai')?.textContent;
 const isiKotak = (d, id, v) => { const e = d.querySelector(`#${id}`); e.value = v; e.dispatchEvent(new Event('change')); };
 test('Awarding: isi Emas RE kelas 1 = PT kita -> kartu dan skor; tersimpan dan kembali setelah dimuat ulang', async () => {
@@ -884,4 +884,20 @@ test('grafik peringkat: nama PT di tooltip di-escape; inisial tanpa tanda kurung
   const o = opsiTeratas([{ kodePT: '1', nama: '<b>{X} Univ</b>', total: 1, peringkat: 1 }], '0', { logo: () => null });
   benar(!o.tooltip.formatter([{ dataIndex: 0, value: 1 }]).includes('<b>'));
   benar(!/[{}|]/.test(inisialPT('{X} Univ|Contoh')));
+});
+test('Unggah template awarding dari data contoh tidak pernah memunculkan konfirmasi', () => {
+  kosongkan();
+  setelTahun8(2041);
+  simpanIsian9(2041, setelEntri9(isianKosong9({ RE: 1 }), 'poster', 'RE', 1, { emas: 'Universitas Lama' }));
+  const asli = window.confirm;
+  let ditanya = false;
+  window.confirm = () => { ditanya = true; return false; };
+  try {
+    const h = prosesWorkbook('Awarding PIMNAS (contoh).xlsx', keSheetAwarding(setelEntri9(isianKosong9({ RE: 1 }), 'poster', 'RE', 1, { emas: 'Universitas Contoh' })), { dariContoh: true });
+    sama(h.jenis, 'awarding');
+  } finally { window.confirm = asli; }
+  benar(!ditanya, 'tidak bertanya');
+  sama(muatIsian(2041).entri['poster|RE|1'].emas, 'Universitas Lama', 'isian asli tidak tertimpa data contoh');
+  hapusIsian(2041);
+  kosongkan();
 });

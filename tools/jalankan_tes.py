@@ -59,11 +59,28 @@ def cek_cetak(exe):
     return 0 if gagal == 0 else 1
 
 
+def pilih_browser():
+    """Browser pertama yang benar-benar menghasilkan DOM secara headless. Edge yang sedang menunggu pembaruan
+    keluar seketika tanpa keluaran; saat itu Chrome dipakai."""
+    for k in KANDIDAT:
+        if not Path(k).exists():
+            continue
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
+            try:
+                out = subprocess.run([k, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--dump-dom",
+                                      "data:text/html,<p>siap</p>"], capture_output=True, text=True, encoding="utf-8", timeout=60).stdout
+            except subprocess.TimeoutExpired:
+                continue
+        if "siap" in out:
+            return k
+    return None
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    exe = next((k for k in KANDIDAT if Path(k).exists()), None)
+    exe = pilih_browser()
     if not exe:
-        print("Browser Edge/Chrome tidak ditemukan.")
+        print("Browser Edge/Chrome yang bisa berjalan tanpa jendela (headless) tidak ditemukan.")
         return 2
     if URL == "--cetak":
         return cek_cetak(exe)

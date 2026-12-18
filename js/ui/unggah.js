@@ -167,12 +167,13 @@ export function prosesWorkbook(namaBerkas, sheets, opsi = {}) {
   if (d.jenis === 'awarding') {
     const tahun = tahunDataset(ambil());
     const isian = { ...dariTemplateExcel(sheets), tahun };
-    const ada = (ambil().awarding?.tahun === tahun && Object.keys(ambil().awarding.entri).length) || (!ambil().contoh && Object.keys(muatIsian(tahun)?.entri || {}).length);
+    const contoh = opsi.dariContoh || ambil().contoh;
+    const ada = !contoh && ((ambil().awarding?.tahun === tahun && Object.keys(ambil().awarding.entri).length) || Object.keys(muatIsian(tahun)?.entri || {}).length);
     if (ada && !globalThis.confirm(`Isian awarding PKM ${tahun} yang sudah ada akan diganti isi "${namaBerkas}". Lanjutkan?`)) {
       return { jenis: 'awarding', peringatan: [`Impor "${namaBerkas}" dibatalkan; isian awarding tidak diubah.`] };
     }
     setel('awarding', isian);
-    if (!ambil().contoh) simpanIsian(tahun, isian);
+    if (!contoh) simpanIsian(tahun, isian);
     return { jenis: 'awarding', peringatan: [`${Object.keys(isian.entri).length} kelas terisi; buka halaman Awarding PIMNAS.`] };
   }
   const baris = sheets[d.sheet];

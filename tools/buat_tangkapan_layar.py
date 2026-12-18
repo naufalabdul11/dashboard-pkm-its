@@ -9,13 +9,13 @@ from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(AKAR / "tools"))
-from jalankan_tes import KANDIDAT  # noqa: E402
+from jalankan_tes import pilih_browser  # noqa: E402
 
 HALAMAN = ["ringkasan", "liga", "review", "simbelmawa", "pendanaan", "awarding", "penghargaan", "perbandingan"]
 
 
 def main():
-    exe = next((k for k in KANDIDAT if Path(k).exists()), None)
+    exe = pilih_browser()
     keluar = AKAR / "docs" / "gambar"
     keluar.mkdir(parents=True, exist_ok=True)
     for h in HALAMAN:
