@@ -20,6 +20,15 @@ export async function unduhSheet(namaBerkas, sheets) {
   XLSX.writeFile(wb, namaBerkas.endsWith('.xlsx') ? namaBerkas : `${namaBerkas}.xlsx`);
 }
 
+/** Unduh teks sebagai berkas (mis. data/statistik.js). */
+export function unduhTeks(namaBerkas, teks, mime = 'text/javascript') {
+  const url = URL.createObjectURL(new Blob([teks], { type: `${mime};charset=utf-8` }));
+  const a = document.createElement('a');
+  a.href = url; a.download = namaBerkas;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Simpan grafik ECharts sebagai PNG. */
 export function unduhPng(chart, namaBerkas) {
   const url = chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#fff' });

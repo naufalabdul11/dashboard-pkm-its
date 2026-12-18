@@ -901,3 +901,21 @@ test('Unggah template awarding dari data contoh tidak pernah memunculkan konfirm
   hapusIsian(2041);
   kosongkan();
 });
+import { bagianTerbit } from '../js/ui/database.js';
+test('Database: bagian statistik mahasiswa dengan pratinjau, pemeriksaan, tombol terbitkan', async () => {
+  kosongkan();
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  const d = await gambar('../js/ui/database.js');
+  const t = d.querySelector('#bagian-terbit');
+  benar(t && t.querySelector('#tombol-terbitkan') && !t.querySelector('#tombol-terbitkan').disabled);
+  benar(t.textContent.includes('Lolos pemeriksaan privasi'), t.textContent);
+  benar(t.textContent.includes('2024'), 'pratinjau tahun terbaru');
+  d.remove();
+  setelContoh8(true);
+  const c = bagianTerbit(ambil());
+  benar(c.textContent.includes('DATA CONTOH'));
+  sama(c.statistik.contoh, true);
+  const g = bagianTerbit(ambil(), { periksa: () => ({ ok: false, masalah: ['tahun[0].x: teks tidak diizinkan'] }) });
+  benar(g.querySelector('#tombol-terbitkan').disabled && g.textContent.includes('teks tidak diizinkan'));
+  kosongkan();
+});

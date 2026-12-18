@@ -6,7 +6,9 @@ import { BIDANG } from '../core/bidang.js';
 import { namaFakultas } from '../core/rujukan.js';
 import * as lokal from '../io/simpanLokal.js';
 import { dbKeSheet } from '../core/arsip.js';
-import { unduhSheet } from '../io/unduh.js';
+import { unduhSheet, unduhTeks } from '../io/unduh.js';
+import { bangunStatistik, periksaStatistik, keModul } from '../core/statistik.js';
+import { pesertaDariState } from '../core/awarding.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const BATAS_TAMPIL = 500;
@@ -78,6 +80,34 @@ function panelSimpan(db, gambar) {
     pesan ? el('ul', { class: 'pesan' }, el('li', { class: pesan.jenis }, pesan.teks)) : null);
 }
 
+/**
+ * Bagian "Statistik untuk mahasiswa": pratinjau angka agregat, pemeriksaan privasi, dan tombol unduh data/statistik.js.
+ * @param {{periksa?: Function}} opsi pemeriksa bisa diganti untuk tes
+ */
+export function bagianTerbit(s, opsi = {}) {
+  const db = s.basisData;
+  const { kita } = pesertaDariState(s);
+  const stat = bangunStatistik(db, { ptKita: kita, kodePT: s.kodePT, contoh: !!s.contoh });
+  const hasil = (opsi.periksa || periksaStatistik)(stat);
+  const terbaru = stat.tahun[stat.tahun.length - 1];
+  const angka = (v) => (v === null || v === undefined ? '—' : v.toLocaleString('id-ID'));
+  const bag = bagian('Statistik untuk mahasiswa', 'banding',
+    el('p', { class: 'catatan' }, 'Halaman publik "PKM ITS dalam Angka" (publik.html) hanya menampilkan angka agregat per tahun, per bidang, dan per fakultas: tanpa nama, NRP, judul, maupun departemen.'),
+    s.contoh ? el('p', { class: 'peringatan' }, 'Dashboard berisi DATA CONTOH: berkas yang diterbitkan akan bertanda data contoh.') : null,
+    el('p', {}, `${stat.tahun.length} tahun (${stat.tahun.map((t) => t.tahun).join(', ')}). PKM ${terbaru.tahun}: pendaftar ${angka(terbaru.tahap.pendaftar)}, didanai ${angka(terbaru.tahap.didanai)}, insentif ${angka(terbaru.tahap.insentif)}, PIMNAS ${angka(terbaru.tahap.pimnas)}.`),
+    hasil.ok ? el('p', { class: 'ok' }, 'Lolos pemeriksaan privasi: hanya angka dan label yang diizinkan.')
+      : el('div', {}, el('p', { class: 'galat' }, 'Tidak bisa diterbitkan: ada isi yang tidak diizinkan.'), el('ul', { class: 'pesan' }, hasil.masalah.slice(0, 10).map((m) => el('li', { class: 'galat' }, m)))),
+    el('button', { id: 'tombol-terbitkan', class: 'tombol', type: 'button', disabled: hasil.ok ? null : '',
+      onclick: () => unduhTeks('statistik.js', keModul(stat)) }, 'Terbitkan statistik (unduh statistik.js)'),
+    el('ol', { class: 'kecil' },
+      el('li', {}, 'Buka repositori dashboard di GitHub, masuk ke folder data.'),
+      el('li', {}, 'Add file → Upload files → pilih statistik.js yang baru diunduh (menggantikan yang lama).'),
+      el('li', {}, 'Commit changes. Halaman publik diperbarui dalam beberapa menit.')));
+  bag.id = 'bagian-terbit';
+  bag.statistik = stat;
+  return bag;
+}
+
 export function render(wadah) {
   const gambar = () => {
     const db = ambil().basisData;
@@ -115,6 +145,7 @@ export function render(wadah) {
           el('label', { class: 'isian-saring', for: 'saring-cari' }, 'Cari ',
             el('input', { id: 'saring-cari', type: 'search', value: saring.cari, placeholder: 'Judul, ID, atau nama anggota', oninput: (e) => ubah('cari')(e.target.value) }))),
         wadahHasil),
+      bagianTerbit(ambil()),
       panelSimpan(db, gambar));
   };
   gambar();
