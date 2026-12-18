@@ -1,0 +1,61 @@
+"""Spek dokumen pengumuman PKM nasional (PDF resmi Kemdiktisaintek/BPTI) untuk tools/olah_nasional.py.
+
+Setiap entri: tahun, jenis ('pendanaan'|'insentif'|'pimnas'|'medali'), jalur ('dikti'|'vokasi'|'gabung'),
+berkas (di folder_nasional), cara ('rekap' | 'daftar-tim' | 'sk-pemenang'), halaman awal, kolom angka (label di PDF),
+dan peta label -> kode bidang dashboard. Kolom 'judul'/'dana' = total judul dan total dana.
+"""
+
+# label kolom PDF -> kode bidang dashboard; None = kolom total/uang (bukan bidang)
+PETA = {
+    "PKMK": "K", "PKM-K": "K", "K": "K", "PKMKC": "KC", "PKM-KC": "KC", "KC": "KC", "PKMKI": "KI", "PKM-KI": "KI", "KI": "KI",
+    "PKMPI": "PI", "PKM-PI": "PI", "PI": "PI", "PKMPM": "PM", "PKM-PM": "PM", "PM": "PM", "PKMRE": "RE", "PKM-RE": "RE", "RE": "RE",
+    "PKMRSH": "RSH", "PKM-RSH": "RSH", "RSH": "RSH", "PKMVGK": "VGK", "PKM-VGK": "VGK", "VGK": "VGK",
+    "PKMAI": "AI", "PKM-AI": "AI", "AI": "AI", "PKMGFT": "GFT", "PKM-GFT": "GFT", "GFT": "GFT",
+    # nama bidang lama (2020–2021)
+    "PKMM": "PM", "PKMPE": "RE", "PKMPSH": "RSH", "PKMT": "PI", "PKMGT": "GFT", "PKMGFK": "GFT", "PKM-GFK": "GFT", "PKM-GT": "GFT",
+}
+
+S = "https://simbelmawa.kemdiktisaintek.go.id/portal/wp-content/uploads"
+P = "https://pusatprestasinasional.kemendikdasmen.go.id/uploads"
+B8 = ["K", "KC", "KI", "PI", "PM", "RE", "RSH", "VGK"]
+
+DOKUMEN = [
+    dict(tahun=2020, jenis="pendanaan", jalur="gabung", berkas="2020 Pendanaan.pdf", cara="rekap", hal=2,
+         kolom=["PKMK", "PKMKC", "PKMM", "PKMPE", "PKMPSH", "PKMT", "Judul", "Pendanaan"], url=f"{S}/2020/08/Pengumuman-Pendanaan-PKM-5-Bidang-Tahun-2020.pdf"),
+    dict(tahun=2020, jenis="insentif", jalur="gabung", berkas="2020 Insentif.pdf", cara="rekap", hal=2,
+         kolom=["PKMAI", "PKMGT", "PKMGFK", "Total"], url=f"{S}/2020/07/Pengumuman-Insentif-PKM-KT-GFK-Tahun-2020.pdf"),
+    dict(tahun=2021, jenis="pendanaan", jalur="dikti", berkas="2021 Pendanaan Dikti.pdf", cara="rekap", hal=4,
+         kolom=["PKMGFK", "PKMK", "PKMKC", "PKMKI", "PKMPI", "PKMPM", "PKMRE", "PKMRSH", "Judul", "Pendanaan"], url=f"{S}/2021/05/Pengumuman-Pendanaan-PKM-2021-DIKTI.pdf"),
+    dict(tahun=2021, jenis="pendanaan", jalur="vokasi", berkas="2021 Pendanaan Vokasi.pdf", cara="rekap", hal=4,
+         kolom=["PKM-GFK", "PKM-K", "PKM-KC", "PKM-KI", "PKM-PI", "PKM-PM", "PKM-RE", "PKM-RSH", "Judul", "Pendanaan"], url=f"{S}/2021/05/Pendanaan-PKM-Tahun-2021-Dikti-Vokasi.pdf"),
+    dict(tahun=2021, jenis="insentif", jalur="dikti", berkas="2021 Insentif Dikti.pdf", cara="rekap", hal=3, rata="kanan", jarak_maks=25,
+         kolom=["PKMAI", "PKMGT"], url=f"{S}/2021/06/Pengumuman-Insentif-PKM-AI-dan-GT-Tahun-2021.pdf"),
+    dict(tahun=2021, jenis="insentif", jalur="vokasi", berkas="2021 Insentif Vokasi.pdf", cara="rekap", hal=3, hal_akhir=3, x_nama_tetap=105, kunci_total=("jumlah",),
+         kolom=["PKM-AI", "PKM-GT", "Jumlah"], url=f"{S}/2021/07/Pengumuman-Peraih-Insentif-PKM-AI-dan-PKM-GT-PTVP-Tahun-2021.pdf"),
+    dict(tahun=2022, jenis="pendanaan", jalur="dikti", berkas="2022 Pendanaan Dikti.pdf", cara="rekap", hal=6,
+         kolom=["PKMK", "PKMKC", "PKMKI", "PKMPI", "PKMPM", "PKMRE", "PKMRSH", "PKMVGK", "Judul", "Pendanaan"], url=f"{S}/2022/05/Surat-Pengumuman-Pendanaan-PKM-Skema-Pendanaan-Tahun-2022-Diktiristek.pdf"),
+    dict(tahun=2022, jenis="pendanaan", jalur="vokasi", berkas="2022 Pendanaan Vokasi.pdf", cara="rekap", hal=4, x_nama_tetap=205, peka_huruf=True, min_cocok=1,
+         kolom=["Proposal"], url=f"{S}/2022/06/Pengumuman-Pendanaan-PKM-8-Bidang-Dikti-Vokasi-Tahun-2022.pdf"),
+    dict(tahun=2022, jenis="insentif", jalur="dikti", berkas="2022 Insentif Dikti.pdf", cara="rekap", hal=3,
+         kolom=["PKMAI", "PKMGFT", "Total"], url=f"{S}/2022/08/Surat-Pengumuman-Insentif-Program-Kreativitas-Mahasiswa-PKM-Tahun-2022.pdf"),
+    dict(tahun=2022, jenis="insentif", jalur="vokasi", berkas="2022 Insentif Vokasi.pdf", cara="rekap", hal=3,
+         kolom=["PKM-AI", "PKM-GFT", "Total"], url=f"{S}/2022/08/Pengumuman-Insentif-PKM-Dikti-Vokasi-Tahun-2022.pdf"),
+    dict(tahun=2023, jenis="pendanaan", jalur="dikti", berkas="2023 Pendanaan Dikti.pdf", cara="rekap", hal=7,
+         kolom=B8 + ["Judul", "Pendanaan"], url=f"{S}/2023/06/Surat-Pengumuman-Pendanaan-PKM-8-Bidang-2023-Diktiristek.pdf"),
+    dict(tahun=2023, jenis="insentif", jalur="dikti", berkas="2023 Insentif Dikti.pdf", cara="rekap", hal=3,
+         kolom=["AI", "GFT", "Total"], url=f"{S}/2023/08/Pengumuman-PKM-2023-Skema-Insentif-Diktiristek.pdf"),
+    dict(tahun=2023, jenis="insentif", jalur="vokasi", berkas="2023 Insentif Vokasi.pdf", cara="rekap", hal=3, jangkar_kode=True, jarak_maks=25,
+         kolom=["AI", "GFT"], url=f"{S}/2023/08/1129_Surat-Pengumuman-Penerima-Pendanaan-PKM-Vokasi-Skema-Insentif-Tahun-2023.pdf"),
+    dict(tahun=2024, jenis="pendanaan", jalur="dikti", berkas="2024 Pendanaan Dikti.pdf", cara="rekap", hal=7,
+         kolom=B8 + ["Judul", "Pendanaan"], url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Diktiristek.pdf"),
+    dict(tahun=2024, jenis="pendanaan", jalur="vokasi", berkas="2024 Pendanaan Vokasi.pdf", cara="rekap", hal=3, x_nama_tetap=225,
+         kolom=["Jumlah", "Total"], url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Vokasi.pdf"),
+    dict(tahun=2024, jenis="insentif", jalur="dikti", berkas="2024 Insentif Dikti.pdf", cara="rekap", hal=3,
+         kolom=["AI", "GFT", "Total"], url=f"{S}/2024/06/Pengumuman-PKM-Skema-Insentif-2024.pdf"),
+    dict(tahun=2024, jenis="insentif", jalur="vokasi", berkas="2024 Insentif Vokasi.pdf", cara="rekap", hal=3, jangkar_kode=True, jarak_maks=30,
+         kolom=["PKM-AI", "PKM-GFT", "Total"], url=f"{S}/2024/06/1123_Pengumuman-Pendanaan-PKM-Vokasi-Skema-Insentif-2024.pdf"),
+    dict(tahun=2026, jenis="pendanaan", jalur="gabung", berkas="2026 Pendanaan.pdf", cara="rekap", hal=7,
+         kolom=B8 + ["Judul"], url=f"{S}/2026/05/PKM-2026-Pendanaan-Publish-Simbelmawa.pdf"),
+    dict(tahun=2026, jenis="insentif", jalur="gabung", berkas="2026 Insentif.pdf", cara="rekap", hal=5,
+         kolom=["AI", "GFT", "Total"], url=f"{S}/2026/05/PKM-2026-Insentif-Publish-SIMBELMAWA.pdf"),
+]
