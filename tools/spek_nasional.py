@@ -11,9 +11,10 @@ PETA = {
     "PKMPI": "PI", "PKM-PI": "PI", "PI": "PI", "PKMPM": "PM", "PKM-PM": "PM", "PM": "PM", "PKMRE": "RE", "PKM-RE": "RE", "RE": "RE",
     "PKMRSH": "RSH", "PKM-RSH": "RSH", "RSH": "RSH", "PKMVGK": "VGK", "PKM-VGK": "VGK", "VGK": "VGK",
     "PKMAI": "AI", "PKM-AI": "AI", "AI": "AI", "PKMGFT": "GFT", "PKM-GFT": "GFT", "GFT": "GFT",
-    # nama bidang lama (2020–2021): PKM-M/PE/PSH/T berganti nama menjadi PM/RE/RSH/PI; GT dan GFK tetap sendiri
+    # nama bidang lama (2020–2021): PKM-M/PE/PSH/T berganti nama menjadi PM/RE/RSH/PI;
+    # PKM-GT dan PKM-GFK dihitung sebagai GFT (keputusan rencana tahap 13; dicatat di 'catatan' tahun itu)
     "PKMM": "PM", "PKMPE": "RE", "PKMPSH": "RSH", "PKMT": "PI",
-    "PKMGT": "GT", "PKM-GT": "GT", "PKMGFK": "GFK", "PKM-GFK": "GFK",
+    "PKMGT": "GFT", "PKM-GT": "GFT", "PKMGFK": "GFT", "PKM-GFK": "GFT",
 }
 
 S = "https://simbelmawa.kemdiktisaintek.go.id/portal/wp-content/uploads"

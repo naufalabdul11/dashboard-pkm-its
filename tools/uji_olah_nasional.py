@@ -114,9 +114,9 @@ def _():
             assert rahasia not in teks, f"'{rahasia}' ikut tersimpan"
 
 
-@tes("peta bidang lama: PKM-PE→RE, PKM-PSH→RSH, PKM-T→PI, PKM-M→PM; GT dan GFK tetap sendiri")
+@tes("peta bidang lama: PKM-PE→RE, PKM-PSH→RSH, PKM-T→PI, PKM-M→PM, PKM-GT/GFK→GFT (dicatat)")
 def _():
-    assert [PETA[k] for k in ("PKMPE", "PKMPSH", "PKMT", "PKMM", "PKMGT", "PKMGFK")] == ["RE", "RSH", "PI", "PM", "GT", "GFK"]
+    assert [PETA[k] for k in ("PKMPE", "PKMPSH", "PKMT", "PKMM", "PKMGT", "PKMGFK")] == ["RE", "RSH", "PI", "PM", "GFT", "GFT"]
     assert o.bidang_teks("PKM-KC") == "KC" and o.bidang_teks("PKMRE3") == "RE" and o.bidang_teks("PKM Riset Sosial Humaniora") == "RSH"
 
 

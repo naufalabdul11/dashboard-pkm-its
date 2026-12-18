@@ -29,6 +29,9 @@ UMUM = {"universitas", "institut", "politeknik", "sekolah", "tinggi", "akademi",
         "muhammadiyah", "indonesia", "pertanian", "kesehatan", "ilmu", "dan", "sains", "seni", "nasional", "stikes", "stkip"}
 
 
+CATATAN_GLOBAL = collections.defaultdict(set)
+
+
 class GagalCocok(Exception):
     pass
 
@@ -112,6 +115,8 @@ def olah_rekap(s, reg):
         hasil_x = {"nama": x["nama"], "kode": kode, "bidang": {}, "total": 0, "dana": None}
         for lab, v in x["nilai"].items():
             b = peta_bidang(lab)
+            if b == "GFT" and re.sub(r"[\s-]", "", lab.upper()) in ("PKMGT", "PKMGFK"):
+                CATATAN_GLOBAL[s["tahun"]].add("Skema lama PKM-GT dan PKM-GFK dihitung sebagai GFT.")
             if b:
                 hasil_x["bidang"][b] = hasil_x["bidang"].get(b, 0) + v
             elif lab.lower() == "pendanaan":
@@ -255,7 +260,7 @@ def main():
         m = medali.get(th)
         t["medali"] = {k: {**{pen: dict(v[pen]) for pen in ("presentasi", "poster")}, "skor": skor_medali(v)} for k, v in m.items()} if m else None
         t["sumberMedali"] = next((s["sumber_label"] for s in DOKUMEN if s["tahun"] == th and s["jenis"] == "medali"), None)
-        t["catatan"] = sorted(set(catatan.get(th, [])))
+        t["catatan"] = sorted(set(catatan.get(th, [])) | CATATAN_GLOBAL.get(th, set()))
         tahun[str(th)] = t
     keluar = {"versi": 1, "dibuat": date.today().isoformat(), "pt": nama_pt, "tahun": tahun,
               "sumber": sorted(sumber, key=lambda x: (x["tahun"], x["jenis"], x["jalur"]))}
@@ -282,6 +287,8 @@ def _tambah(data, s, kode, x):
         for b, v in x["bidang"].items():
             d["bidang"][b] = d["bidang"].get(b, 0) + v
     else:
+        CATATAN_GLOBAL[s["tahun"]].add(f"{s['jenis'].capitalize()} {s['jalur'].capitalize()} {s['tahun']} hanya mencantumkan total per PT; "
+                                       "judul itu tidak masuk total per bidang.")
         d.setdefault("tanpaRincian", 0)
         d["tanpaRincian"] = d.get("tanpaRincian", 0) + x["total"]
     if x.get("dana"):
