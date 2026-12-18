@@ -108,6 +108,16 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
   tersimpan** menghapusnya.
 - Untuk database bersama pengurus, pakai Google Sheets KSN: lihat [google-sheets.md](google-sheets.md).
 
+### 7. Menerbitkan statistik untuk mahasiswa
+
+- Halaman publik **PKM ITS dalam Angka** (`publik.html`) menampilkan angka agregat per tahun, per bidang, dan per
+  fakultas, ditambah tautan Linktree KSN. Tidak ada nama, NRP, judul, maupun departemen.
+- Di halaman **Database**, bagian **Statistik untuk mahasiswa** menampilkan pratinjau dan hasil pemeriksaan privasi.
+  Tekan **Terbitkan statistik** untuk mengunduh `statistik.js`.
+- Di GitHub: buka repositori dashboard → folder `data` → **Add file → Upload files** → pilih `statistik.js` →
+  **Commit changes**. Halaman publik diperbarui dalam beberapa menit.
+- Bagikan alamat `…/publik.html` ke mahasiswa (misalnya lewat Linktree KSN). Alamat utama tetap untuk pengurus.
+
 ## Arti angka utama
 
 | Angka | Arti |

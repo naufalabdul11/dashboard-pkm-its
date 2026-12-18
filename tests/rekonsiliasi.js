@@ -21,6 +21,7 @@ import { parseRiwayatKsn, parsePrestasiPimnas } from '../js/core/riwayat.js';
 import { dariTemplateExcel, skorAwarding } from '../js/core/awarding.js';
 import { bangunArsip, keSheet, dariSheet } from '../js/core/arsip.js';
 import { rekapTahunan } from '../js/core/basisData.js';
+import { bangunStatistik, periksaStatistik } from '../js/core/statistik.js';
 import { prosesWorkbook, prosesPdf } from '../js/ui/unggah.js';
 import { kosongkan, ambil, setelTahun } from '../js/state.js';
 import { bahanPenghargaan, juaraUmum, terbanyakPerSkema, mahasiswaTerbanyak, terkontributif, terprogresif, medali } from '../js/core/penghargaan.js';
@@ -320,6 +321,10 @@ async function main() {
       }
       cek(`riwayat ${th}: didanai per departemen ketua`, tim.filter((t) => t.didanai === true).reduce((m, t) => ((m[t.departemen] = (m[t.departemen] || 0) + 1), m), {}), a.perDepartemen.didanai);
     }
+    const st = bangunStatistik(db, { ptKita: 'Institut Teknologi Sepuluh Nopember', kodePT: '002002', dibuat: '2026-12-18' });
+    cek('statistik publik dari riwayat: lolos pemeriksaan privasi', periksaStatistik(st).ok, true);
+    cek('statistik publik dari riwayat: didanai / insentif / PIMNAS per tahun', st.tahun.map((t) => [String(t.tahun), t.tahap.didanai, t.tahap.insentif, t.tahap.pimnas]),
+      Object.entries(acuan.riwayat).sort().map(([th, a]) => [th, a.didanai, a.insentif, a.pimnas]));
     info.push(`riwayat: ${peringatan.length} peringatan impor (${peringatan.slice(0, 3).join(' | ')}${peringatan.length > 3 ? ' …' : ''})`);
   } else info.push('Database manual KSN asli tidak tersedia — dilewati.');
   // arsip 2025 lewat jalur unggah dashboard, bolak-balik Excel, lalu rekap tahunan

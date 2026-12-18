@@ -25,6 +25,7 @@ dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 | **Perbandingan** | Jumlah tim per tahap dari tahun ke tahun, serta per bidang, fakultas, atau departemen. |
 | **Unggah Data** | Seret file (jenisnya dikenali otomatis), kotak tempel Simbelmawa, laporan pembersihan data, dan tombol simpan arsip tahunan. |
 | **Tentang** | Atribusi, privasi, panduan singkat, dan file contoh. |
+| **PKM ITS dalam Angka** (`publik.html`) | Halaman publik untuk mahasiswa: angka agregat per tahun, per bidang, dan per fakultas, serta tautan Linktree KSN. Diterbitkan pengurus dari halaman Database setelah lolos pemeriksaan privasi. |
 
 Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun bisa disimpan sebagai arsip Excel bertabel
 (tabel `tim`, `anggota`, `pt`) dan digabung di Google Sheets KSN: lihat [docs/google-sheets.md](docs/google-sheets.md).
@@ -34,7 +35,7 @@ Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun b
 | ![Liga](docs/gambar/liga.png) | ![Review](docs/gambar/review.png) |
 | ![Pendanaan & PIMNAS](docs/gambar/pendanaan.png) | ![Penghargaan](docs/gambar/penghargaan.png) |
 | ![Perbandingan antar-tahun](docs/gambar/perbandingan.png) | ![Simbelmawa](docs/gambar/simbelmawa.png) |
-| ![Awarding PIMNAS](docs/gambar/awarding.png) | |
+| ![Awarding PIMNAS](docs/gambar/awarding.png) | ![PKM ITS dalam Angka](docs/gambar/publik.png) |
 
 ## Sumber data yang diolah
 

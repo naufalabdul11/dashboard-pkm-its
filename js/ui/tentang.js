@@ -38,6 +38,7 @@ export function render(wadah) {
     judulHalaman('Tentang dan panduan', 'Atribusi, privasi, dan panduan singkat memakai dashboard.'),
     el('h3', {}, 'Tentang'),
     el('p', {}, ATRIBUSI),
+    el('p', {}, 'Halaman publik untuk mahasiswa: ', el('a', { href: 'publik.html' }, 'PKM ITS dalam Angka'), ' (hanya angka agregat).'),
     el('h3', {}, 'Privasi'),
     el('ul', {},
       el('li', {}, 'Semua file diolah di browser Anda. Halaman ini dikunci (Content Security Policy) sehingga tidak dapat mengirim data ke server mana pun.'),

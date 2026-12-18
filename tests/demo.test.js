@@ -116,3 +116,16 @@ test('perjalanan PKM: lima tahap dari data contoh; tahap tanpa data "belum diung
   benar(u.slice(1).every((x) => x.ket === 'belum diunggah'));
   kosongkan();
 });
+import { STATISTIK as statistikRepo } from '../data/statistik.js';
+import { bangunStatistik as bangunStat11, periksaStatistik as periksaStat11 } from '../js/core/statistik.js';
+import { pesertaDariState as peserta11 } from '../js/core/awarding.js';
+test('data/statistik.js di repo = statistik contoh yang dibangun ulang; lolos pemeriksaan privasi', async () => {
+  kosongkan();
+  await muatContoh({ tanpaKonfirmasi: true });
+  const s = ambil();
+  const st = bangunStat11(s.basisData, { ptKita: peserta11(s).kita, kodePT: s.kodePT, contoh: true, dibuat: statistikRepo.dibuat });
+  sama(statistikRepo, st);
+  sama(periksaStat11(statistikRepo).ok, true);
+  sama(statistikRepo.contoh, true);
+  kosongkan();
+});
