@@ -18,6 +18,9 @@ from jalankan_tes import pilih_browser  # noqa: E402
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     exe = pilih_browser()
+    if not exe:
+        print("Browser headless (Edge/Chrome) tidak ditemukan.")
+        return 2
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
         dom = subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=600000",
                               "--dump-dom", "http://127.0.0.1:8000/tests/statistik-contoh.html"],

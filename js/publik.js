@@ -3,6 +3,7 @@
 import { el, grafik, WARNA } from './ui/komponen.js';
 import { BIDANG } from './core/bidang.js';
 import { namaFakultas } from './core/rujukan.js';
+import { periksaStatistik } from './core/statistik.js';
 
 export const LINKTREE = [
   { tahun: 2027, url: 'https://linktr.ee/kesatria2027', teks: 'Kesatria 2027: info Liga PKM dan pendaftaran terbaru' },
@@ -45,7 +46,7 @@ function pita(t, pt) {
 function rincian(t, kunci, judul, label) {
   const data = t[kunci];
   const urut = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
-  const seri = ['didanai', 'pimnas'].filter((k) => data[k]);
+  const seri = ['didanai', 'pimnas'].filter((k) => data?.[k] && Object.keys(data[k]).length);
   if (!seri.length) return null;
   const kategori = [...new Set(seri.flatMap((k) => urut(data[k]).map(([x]) => x)))];
   return el('section', { class: 'panel bagian' }, el('h2', {}, judul),
@@ -80,7 +81,8 @@ function linktree() {
 
 /** Gambar halaman publik ke `wadah` dari objek statistik (atau null bila belum diterbitkan). */
 export function renderPublik(wadah, stat) {
-  if (!stat?.tahun?.length) {
+  // hanya berkas yang lolos pemeriksaan privasi yang dirender (melindungi dari suntingan tangan)
+  if (!stat?.tahun?.length || !periksaStatistik(stat).ok) {
     wadah.replaceChildren(
       el('header', { class: 'judul-halaman' }, el('div', {}, el('h1', {}, 'PKM ITS dalam Angka'),
         el('p', {}, 'Statistik belum diterbitkan. Kunjungi Linktree KSN untuk info PKM terbaru.'))),

@@ -22,8 +22,7 @@ test('statistik: angka per tahun, null untuk tahap tanpa data, per bidang dan fa
   sama([t23.tahap.pendaftar, t23.tahap.didanai, t23.tahap.pimnas], [null, 2, 1]);
   sama(t24.tahap, { pendaftar: 3, minimal300: 2, akun: 1, didanai: 1, insentif: 0, pimnas: 1 });
   sama(t23.perBidang.didanai, { RE: 1, K: 1 });
-  sama(t23.perBidang.pendaftar, null);
-  sama(t24.perFakultas.pendaftar, { SCIENTICS: 1, INDSYS: 1, CREABIZ: 1 });
+  sama(t24.perFakultas.didanai, { INDSYS: 1 });
   sama(t24.medali, { emas: 1, perak: 0, perunggu: 0 });
   sama(t23.medali, null);
   sama(t25.peringkat.pendanaan, { peringkat: 2, dari: 3 });
@@ -52,4 +51,19 @@ test('keModul: modul JS berisi export STATISTIK yang bisa dibaca kembali', () =>
   const isi = teks.slice(teks.indexOf('= ') + 2, teks.lastIndexOf(';'));
   sama(JSON.parse(isi), s);
   sama(JSON.parse(isi).contoh, true);
+});
+test('periksaStatistik: nama PT harus berbentuk nama lembaga; keModul aman terhadap baris baru', () => {
+  const s = bangunStatistik(db(), { ptKita: PT, kodePT: '002002', dibuat: '2026-12-18' });
+  benar(!periksaStatistik({ ...s, pt: 'Ayu Contoh' }).ok, 'nama orang ditolak');
+  benar(!periksaStatistik({ ...s, pt: 'Institut X\nalert(1)' }).ok);
+  const teks = keModul({ ...s, pt: 'Institut X\u2028alert(1)\nlagi' });
+  sama(teks.split('\n').length, 4, 'komentar tidak terpecah');
+  benar(!/\u2028/.test(teks.split('\n')[0]));
+});
+test('statistik: peringkat null bila PT kita bernilai 0; tanpa rincian pendaftar', () => {
+  const d = db();
+  d.get(2025).pt.find((x) => x.kodePT === '002002').total = 0;
+  const s = bangunStatistik(d, { ptKita: PT, kodePT: '002002', dibuat: '2026-12-18' });
+  sama(s.tahun[2].peringkat.pendanaan, null);
+  benar(!('pendaftar' in s.tahun[1].perBidang) && !('pendaftar' in s.tahun[1].perFakultas));
 });

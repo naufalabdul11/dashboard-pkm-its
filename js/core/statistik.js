@@ -7,7 +7,10 @@ import { FAKULTAS } from './rujukan.js';
 export const VERSI_STATISTIK = 1;
 const TAHAP_KUNCI = ['pendaftar', 'minimal300', 'akun', 'didanai', 'insentif', 'pimnas'];
 const TAHAP_DB = { pendaftar: 'liga', minimal300: 'minimal300', akun: 'akun', didanai: 'didanai', insentif: 'insentif', pimnas: 'pimnas' };
-const RINCI = ['pendaftar', 'didanai', 'pimnas'];
+// rincian per bidang/fakultas hanya untuk hasil nasional (sudah publik); rincian pendaftar Liga tidak diterbitkan (sel sangat kecil)
+const RINCI = ['didanai', 'pimnas'];
+// nama PT kita: harus berbentuk nama lembaga pendidikan tinggi, hanya huruf/angka/tanda baca dasar
+const POLA_PT = /^(Universitas|Institut|Politeknik|Sekolah Tinggi|Akademi|STIKES|STIE|STMIK|IPB)\b[\p{L}\p{N} .,'()&-]{0,110}$/u;
 const JENIS = ['pendanaan', 'insentif', 'pimnas'];
 
 /** Kunci dan label string yang boleh muncul di berkas statistik (selain nama PT kita). */
@@ -30,7 +33,9 @@ const perKategori = (db, kunci, tahap) => {
  * @param {Map<number, object>} db database antar-tahun
  * @returns {{versi, contoh, dibuat, pt, tahun: object[]}}
  */
-export function bangunStatistik(db, { ptKita, kodePT, contoh = false, dibuat = new Date().toISOString().slice(0, 10) }) {
+const hariIni = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+export function bangunStatistik(db, { ptKita, kodePT, contoh = false, dibuat = hariIni() }) {
   const rekap = rekapTahunan(db);
   const medali = new Map(rekapMedali(db, ptKita).map((m) => [m.tahun, m]));
   const rinci = (kunci) => Object.fromEntries(RINCI.map((t) => [t, perKategori(db, kunci, t)]));
@@ -43,7 +48,9 @@ export function bangunStatistik(db, { ptKita, kodePT, contoh = false, dibuat = n
     const peringkat = Object.fromEntries(JENIS.map((j) => {
       const baris = pt.filter((x) => x.jenis === j);
       const kita = baris.find((x) => x.kodePT === kodePT);
-      return [j, kita ? { peringkat: 1 + baris.filter((x) => (x.total ?? 0) > (kita.total ?? 0)).length, dari: baris.filter((x) => (x.total ?? 0) > 0).length } : null];
+      if (!kita || !(kita.total > 0)) return [j, null];
+      const ada = baris.filter((x) => (x.total ?? 0) > 0);
+      return [j, { peringkat: 1 + ada.filter((x) => x.total > kita.total).length, dari: ada.length }];
     }));
     return {
       tahun: r.tahun, tahap,
@@ -68,7 +75,8 @@ export function periksaStatistik(obj) {
     }
     if (typeof v === 'string') {
       if (jalur === 'dibuat' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return;
-      if (jalur === 'pt' || v === pt || IZIN.has(v)) return;
+      if (jalur === 'pt') { if (!POLA_PT.test(v)) masalah.push('pt: bukan nama perguruan tinggi'); return; }
+      if ((v === pt && POLA_PT.test(v)) || IZIN.has(v)) return;
       masalah.push(`${jalur}: teks tidak diizinkan`);
       return;
     }
@@ -90,6 +98,7 @@ export function periksaStatistik(obj) {
 
 /** Teks modul data/statistik.js. */
 export function keModul(stat) {
-  return `// Statistik PKM ${stat.pt} untuk halaman publik (diterbitkan ${stat.dibuat} dari Dashboard PKM ITS).\n`
+  const aman = (t) => String(t).replace(/[\r\n\u2028\u2029*/]/g, ' ');
+  return `// Statistik PKM ${aman(stat.pt)} untuk halaman publik (diterbitkan ${aman(stat.dibuat)} dari Dashboard PKM ITS).\n`
     + `// Hanya angka agregat. Dibuat otomatis: jangan diedit manual.\nexport const STATISTIK = ${JSON.stringify(stat)};\n`;
 }

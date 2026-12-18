@@ -39,6 +39,20 @@ test('publik: spanduk DATA CONTOH; statistik belum ada -> keadaan kosong + Linkt
   benar(d.textContent.includes('Statistik belum diterbitkan') && d.querySelectorAll('.linktree a').length === 3);
   renderPublik(d, stat({ pt: '<img src=x onerror=alert(1)>' }));
   sama(d.querySelector('img[onerror]'), null);
-  benar(d.textContent.includes('<img src=x'));
+  benar(d.textContent.includes('Statistik belum diterbitkan'), 'nama PT berbahaya ditolak pemeriksaan');
+  d.remove();
+});
+import { periksaStatistik } from '../js/core/statistik.js';
+test('publik: berkas yang tidak lolos pemeriksaan tidak dirender (keadaan kosong); kategori kosong tanpa grafik', () => {
+  const d = wadah();
+  const s = stat();
+  s.tahun[2].perFakultas.didanai['Ayu Contoh'] = 1;
+  benar(!periksaStatistik(s).ok);
+  renderPublik(d, s);
+  benar(d.textContent.includes('Statistik belum diterbitkan') && !d.textContent.includes('Ayu Contoh'));
+  const t = stat();
+  t.tahun[2].perBidang = { didanai: {}, pimnas: {} };
+  renderPublik(d, t);
+  sama([...d.querySelectorAll('section h2')].filter((h) => h.textContent === 'Per bidang').length, 0);
   d.remove();
 });

@@ -18,5 +18,7 @@ test('bacaPdf: butir kosong dibuang', async () => {
 test('lib: pustaka Excel/grafik tidak ikut memuat pdf.js (gangguan pdf.js tidak merusak Excel)', async () => {
   const lib = await import('../js/lib.js');
   benar(!('pdfjs' in lib) && !('pdfjsWorker' in lib), Object.keys(lib).join(','));
-  benar('XLSX' in lib && 'echarts' in lib);
+  benar('XLSX' in lib);
+  const g = await import('../js/libGrafik.js');
+  benar('echarts' in g && !('XLSX' in g), 'grafik terpisah dari SheetJS (halaman publik)');
 });
