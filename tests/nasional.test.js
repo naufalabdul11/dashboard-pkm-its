@@ -1,0 +1,125 @@
+import { test, sama, benar } from './runner.js';
+import { tahunTersedia, teratas, totalNasional, perBidang, klasemenMedali, profilPT, cariPT, periksaNasional } from '../js/core/nasional.js';
+import { renderNasional } from '../js/nasional.js';
+
+// Data sintetis berbentuk data/nasional.js (bukan data asli)
+const P = (total, bidang = null, dana = null) => ({ total, bidang, dana });
+const N = () => ({
+  versi: 1, dibuat: '2026-12-18',
+  sumber: [{ tahun: 2025, jenis: 'pendanaan', jalur: 'gabung', berkas: 'contoh.pdf', url: 'https://simbelmawa.kemdiktisaintek.go.id/portal/contoh/' }],
+  pt: {
+    '000001': { nama: 'Universitas Alfa', alias: ['Alfa University'] },
+    '000002': { nama: 'Institut Teknologi Beta', alias: [] },
+    '000003': { nama: 'Politeknik Gama', alias: [] },
+    '000004': { nama: 'Universitas Delta', alias: [] },
+  },
+  tahun: {
+    2023: { pendanaan: { '000001': P(5, { RE: 5 }), '000002': P(3, { K: 3 }) }, insentif: { '000001': P(1, { AI: 1 }) }, pimnas: null, medali: null, sumberMedali: null, catatan: [] },
+    2025: {
+      pendanaan: { '000001': P(10, { RE: 6, K: 4 }, 900), '000002': P(8, { RE: 8 }, 700), '000003': P(8, null, 500), '000004': P(2, { PM: 2 }, 100), 'NAMA:Akademi Epsilon': P(1, null) },
+      insentif: { '000002': P(4, { AI: 4 }) },
+      pimnas: { '000002': { total: 3, bidang: { RE: 2, K: 1 } }, '000001': { total: 2, bidang: { RE: 2 } } },
+      medali: { '000002': { presentasi: { emas: 1 }, poster: { perak: 1 }, skor: 2.8 }, '000001': { presentasi: { perunggu: 1, favorit: 2 }, poster: {}, skor: 0.8 } },
+      sumberMedali: 'rekap awarding KSN', catatan: ['Pendanaan Vokasi 2025 hanya mencantumkan total per PT; judul itu tidak masuk total per bidang.'],
+    },
+  },
+});
+
+test('nasional: tahun tersedia urut terbaru dulu', () => {
+  sama(tahunTersedia(N()), [2025, 2023]);
+});
+
+test('nasional: 10 besar urut turun, seri berbagi peringkat, nama PT tanpa kode dari kunci NAMA:', () => {
+  const r = teratas(N(), 2025, 'pendanaan', 10);
+  sama(r.map((x) => [x.peringkat, x.nama, x.total]), [[1, 'Universitas Alfa', 10], [2, 'Institut Teknologi Beta', 8], [2, 'Politeknik Gama', 8], [4, 'Universitas Delta', 2], [5, 'Akademi Epsilon', 1]]);
+  sama(teratas(N(), 2025, 'pendanaan', 2).length, 2);
+  sama(teratas(N(), 2023, 'pimnas', 10), null, 'jenis tanpa data -> null, bukan daftar kosong');
+});
+
+test('nasional: total nasional dan per bidang; Vokasi tanpa rincian dipisah, bukan dihitung diam-diam', () => {
+  const t = totalNasional(N(), 2025);
+  sama(t.pendanaan, { judul: 29, pt: 5, dana: 2200 });
+  sama(t.pimnas, { judul: 5, pt: 2, dana: null });
+  sama(totalNasional(N(), 2023).pimnas, null);
+  sama(perBidang(N(), 2025, 'pendanaan'), { bidang: { RE: 14, K: 4, PM: 2 }, tanpaRincian: 9 });
+});
+
+test('nasional: klasemen medali berlabel sumber, skor dan peringkat; tahun tanpa medali -> null', () => {
+  const k = klasemenMedali(N(), 2025);
+  sama(k.sumber, 'rekap awarding KSN');
+  sama(k.baris.map((b) => [b.peringkat, b.nama, b.emas, b.perak, b.perunggu, b.favorit, b.skor]),
+    [[1, 'Institut Teknologi Beta', 1, 1, 0, 0, 2.8], [2, 'Universitas Alfa', 0, 0, 1, 2, 0.8]]);
+  sama(klasemenMedali(N(), 2023), null);
+});
+
+test('nasional: profil PT tren semua tahun, 0 bila tidak muncul, null bila jenis belum ada datanya', () => {
+  const p = profilPT(N(), '000002');
+  sama(p.map((x) => x.tahun), [2023, 2025]);
+  sama(p[0].pendanaan, { total: 3, peringkat: 2, dari: 2 });
+  sama(p[0].insentif, { total: 0, peringkat: null, dari: 1 });
+  sama(p[0].pimnas, null);
+  sama(p[0].medali, null);
+  sama(p[1].medali, { skor: 2.8, peringkat: 1, dari: 2 });
+});
+
+test('nasional: cari PT lewat nama atau alias, tanpa membedakan huruf besar', () => {
+  sama(cariPT(N(), 'alfa').map((x) => x.kode), ['000001']);
+  sama(cariPT(N(), 'ALFA UNIVERSITY').map((x) => x.kode), ['000001']);
+  sama(cariPT(N(), 'tidak ada'), []);
+});
+
+test('nasional: pemeriksa privasi menolak kunci asing, nama bukan lembaga, dan teks di tempat angka', () => {
+  benar(periksaNasional(N()).ok, JSON.stringify(periksaNasional(N()).masalah));
+  const a = N(); a.tahun[2025].pendanaan['000001'].ketua = 'Budi Santoso';
+  benar(!periksaNasional(a).ok);
+  const b = N(); b.pt['000004'].nama = 'Budi Santoso';
+  benar(!periksaNasional(b).ok);
+  const c = N(); c.tahun[2025].pendanaan['000001'].total = 'sepuluh';
+  benar(!periksaNasional(c).ok);
+  const d = N(); d.tahun[2025].pendanaan['Budi Santoso'] = P(1);
+  benar(!periksaNasional(d).ok, 'kunci PT harus kode 6 digit atau NAMA:<nama lembaga>');
+});
+
+const wadah = () => { const d = document.createElement('div'); document.body.append(d); return d; };
+
+test('halaman nasional: pemilih tahun, "belum ada data" untuk PIMNAS/medali yang null, label sumber medali, ganti tahun', () => {
+  const d = wadah();
+  renderNasional(d, N(), { kodeKita: '000002' });
+  const tombol = [...d.querySelectorAll('.pilih-tahun button')];
+  sama(tombol.map((b) => b.textContent), ['2025', '2023']);
+  benar(d.querySelector('#nas-medali')?.textContent.includes('rekap awarding KSN'));
+  tombol[1].click();
+  benar(d.querySelector('#nas-pimnas')?.textContent.includes('belum ada data'));
+  benar(d.querySelector('#nas-medali')?.textContent.includes('belum ada data'));
+  d.remove();
+});
+
+test('halaman nasional: profil PT dari pencarian, tabel tren semua tahun dengan peringkat', () => {
+  const d = wadah();
+  renderNasional(d, N(), { kodeKita: '000002' });
+  const masuk = d.querySelector('#nas-cari');
+  masuk.value = 'Universitas Alfa';
+  masuk.dispatchEvent(new Event('change'));
+  const baris = [...d.querySelectorAll('#nas-profil tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent));
+  sama(baris.map((b) => b[0]), ['2023', '2025']);
+  benar(baris[1].join(' ').includes('10') && baris[1].join(' ').includes('#1'), baris[1].join('|'));
+  d.remove();
+});
+
+test('halaman nasional: data rusak/tidak lolos pemeriksaan -> keadaan kosong; nama berbahaya tetap teks', () => {
+  const d = wadah();
+  renderNasional(d, null);
+  benar(d.textContent.includes('belum tersedia'));
+  const x = N(); x.pt['000004'].nama = '<img src=x onerror=alert(1)>';
+  renderNasional(d, x);
+  benar(!d.querySelector('img[src="x"]'));
+  d.remove();
+});
+
+test('halaman nasional: sumber dokumen ditautkan di kaki halaman (rel noopener)', () => {
+  const d = wadah();
+  renderNasional(d, N());
+  const a = [...d.querySelectorAll('.nas-sumber a')];
+  benar(a.length === 1 && a[0].getAttribute('href').startsWith('https://simbelmawa.kemdiktisaintek.go.id/') && (a[0].getAttribute('rel') || '').includes('noopener'));
+  d.remove();
+});

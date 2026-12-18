@@ -1,0 +1,145 @@
+// Data publik pengumuman PKM nasional (data/nasional.js, dibuat tools/olah_nasional.py): peringkat PT, total nasional,
+// per bidang, klasemen medali, dan profil PT antar-tahun. Fungsi murni, tanpa DOM.
+
+export const JENIS = ['pendanaan', 'insentif', 'pimnas'];
+const MEDALI = ['emas', 'perak', 'perunggu', 'favorit'];
+/** Nama lembaga pendidikan tinggi (data nasional memuat juga STKIP, IKIP, dsb.). */
+export const POLA_LEMBAGA = /^((Universitas|Institut|Politeknik|Sekolah Tinggi|S\.T\.|Akademi|AMIK|STIKES|STIE|STMIK|STKIP|STIKI|STISIPOL|Stba|IKIP|IPB)(?!\p{L})[\p{L}\p{N} .,'`()&/-]{0,140}|[\p{L} .'-]{2,60} (University|Institute|Polytechnic))$/u;
+const POLA_KODE = /^(\d{6}|NAMA:.+)$/;
+
+const angka = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+/** Nama tampil PT dari kode (kunci "NAMA:<nama>" untuk PT tanpa kode di dokumen lama). */
+export function namaPT(N, kode) {
+  return kode.startsWith('NAMA:') ? kode.slice(5) : N.pt[kode]?.nama || kode;
+}
+
+export function tahunTersedia(N) {
+  return Object.keys(N.tahun).map(Number).sort((a, b) => b - a);
+}
+
+/** Peringkat kompetisi: nilai sama berbagi peringkat (1, 2, 2, 4). */
+function beriPeringkat(baris, nilai) {
+  baris.forEach((b) => { b.peringkat = 1 + baris.filter((x) => nilai(x) > nilai(b)).length; });
+  return baris;
+}
+
+function urutan(N, tahun, jenis) {
+  const data = N.tahun[tahun]?.[jenis];
+  if (!data) return null;
+  const baris = Object.entries(data).map(([kode, v]) => ({ kode, nama: namaPT(N, kode), total: v.total }))
+    .sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama, 'id'));
+  return beriPeringkat(baris, (x) => x.total);
+}
+
+/** n besar PT untuk satu jenis pengumuman; null bila tahun itu belum ada datanya. */
+export function teratas(N, tahun, jenis, n = 10) {
+  return urutan(N, tahun, jenis)?.slice(0, n) ?? null;
+}
+
+/** Total nasional per jenis: {judul, pt, dana}; null untuk jenis tanpa data. */
+export function totalNasional(N, tahun) {
+  const t = N.tahun[tahun] || {};
+  return Object.fromEntries(JENIS.map((j) => {
+    const d = t[j];
+    if (!d) return [j, null];
+    const v = Object.values(d);
+    const dana = v.some((x) => angka(x.dana)) ? v.reduce((s, x) => s + (x.dana || 0), 0) : null;
+    return [j, { judul: v.reduce((s, x) => s + x.total, 0), pt: v.length, dana }];
+  }));
+}
+
+/** Total nasional per bidang; judul dari dokumen tanpa rincian bidang (Vokasi 2022/2024) dihitung terpisah. */
+export function perBidang(N, tahun, jenis) {
+  const d = N.tahun[tahun]?.[jenis];
+  if (!d) return null;
+  const bidang = {};
+  let tanpaRincian = 0;
+  for (const v of Object.values(d)) {
+    const rinci = Object.values(v.bidang || {}).reduce((s, x) => s + x, 0);
+    for (const [b, n] of Object.entries(v.bidang || {})) bidang[b] = (bidang[b] || 0) + n;
+    tanpaRincian += v.total - rinci;
+  }
+  return { bidang: Object.fromEntries(Object.entries(bidang).sort((a, b) => b[1] - a[1])), tanpaRincian };
+}
+
+/** Klasemen medali (skor awarding); null bila tahun itu belum ada data medali. */
+export function klasemenMedali(N, tahun) {
+  const t = N.tahun[tahun];
+  if (!t?.medali) return null;
+  const baris = Object.entries(t.medali).map(([kode, m]) => {
+    const jumlah = (k) => (m.presentasi?.[k] || 0) + (m.poster?.[k] || 0);
+    return { kode, nama: namaPT(N, kode), ...Object.fromEntries(MEDALI.map((k) => [k, jumlah(k)])), skor: m.skor };
+  }).sort((a, b) => b.skor - a.skor || b.emas - a.emas || a.nama.localeCompare(b.nama, 'id'));
+  return { sumber: t.sumberMedali || null, baris: beriPeringkat(baris, (x) => x.skor) };
+}
+
+/** Tren satu PT di semua tahun: {total, peringkat, dari} per jenis (0 bila tidak muncul), null bila jenis belum ada datanya. */
+export function profilPT(N, kode) {
+  return tahunTersedia(N).reverse().map((tahun) => {
+    const baris = { tahun };
+    for (const j of JENIS) {
+      const u = urutan(N, tahun, j);
+      if (!u) { baris[j] = null; continue; }
+      const r = u.find((x) => x.kode === kode);
+      baris[j] = { total: r?.total ?? 0, peringkat: r?.peringkat ?? null, dari: u.length };
+    }
+    const k = klasemenMedali(N, tahun);
+    const m = k?.baris.find((x) => x.kode === kode);
+    baris.medali = k ? { skor: m?.skor ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
+    return baris;
+  });
+}
+
+/** Cari PT lewat nama atau alias (tanpa membedakan huruf besar). */
+export function cariPT(N, q) {
+  const t = String(q || '').trim().toLowerCase();
+  if (!t) return [];
+  const hasil = [];
+  for (const [kode, v] of Object.entries(N.pt)) {
+    const nama = [v.nama, ...(v.alias || [])].map((x) => x.toLowerCase());
+    if (nama.some((x) => x === t)) return [{ kode, nama: v.nama }];
+    if (nama.some((x) => x.includes(t))) hasil.push({ kode, nama: v.nama });
+  }
+  return hasil.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+}
+
+const KUNCI = { akar: ['versi', 'dibuat', 'sumber', 'pt', 'tahun'], tahun: ['pendanaan', 'insentif', 'pimnas', 'medali', 'sumberMedali', 'catatan'],
+  entri: ['total', 'bidang', 'dana', 'tanpaRincian'], medali: ['presentasi', 'poster', 'skor'], sumber: ['tahun', 'jenis', 'jalur', 'berkas', 'url'] };
+const POLA_BIDANG = /^[A-Z]{1,4}$/;
+const POLA_CATATAN = /^[\p{L}\p{N} .,:;()'/+-]{1,200}$/u;
+
+/** Pemeriksa privasi: hanya kunci yang diizinkan, angka, kode PT, dan nama lembaga. {ok, masalah[]} */
+export function periksaNasional(N) {
+  const masalah = [];
+  const salah = (p) => { if (masalah.length < 20) masalah.push(p); };
+  const hanya = (o, izin, jalur) => { for (const k of Object.keys(o || {})) if (!izin.includes(k)) salah(`${jalur}: kunci "${k}" tidak diizinkan`); };
+  if (!N || typeof N !== 'object' || !N.pt || !N.tahun) return { ok: false, masalah: ['bukan data nasional'] };
+  hanya(N, KUNCI.akar, 'akar');
+  for (const [kode, v] of Object.entries(N.pt)) {
+    if (!/^\d{6}$/.test(kode)) salah(`pt ${kode}: kode bukan 6 digit`);
+    hanya(v, ['nama', 'alias'], `pt ${kode}`);
+    for (const n of [v.nama, ...(v.alias || [])]) if (typeof n !== 'string' || !POLA_LEMBAGA.test(n)) salah(`pt ${kode}: bukan nama lembaga`);
+  }
+  for (const s of N.sumber || []) hanya(s, KUNCI.sumber, 'sumber');
+  for (const [th, t] of Object.entries(N.tahun)) {
+    if (!/^\d{4}$/.test(th)) salah(`tahun ${th}`);
+    hanya(t, KUNCI.tahun, th);
+    for (const c of t.catatan || []) if (!POLA_CATATAN.test(c)) salah(`${th}: catatan tidak wajar`);
+    for (const j of JENIS) {
+      for (const [kode, v] of Object.entries(t[j] || {})) {
+        if (!POLA_KODE.test(kode) || (kode.startsWith('NAMA:') && !POLA_LEMBAGA.test(kode.slice(5)))) salah(`${th} ${j}: kunci PT "${kode}"`);
+        hanya(v, KUNCI.entri, `${th} ${j} ${kode}`);
+        if (!angka(v.total) || (v.dana !== null && v.dana !== undefined && !angka(v.dana))) salah(`${th} ${j} ${kode}: bukan angka`);
+        for (const [b, n] of Object.entries(v.bidang || {})) if (!POLA_BIDANG.test(b) || !angka(n)) salah(`${th} ${j} ${kode}: bidang`);
+      }
+    }
+    for (const [kode, m] of Object.entries(t.medali || {})) {
+      if (!POLA_KODE.test(kode)) salah(`${th} medali: kunci PT "${kode}"`);
+      hanya(m, KUNCI.medali, `${th} medali ${kode}`);
+      if (!angka(m.skor)) salah(`${th} medali ${kode}: skor`);
+      for (const p of ['presentasi', 'poster']) for (const [k, n] of Object.entries(m[p] || {})) if (!MEDALI.includes(k) || !angka(n)) salah(`${th} medali ${kode}: ${p}`);
+    }
+  }
+  return { ok: masalah.length === 0, masalah };
+}
