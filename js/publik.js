@@ -1,0 +1,115 @@
+// Halaman publik "PKM ITS dalam Angka": statistik agregat dari data/statistik.js (diterbitkan pengurus KSN)
+// dan tautan Linktree KSN. Tidak ada data pribadi; semua teks lewat textContent.
+import { el, grafik, WARNA } from './ui/komponen.js';
+import { BIDANG } from './core/bidang.js';
+import { namaFakultas } from './core/rujukan.js';
+
+export const LINKTREE = [
+  { tahun: 2027, url: 'https://linktr.ee/kesatria2027', teks: 'Kesatria 2027: info Liga PKM dan pendaftaran terbaru' },
+  { tahun: 2026, url: 'https://linktr.ee/kesatria2026', teks: 'Kesatria 2026' },
+  { tahun: 2025, url: 'https://linktr.ee/kesatria2025', teks: 'Kesatria 2025' },
+];
+const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
+const NS = 'http://www.w3.org/2000/svg';
+const fmt = (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString('id-ID'));
+
+function perisai() {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 46 56'); svg.setAttribute('class', 'perisai'); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M23 2 4 9v15c0 14 8.5 25 19 30 10.5-5 19-16 19-30V9z');
+  svg.append(p);
+  return svg;
+}
+
+function pita(t, pt) {
+  const dana = t.tahap.didanai === null && t.tahap.insentif === null ? null : (t.tahap.didanai ?? 0) + (t.tahap.insentif ?? 0);
+  const pr = t.peringkat?.pendanaan;
+  const m = t.medali;
+  const tahap = [
+    ['Pendaftar Liga PKM', t.tahap.pendaftar, 'tim mendaftar'],
+    ['Nilai ≥ 300', t.tahap.minimal300, 'memenuhi kewajiban PKM'],
+    ['Akun Simbelmawa', t.tahap.akun, 'diusulkan ke Kemdiktisaintek'],
+    ['Didanai + insentif', dana, t.tahap.didanai === null ? '' : `${fmt(t.tahap.didanai)} pendanaan, ${fmt(t.tahap.insentif)} insentif`],
+    ['PIMNAS', t.tahap.pimnas, m ? `${m.emas} emas, ${m.perak} perak, ${m.perunggu} perunggu` : 'lolos ke tingkat nasional'],
+  ];
+  const terakhir = tahap.reduce((n, x, i) => (x[1] !== null ? i : n), -1);
+  const isiJalur = el('span', { class: 'isi-jalur', 'aria-hidden': 'true' });
+  isiJalur.style.width = `${terakhir <= 0 ? 0 : (terakhir / 4) * 80}%`;
+  return el('section', { class: 'perjalanan publik', 'aria-label': `Perjalanan PKM ${t.tahun}` },
+    el('h2', {}, `Perjalanan PKM ${pt} ${t.tahun}`),
+    el('div', { class: 'jalur' }, isiJalur, tahap.map(([nama, n, ket], i) => el('div', { class: `tahap${n === null ? ' belum' : ''}${i === 4 && n ? ' puncak' : ''}` },
+      perisai(), el('div', { class: 'angka' }, fmt(n)), el('div', { class: 'nama' }, nama), el('div', { class: 'ket' }, n === null ? 'data belum tersedia' : ket)))),
+    pr ? el('p', { class: 'kecil' }, `Peringkat ${pr.peringkat} nasional dari ${pr.dari} perguruan tinggi penerima pendanaan PKM.`) : null);
+}
+
+function rincian(t, kunci, judul, label) {
+  const data = t[kunci];
+  const urut = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
+  const seri = ['didanai', 'pimnas'].filter((k) => data[k]);
+  if (!seri.length) return null;
+  const kategori = [...new Set(seri.flatMap((k) => urut(data[k]).map(([x]) => x)))];
+  return el('section', { class: 'panel bagian' }, el('h2', {}, judul),
+    grafik({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
+      grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
+      xAxis: { type: 'value', minInterval: 1 },
+      yAxis: { type: 'category', data: kategori.map(label).reverse(), axisLabel: { width: 200, overflow: 'truncate' } },
+      series: seri.map((k) => ({ name: k === 'didanai' ? 'Didanai' : 'PIMNAS', type: 'bar', color: k === 'pimnas' ? WARNA.emas : WARNA.kesatria,
+        data: kategori.map((x) => data[k][x] || 0).reverse() })),
+    }, { label: `${judul} ${t.tahun}`, tinggi: 90 + kategori.length * 34 }));
+}
+
+function trenTahunan(stat) {
+  const th = stat.tahun.map((t) => String(t.tahun));
+  const seri = [['didanai', 'Didanai', WARNA.kesatria], ['insentif', 'Insentif', WARNA.zirah], ['pimnas', 'PIMNAS', WARNA.emas]];
+  return el('section', { class: 'panel bagian' }, el('h2', {}, 'Dari tahun ke tahun'),
+    grafik({
+      tooltip: { trigger: 'axis' }, legend: { top: 0 },
+      grid: { left: 8, right: 24, top: 40, bottom: 8, containLabel: true },
+      xAxis: { type: 'category', data: th }, yAxis: { type: 'value', minInterval: 1 },
+      series: seri.map(([k, n, c]) => ({ name: n, type: 'line', color: c, symbolSize: 8, connectNulls: false, label: { show: true, position: 'top' },
+        data: stat.tahun.map((t) => t.tahap[k] ?? '-') })),
+    }, { label: 'Tim didanai, insentif, dan PIMNAS per tahun', tinggi: 320 }));
+}
+
+function linktree() {
+  return el('section', { class: 'panel bagian linktree' }, el('h2', {}, 'Ikut PKM bersama KSN'),
+    el('p', { class: 'catatan' }, 'Info Liga PKM ITS, pendampingan proposal, dan jadwal terbaru dari Kesatria Sepuluh Nopember (KSN) ITS.'),
+    el('div', { class: 'tautan-linktree' }, LINKTREE.map((l, i) => el('a', { href: l.url, rel: 'noopener noreferrer', target: '_blank', class: i === 0 ? 'tombol utama' : 'tombol garis' }, l.teks))));
+}
+
+/** Gambar halaman publik ke `wadah` dari objek statistik (atau null bila belum diterbitkan). */
+export function renderPublik(wadah, stat) {
+  if (!stat?.tahun?.length) {
+    wadah.replaceChildren(
+      el('header', { class: 'judul-halaman' }, el('div', {}, el('h1', {}, 'PKM ITS dalam Angka'),
+        el('p', {}, 'Statistik belum diterbitkan. Kunjungi Linktree KSN untuk info PKM terbaru.'))),
+      linktree());
+    return;
+  }
+  const tahunUrut = [...stat.tahun].sort((a, b) => b.tahun - a.tahun);
+  let pilih = tahunUrut[0];
+  const isiTahun = el('div', {});
+  const tombol = tahunUrut.map((t) => el('button', { type: 'button', class: 'tombol kecil', 'aria-pressed': String(t === pilih),
+    onclick: () => { pilih = t; tombol.forEach((b, i) => b.setAttribute('aria-pressed', String(tahunUrut[i] === pilih))); gambar(); } }, String(t.tahun)));
+  const label = { bidang: (k) => NAMA_BIDANG[k] || k, fakultas: (k) => namaFakultas(k) };
+  const gambar = () => isiTahun.replaceChildren(pita(pilih, stat.pt),
+    rincian(pilih, 'perBidang', 'Per bidang', label.bidang), rincian(pilih, 'perFakultas', 'Per fakultas', label.fakultas));
+  gambar();
+  wadah.replaceChildren(
+    stat.contoh ? el('div', { class: 'spanduk-contoh', role: 'status' }, el('strong', {}, 'DATA CONTOH: angka di halaman ini sintetis, bukan data asli.')) : null,
+    el('header', { class: 'judul-halaman' }, el('div', {}, el('h1', {}, 'PKM ITS dalam Angka'),
+      el('p', {}, `Program Kreativitas Mahasiswa di ${stat.pt}, dari Liga PKM ITS sampai PIMNAS.`))),
+    el('div', { class: 'pilih-tahun', role: 'group', 'aria-label': 'Pilih tahun' }, el('span', { class: 'kecil' }, 'Tahun '), tombol),
+    isiTahun,
+    trenTahunan(stat),
+    linktree(),
+    el('footer', { class: 'kaki' }, `Sumber: pengumuman Kemdiktisaintek dan data Liga PKM ITS, diolah Kesatria Sepuluh Nopember. Diterbitkan ${stat.dibuat}. Hanya angka agregat, tanpa data pribadi. `,
+      el('a', { href: './' }, 'Untuk pengurus KSN')));
+}
+
+// Jalan otomatis hanya di publik.html
+const wadahPublik = document.getElementById('publik');
+if (wadahPublik) {
+  import('../data/statistik.js').then((m) => renderPublik(wadahPublik, m.STATISTIK)).catch(() => renderPublik(wadahPublik, null));
+}

@@ -207,3 +207,14 @@ section.kategori { border-top: 1px solid var(--garis); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .nama-kelas.tanpa-label { padding-top: 6px; }
 .baris-kelas + .baris-kelas { border-top: 0; padding-top: 0; }
+/* halaman publik */
+.publik-isi { margin: 0 auto; }
+.pilih-tahun { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 16px; }
+.pilih-tahun button[aria-pressed="true"] { background: var(--zirah); color: #fff; border-color: var(--zirah); }
+.perjalanan.publik { padding: 24px 26px 18px; }
+.perjalanan.publik h2 { font-size: 18px; }
+.perjalanan.publik .tahap .angka { font-size: 34px; }
+.tautan-linktree { display: flex; flex-wrap: wrap; gap: 10px; }
+.tautan-linktree .tombol { padding: 12px 18px; }
+.tautan-linktree .tombol.utama { background: var(--emas); border-color: var(--emas); color: var(--zirah); font-weight: 800; }
+@media (max-width: 640px) { .perjalanan.publik .tahap .angka { font-size: 26px; } .tautan-linktree .tombol { flex: 1 1 100%; justify-content: center; } }

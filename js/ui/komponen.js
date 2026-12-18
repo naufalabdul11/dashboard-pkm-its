@@ -61,7 +61,7 @@ export function grafik(opsi, o = {}) {
   const ro = new ResizeObserver(() => {
     if (!kanvas.isConnected || !kanvas.clientWidth) return;
     if (chart) { chart.resize(); return; }
-    memulai ||= import('../lib.js').then(({ echarts }) => {
+    memulai ||= import('../libGrafik.js').then(({ echarts }) => {
       chart = echarts.init(kanvas, null, { renderer: 'canvas' });
       chart.setOption(opsiGrafik(opsi));
     });
