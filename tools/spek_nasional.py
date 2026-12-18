@@ -11,8 +11,9 @@ PETA = {
     "PKMPI": "PI", "PKM-PI": "PI", "PI": "PI", "PKMPM": "PM", "PKM-PM": "PM", "PM": "PM", "PKMRE": "RE", "PKM-RE": "RE", "RE": "RE",
     "PKMRSH": "RSH", "PKM-RSH": "RSH", "RSH": "RSH", "PKMVGK": "VGK", "PKM-VGK": "VGK", "VGK": "VGK",
     "PKMAI": "AI", "PKM-AI": "AI", "AI": "AI", "PKMGFT": "GFT", "PKM-GFT": "GFT", "GFT": "GFT",
-    # nama bidang lama (2020–2021)
-    "PKMM": "PM", "PKMPE": "RE", "PKMPSH": "RSH", "PKMT": "PI", "PKMGT": "GFT", "PKMGFK": "GFT", "PKM-GFK": "GFT", "PKM-GT": "GFT",
+    # nama bidang lama (2020–2021): PKM-M/PE/PSH/T berganti nama menjadi PM/RE/RSH/PI; GT dan GFK tetap sendiri
+    "PKMM": "PM", "PKMPE": "RE", "PKMPSH": "RSH", "PKMT": "PI",
+    "PKMGT": "GT", "PKM-GT": "GT", "PKMGFK": "GFK", "PKM-GFK": "GFK",
 }
 
 S = "https://simbelmawa.kemdiktisaintek.go.id/portal/wp-content/uploads"
@@ -58,4 +59,32 @@ DOKUMEN = [
          kolom=B8 + ["Judul"], url=f"{S}/2026/05/PKM-2026-Pendanaan-Publish-Simbelmawa.pdf"),
     dict(tahun=2026, jenis="insentif", jalur="gabung", berkas="2026 Insentif.pdf", cara="rekap", hal=5,
          kolom=["AI", "GFT", "Total"], url=f"{S}/2026/05/PKM-2026-Insentif-Publish-SIMBELMAWA.pdf"),
+]
+
+B9 = ["GFT", "K", "KC", "KI", "PI", "PM", "RE", "RSH", "VGK"]
+DOKUMEN += [
+    dict(tahun=2025, jenis="pendanaan", jalur="gabung", berkas="@Pengumuman PKM 2025-Skema Pendanaan.pdf", cara="rekap", hal=7,
+         kolom=B8 + ["Judul", "Pendanaan"], url="https://simbelmawa.kemdiktisaintek.go.id/portal/pengumuman-pkm-2025-skema-pendanaan/"),
+    dict(tahun=2025, jenis="insentif", jalur="gabung", berkas="@PKM-2025-Insentif-Publish-TTD-dan-lampiran.pdf", cara="rekap", hal=3,
+         kolom=["AI", "GFT", "Total"], url=f"{S}/2025/07/PKM-2025-Insentif-Publish-TTD-dan-lampiran-1.pdf"),
+    # PIMNAS: peserta
+    dict(tahun=2020, jenis="pimnas", jalur="gabung", berkas="2020 PIMNAS Peserta.pdf", cara="rekap", hal=27, hal_akhir=28, rata="kanan",
+         kolom=["PKMGFK", "PKMGT", "PKMK", "PKMKC", "PKMM", "PKMPE", "PKMPSH", "PKMT", "Total"], url=f"{S}/2020/10/Pengumuman-PIMNAS-2020.pdf"),
+    dict(tahun=2022, jenis="pimnas", jalur="gabung", berkas="2022 PIMNAS Peserta.pdf", cara="daftar-tim", halaman=(2, 27), x_pt=(640, 900),
+         kolom_extra={"bidang": (180, 260)}, url=f"{P}/lampiran_pengumuman/Pengumuman%20PIMNAS%202022.pdf"),
+    dict(tahun=2023, jenis="pimnas", jalur="gabung", berkas="2023 PIMNAS Peserta.pdf", cara="daftar-tim", halaman=(3, 36), x_pt=(450, 532),
+         kolom_extra={"bidang": (55, 120)}, url=f"{P}/lampiran_pengumuman/Pengumuman%20Peserta%20lolos%20PIMNAS%20Tahun%202023.pdf"),
+    dict(tahun=2024, jenis="pimnas", jalur="gabung", berkas="2024 PIMNAS Peserta.pdf", cara="daftar-tim", halaman=(3, 41), x_pt="auto", bidang_dari_bagian=True,
+         url=f"{P}/lampiran_pengumuman/Pengumuman%20peserta%20PIMNAS%20ke%2037%20tahun%202024%20rilis...pdf"),
+    dict(tahun=2025, jenis="pimnas", jalur="gabung", berkas="@Pengumuman Peserta PIMNAS ke-38 Tahun 2025.pdf", cara="rekap", hal=4,
+         kolom=B9 + ["Total"], url="https://simbelmawa.kemdiktisaintek.go.id/portal/wp-content/uploads/2025/11/Pengumuman-Peserta-PIMNAS-ke-38-Tahun-2025.pdf"),
+    # PIMNAS: pemenang (medali)
+    dict(tahun=2021, jenis="medali", jalur="gabung", berkas="2021 PIMNAS SK Pemenang.pdf", cara="sk-pemenang", halaman=(3, 26), x_pt=(240, 385),
+         x_jangkar=(20, 50), pola_jangkar=r"[123]", kolom_extra={"kelas": (55, 120)}, raih_dari="no", sumber_label="SK resmi",
+         url="(drive arsip KSN) SK Pemenang PIMNAS 2021, Nomor 2617/J3/KM.02.13/2021"),
+    dict(tahun=2022, jenis="medali", jalur="gabung", berkas="2022 PIMNAS SK Pemenang.pdf", cara="sk-pemenang", halaman=(3, 15), x_pt="auto",
+         x_jangkar=(80, 130), pola_jangkar=r"Juara", kolom_extra={"kelas": (20, 80), "raih": (80, 160)}, raih_dari="teks", pita_bawah=True, sumber_label="SK resmi",
+         url=f"{P}/lampiran/SK%20Pemenang%20PIMNAS%202022.pdf"),
+    dict(tahun=2025, jenis="medali", jalur="gabung", berkas="@awarding pimnas 38.xlsx", cara="awarding", sumber_label="rekap awarding KSN",
+         url="(rekap internal KSN saat penganugerahan PIMNAS 38)"),
 ]

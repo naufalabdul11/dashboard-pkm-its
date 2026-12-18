@@ -185,6 +185,27 @@ def teks_repo():
 IZIN_ANGKA = {"320060000"}
 
 
+def nama_lembaga():
+    """Potongan 2–6 kata dari nama PT resmi di data/nasional.js (data publik): bukan nama orang."""
+    f = AKAR / "data" / "nasional.js"
+    if not f.exists():
+        return set()
+    t = f.read_text(encoding="utf-8")
+    d = json.loads(t[t.index("= ") + 2:t.rindex(";")])
+    hasil = set()
+    for v in d["pt"].values():
+        for n in [v["nama"], *v.get("alias", [])]:
+            k = norm(n)
+            hasil |= {" ".join(k[i:i + m]) for m in range(2, 7) for i in range(len(k) - m + 1)}
+    for th in d["tahun"].values():  # PT tanpa kode: kuncinya "NAMA:<nama resmi>"
+        for j in ("pendanaan", "insentif", "pimnas"):
+            for kode in (th.get(j) or {}):
+                if kode.startswith("NAMA:"):
+                    k = norm(kode[5:])
+                    hasil |= {" ".join(k[i:i + m]) for m in range(2, 7) for i in range(len(k) - m + 1)}
+    return hasil
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     penulis = subprocess.run(["git", "config", "user.name"], cwd=AKAR, capture_output=True, text=True).stdout.strip()
@@ -196,6 +217,7 @@ def main():
     print(f"data asli: {n_berkas} xlsx + {len(cfg.get('pdf_asli', {}))} pdf -> {len(nama)} nama, {len(angka)} angka >= 8 digit, "
           f"{len(email)} email, {len(judul)} judul")
     kosakata = {w.lower() for w in sintetis.DEPAN + sintetis.BELAKANG}
+    izin_pt = nama_lembaga()  # nama orang yang menjadi bagian nama perguruan tinggi (Universitas Ahmad Dahlan, dst.)
     temuan = {"nama": 0, "angka": 0, "email": 0, "judul": 0}
     kebetulan = 0
     per_file = {}
@@ -206,7 +228,7 @@ def main():
         digit = {x for x in re.findall(r"\d{8,}", t) if int(x) % 100_000}
         em = {x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", t)}
         # potongan alamat web ("en wikipedia org") bukan nama orang
-        hit_nama = {x for x in (nama & ngram) - izin_nama if not set(x.split()) & {'org', 'com', 'www', 'http', 'https', 'wikipedia'}}
+        hit_nama = {x for x in (nama & ngram) - izin_nama - izin_pt if not set(x.split()) & {'org', 'com', 'www', 'http', 'https', 'wikipedia', 'wp'}}
         sintetis_saja = {x for x in hit_nama if all(w in kosakata for w in x.split())}
         kebetulan += len(sintetis_saja)
         hasil = {"nama": len(hit_nama - sintetis_saja), "angka": len((digit & angka) - IZIN_ANGKA), "email": len(em & email), "judul": len(judul & ngram)}

@@ -159,6 +159,9 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
             else:
                 nama = [w[4] for w in kiri if (batas_nama is None or w[0] >= batas_nama) and not re.fullmatch(r"\d{6}", w[4])
                         and not (no and w is kiri[0] and not re.fullmatch(r"\d{6}", w[4]))]
+            if not no and not nama and not kode and len(nilai) >= max(3, len(kolom) - 2):
+                total = nilai  # baris total tanpa label: hanya angka di hampir semua kolom
+                continue
             item = {"y": b["y"], "kode": kode, "nama": nama, "nilai": nilai, "teks": b["teks"]}
             (jangkar if no else lain).append({**item, "no": int(no)} if no else item)
         for j in jangkar:
@@ -189,3 +192,99 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
             for b in baris:
                 print(h, round(b["y"]), "|", b["teks"][:110])
     return rekaman, total
+
+
+KATA_JUDUL = {"no", "no.", "nomor", "bidang", "skema", "nama", "ketua", "tim", "perguruan", "tinggi", "judul", "jenis", "pt", "kode",
+              "kelas", "peraihan", "anggota", "pembimbing", "dosen", "proposal", "luaran", "nim"}
+
+
+def judul_kolom(b):
+    """Baris yang seluruh katanya label judul kolom ("No Bidang Nama Ketua Perguruan Tinggi Judul")."""
+    return bool(b["kata"]) and all(w[4].lower().strip(".:") in KATA_JUDUL for w in b["kata"])
+
+
+def baca_daftar(pdf, halaman, x_pt, x_jangkar=(0, 80), pola_jangkar=r"\d{1,4}\.?", kolom_extra=None, kunci_bagian=None,
+                mulai_setelah=None, token_jangkar=1, berhenti_pada=None, pita_bawah=False, debug=False):
+    """Baca daftar tim: satu baris jangkar per tim (nomor urut atau "Juara n"), sel PT/judul bisa terbungkus beberapa baris.
+    Hanya teks kolom PT dan kolom tambahan pada baris jangkar yang diambil; nama ketua dan judul tidak disimpan.
+    @param x_pt: (x_kiri, x_kanan) kolom perguruan tinggi (dari posisi kata di PDF)
+    @param x_jangkar: rentang x token jangkar; pola_jangkar: regex token jangkar (mis. nomor urut)
+    @param kolom_extra: {nama: (x_kiri, x_kanan)} kolom yang dibaca dari baris jangkar (bidang, kelas, peringkat)
+    @param kunci_bagian: fungsi(teks_baris) -> label bagian (mis. 'poster'/'presentasi' atau bidang) atau None
+    @param mulai_setelah: regex; halaman sebelum teks ini muncul dilewati (surat pengantar)
+    @returns [{no, pt, kolom: {nama: teks}, bagian, hal}]
+    """
+    d = pymupdf.open(pdf)
+    hasil, bagian, aktif = [], None, mulai_setelah is None
+    for h in halaman:
+        if h > d.page_count:
+            break
+        teks_hal = d[h - 1].get_text()
+        if not aktif:
+            if re.search(mulai_setelah, teks_hal, re.I):
+                aktif = True
+            else:
+                continue
+        if berhenti_pada and re.search(berhenti_pada, teks_hal, re.I):
+            break  # lampiran berikutnya (jadwal, pembagian kelas)
+        baris = [b for b in kelompok_baris(kata_halaman(d[h - 1]))
+                 if not re.search(r"page \d+ of|halaman \d+ dari|^\d+ dari \d+$|dokumen ini telah|sertifikat elektronik", b["teks"].lower())]
+        jangkar = []
+        xp = x_pt
+        if x_pt == "auto" and not pita_bawah:  # kolom PT per halaman: mulai dari judul "Perguruan"; berakhir di tepi kiri kolom di kanannya
+            kp = next((w for b in baris for w in b["kata"] if w[4].startswith("Perguruan")), None)
+            if not kp:
+                continue
+            kiri = kp[0] - 40
+            import collections as _c
+            awal = _c.Counter(round(next((w[0] for w in b["kata"] if w[0] > kiri + 70), 0)) for b in baris if b["y"] > kp[1])
+            awal.pop(0, None)
+            xp = (kiri, (awal.most_common(1)[0][0] - 3) if awal else 9999)
+        for b in baris:
+            if kunci_bagian:
+                bg = kunci_bagian(b["teks"])
+                if bg:
+                    jangkar.append({"y": b["y"], "bagian": bg})
+                    continue
+            tok = b["kata"][:token_jangkar]  # token paling kiri saja (kolom nama bisa mulai dekat kolom nomor)
+            if len(tok) == token_jangkar and all(x_jangkar[0] <= w[0] < x_jangkar[1] for w in tok) and re.fullmatch(pola_jangkar, " ".join(w[4] for w in tok)):
+                jangkar.append({"y": b["y"], "no": " ".join(w[4] for w in tok), "b": b})
+        kepala = []  # judul kolom PT (bisa lebih dari satu tabel per halaman): (y, x_kiri)
+        if pita_bawah:
+            for b in baris:
+                kp = [w for w in b["kata"] if w[4].startswith("Perguruan")]
+                if kp:
+                    kiri = min([w[0] for w in b["kata"] if w[4] in ("Nama",) and abs(w[0] - kp[0][0]) < 40] + [kp[0][0]])
+                    kepala.append((b["y"], kiri - 25))
+        for idx, j in enumerate(jangkar):
+            if "bagian" in j:
+                bagian = j["bagian"]
+                continue
+            if pita_bawah:  # sel PT mulai sejajar/di bawah jangkar dan berakhir sebelum jangkar berikutnya
+                atas = j["y"] - 8
+                y_sesudah = next((x["y"] for x in jangkar[idx + 1:]), 99999)
+                bawah = y_sesudah - 8
+                kp = [k for k in kepala if k[0] < j["y"]]
+                kiri = kp[-1][1] if kp else (xp[0] if xp != "auto" else 0)
+                kata_pt = [(b["y"], w[0], w[4]) for b in baris if atas <= b["y"] < bawah
+                           and not any(-12 <= b["y"] - k[0] <= 20 for k in kepala) for w in b["kata"] if w[0] >= kiri]
+                kol = {nama: " ".join(w[4] for b in baris if atas <= b["y"] < bawah for w in b["kata"] if a <= w[0] < z)
+                       for nama, (a, z) in (kolom_extra or {}).items()}
+                pt = re.sub(r"\s+", " ", " ".join(t for _, _, t in sorted(kata_pt))).strip()
+                hasil.append({"no": j["no"], "pt": pt, "kolom": kol, "bagian": bagian, "hal": h})
+                continue
+            y_sebelum = next((x["y"] for x in reversed(jangkar[:idx]) if "no" in x), None)
+            y_sesudah = next((x["y"] for x in jangkar[idx + 1:] if "no" in x), None)
+            y_bagian = next((x["y"] for x in reversed(jangkar[:idx]) if "bagian" in x), -1)
+            atas = max((y_sebelum + j["y"]) / 2 if y_sebelum is not None else j["y"] - 45, y_bagian + 2)
+            bawah = (y_sesudah + j["y"]) / 2 if y_sesudah is not None else j["y"] + 45
+            y_bagian_bawah = next((x["y"] for x in jangkar[idx + 1:] if "bagian" in x), 99999)
+            bawah = min(bawah, y_bagian_bawah - 2)
+            isi = [b for b in baris if atas < b["y"] <= bawah and not judul_kolom(b)]
+            kata_pt = [(b["y"], w[0], w[4]) for b in isi for w in b["kata"] if xp[0] <= w[0] < xp[1]]
+            kol = {nama: " ".join(w[4] for b in isi for w in b["kata"] if a <= w[0] < z)
+                   for nama, (a, z) in (kolom_extra or {}).items()}  # dari seluruh rentang baris tim
+            pt = re.sub(r"\s+", " ", " ".join(t for _, _, t in sorted(kata_pt))).strip()
+            pt = re.sub(r"^(Nama\s+)?Perguruan\s+Tinggi\s*", "", pt)  # judul kolom yang ikut terbaca
+            hasil.append({"no": j["no"], "pt": pt, "kolom": kol, "bagian": bagian, "hal": h})
+    return hasil
