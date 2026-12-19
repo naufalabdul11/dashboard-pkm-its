@@ -228,7 +228,7 @@ def main():
         digit = {x for x in re.findall(r"\d{8,}", t) if int(x) % 100_000}
         em = {x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", t)}
         # potongan alamat web ("en wikipedia org") bukan nama orang
-        hit_nama = {x for x in (nama & ngram) - izin_nama - izin_pt if not set(x.split()) & {'org', 'com', 'www', 'http', 'https', 'wikipedia', 'wp'}}
+        hit_nama = {x for x in (nama & ngram) - izin_nama - izin_pt if not set(x.split()) & {'org', 'com', 'www', 'http', 'https', 'wikipedia', 'wp', 'ac'}}
         sintetis_saja = {x for x in hit_nama if all(w in kosakata for w in x.split())}
         kebetulan += len(sintetis_saja)
         hasil = {"nama": len(hit_nama - sintetis_saja), "angka": len((digit & angka) - IZIN_ANGKA), "email": len(em & email), "judul": len(judul & ngram)}
