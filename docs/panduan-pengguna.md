@@ -118,6 +118,21 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
   **Commit changes**. Halaman publik diperbarui dalam beberapa menit.
 - Bagikan alamat `…/publik.html` ke mahasiswa (misalnya lewat Linktree KSN). Alamat utama tetap untuk pengurus.
 
+### 8. Memperbarui data nasional tahun berikutnya
+
+Halaman **PKM Nasional dalam Angka** (`nasional.html`) dan bagian "dari data nasional" di halaman Pendanaan memakai
+`data/nasional.js`. Untuk menambah tahun baru (perlu Python 3 dan pustaka `pymupdf` serta `openpyxl`):
+
+1. Unduh PDF pengumuman pendanaan, insentif, dan peserta PIMNAS dari situs Simbelmawa ke folder
+   `Downloads\Pengumuman PKM Nasional` (atau folder lain yang ditulis di `local/config.json` sebagai `folder_nasional`).
+2. Tambahkan satu baris per PDF di daftar `DOKUMEN` pada `tools/spek_nasional.py`: tahun, jenis, nama berkas, halaman
+   tabel rekap per perguruan tinggi, nama kolom bidang, dan tautan resminya. Contoh baris tahun sebelumnya bisa disalin.
+3. Jalankan `python -I tools/olah_nasional.py`. Setiap dokumen harus bertanda ✓ "cocok". Bila muncul ✘, kolom atau halaman
+   di spek belum tepat; angka tidak ditulis sampai semuanya cocok.
+4. Jalankan `python -I tools/unduh_logo_pt.py` untuk logo PT baru. Logo yang tidak bisa diunduh otomatis bisa disimpan
+   sendiri dari situs resmi kampus sebagai `local/logo-pt/<kode PT>.png`, lalu jalankan skrip itu lagi.
+5. Unggah `data/nasional.js` (dan `assets/logo-pt/`, `js/data/logoPt.js` bila berubah) ke repo GitHub.
+
 ## Arti angka utama
 
 | Angka | Arti |

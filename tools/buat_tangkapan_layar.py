@@ -24,11 +24,16 @@ def main():
                             "--window-size=1280,900", "--hide-scrollbars", f"--screenshot={keluar / (h + '.png')}",
                             f"http://127.0.0.1:8000/?contoh=1#{h}"], capture_output=True, timeout=180)
         print(h, (keluar / f"{h}.png").stat().st_size)
+    for nama in ("publik", "nasional"):
+        tangkap_publik(exe, keluar, nama)
+
+
+def tangkap_publik(exe, keluar, nama):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
         subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=120000",
-                        "--window-size=1280,900", "--hide-scrollbars", f"--screenshot={keluar / 'publik.png'}",
-                        "http://127.0.0.1:8000/publik.html"], capture_output=True, timeout=180)
-    print("publik", (keluar / "publik.png").stat().st_size)
+                        "--window-size=1280,900", "--hide-scrollbars", f"--screenshot={keluar / (nama + '.png')}",
+                        f"http://127.0.0.1:8000/{nama}.html"], capture_output=True, timeout=180)
+    print(nama, (keluar / f"{nama}.png").stat().st_size)
 
 
 if __name__ == "__main__":

@@ -269,3 +269,25 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
   mahasiswa PT lain tidak ditampilkan.
 - **Pelaksanaan**: tim dengan capaian di bawah batas (awal 50%, bisa diubah 0–100); departemen dari prodi/NIM
   pengusul di tempelan Simbelmawa.
+
+## (m) Data nasional 2020–2026 (tahap 13)
+
+- **Sumber**: 27 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
+  dan SK pemenang PIMNAS 2021–2022, ditambah rekap awarding KSN untuk medali 2025. Daftar dan tautannya ada di
+  `tools/spek_nasional.py` dan di kaki halaman `nasional.html`.
+- **Yang disimpan** (`data/nasional.js`): hanya angka per perguruan tinggi (total, per bidang, dana), kode PT, dan nama PT.
+  Daftar tim (PIMNAS, SK pemenang) dihitung per PT lalu dibuang: tidak ada nama mahasiswa atau judul. Halaman memeriksa
+  berkas dengan `periksaNasional` sebelum menampilkannya.
+- **Kecocokan**: setiap rekap wajib sama dengan Grand Total di PDF-nya; bila tidak, skrip berhenti dengan galat.
+- **Bidang lama**: PKM-M → PM, PKM-PE → RE, PKM-PSH → RSH, PKM-T → PI; PKM-GT dan PKM-GFK (2020–2021) dihitung sebagai GFT
+  dan dicatat di catatan tahun itu.
+- **Dikti dan Vokasi digabung per tahun.** Pendanaan Vokasi 2022 dan 2024 hanya mencantumkan total per PT. Judul itu masuk
+  total PT tetapi tidak masuk total per bidang (ditandai di halaman).
+- **PT tanpa kode** di dokumen lama dicocokkan lewat nama baku dan alias ke kode dari tahun lain. Yang tetap tidak cocok
+  disimpan dengan kunci `NAMA:<nama resmi>`. Potongan nama yang generik ("Universitas", "Negeri") tidak pernah ditebak.
+- **Medali**: "Juara 1/2/3" di SK = Emas/Perak/Perunggu; skor sama dengan Awarding (bagian l). Satu medali emas presentasi
+  2021 tidak dihitung karena nama PT-nya tergabung dengan baris tetangga di PDF (tercatat di catatan 2021).
+- **Belum ada data**: peserta PIMNAS 2021; medali nasional 2020, 2023, 2024 (tautan resmi SK 2024 sudah tidak aktif);
+  dana pendanaan 2026 (PDF tidak mencantumkan).
+- **Acuan**: 2025 = 1.590 judul didanai dari 357 PT, ITS 44 (peringkat 3); insentif ITS 13; PIMNAS ITS 12; medali
+  Unhas 32,4 dan ITS 11,4. Peserta PIMNAS ITS: 33 (2020), 30 (2022), 35 (2023), 44 (2024). Diuji di `tests/nasionalData.test.js`.

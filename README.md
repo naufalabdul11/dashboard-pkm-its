@@ -25,6 +25,7 @@ dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 | **Perbandingan** | Jumlah tim per tahap dari tahun ke tahun, serta per bidang, fakultas, atau departemen. |
 | **Unggah Data** | Seret file (jenisnya dikenali otomatis), kotak tempel Simbelmawa, laporan pembersihan data, dan tombol simpan arsip tahunan. |
 | **Tentang** | Atribusi, privasi, panduan singkat, dan file contoh. |
+| **PKM Nasional dalam Angka** (`nasional.html`) | Halaman publik dari pengumuman resmi 2020–2026 seluruh perguruan tinggi: total nasional, 10 besar berlogo untuk pendanaan, insentif, dan PIMNAS, per bidang, klasemen medali (2021, 2022, 2025), dan profil serta perbandingan PT antar-tahun. Hanya angka per PT. |
 | **PKM ITS dalam Angka** (`publik.html`) | Halaman publik untuk mahasiswa: angka agregat per tahun, per bidang, dan per fakultas, serta tautan Linktree KSN. Diterbitkan pengurus dari halaman Database setelah lolos pemeriksaan privasi. |
 
 Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun bisa disimpan sebagai arsip Excel bertabel
@@ -36,6 +37,7 @@ Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun b
 | ![Pendanaan & PIMNAS](docs/gambar/pendanaan.png) | ![Penghargaan](docs/gambar/penghargaan.png) |
 | ![Perbandingan antar-tahun](docs/gambar/perbandingan.png) | ![Simbelmawa](docs/gambar/simbelmawa.png) |
 | ![Awarding PIMNAS](docs/gambar/awarding.png) | ![PKM ITS dalam Angka](docs/gambar/publik.png) |
+| ![PKM Nasional dalam Angka](docs/gambar/nasional.png) | |
 
 ## Sumber data yang diolah
 
@@ -43,6 +45,9 @@ Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun b
 2. **Excel pengumuman calon akun Simbelmawa** dari panitia Liga, dan **Data HMD** (templat dashboard atau ekspor Google Form).
 3. **PDF Kemdiktisaintek**: pengumuman skema pendanaan, skema insentif, dan peserta PIMNAS. Ditambah PDF Hasil Penilaian dari Simbelmawa.
 4. **Teks tempelan dari Simbelmawa** (salin tabel, lalu tempel). Dashboard tidak melakukan login otomatis atau *scraping*.
+5. **Data nasional** (`data/nasional.js`): angka per perguruan tinggi dari 27 PDF pengumuman resmi 2020–2026, diolah sekali
+   dengan [`tools/olah_nasional.py`](tools/olah_nasional.py) dan dicocokkan dengan Grand Total tiap PDF. Logo PT dan sumbernya
+   tercatat di [`assets/logo-pt/SUMBER.md`](assets/logo-pt/SUMBER.md).
 
 Cara mengambil setiap file dijelaskan di [docs/panduan-pengguna.md](docs/panduan-pengguna.md). Aturan pembersihan dan
 perhitungan, termasuk perbedaannya dengan olahan manual 2025, ada di [docs/aturan-2025.md](docs/aturan-2025.md).
@@ -52,7 +57,9 @@ perhitungan, termasuk perbedaannya dengan olahan manual 2025, ada di [docs/atura
 - Semua pengolahan berjalan di browser pengguna. Halaman dikunci dengan Content Security Policy (`connect-src 'none'`),
   sehingga tidak dapat mengirim data ke server mana pun.
 - Data hanya ada di memori tab dan hilang saat tab ditutup.
-- Repositori ini **tidak berisi data asli**. Semua isi `demo/` adalah data sintetis buatan
+- `data/nasional.js` berisi data publik pengumuman Kemdiktisaintek dalam bentuk angka per perguruan tinggi saja (tanpa
+  nama mahasiswa atau judul) dan diperiksa otomatis sebelum ditampilkan.
+- Repositori ini **tidak berisi data pribadi asli**. Semua isi `demo/` adalah data sintetis buatan
   [`tools/buat_data_sintetis.py`](tools/buat_data_sintetis.py): nama, NRP (urut 9000–9999), dan judul buatan, serta
   "Universitas Contoh" untuk perguruan tinggi lain.
 
