@@ -25,6 +25,9 @@ ITS = "002002"
 SINGKATAN = {"ipb university": "institut pertanian bogor", "telkom university": "universitas telkom", "universitias": "universitas"}
 
 
+# sama dengan POLA_LEMBAGA di js/core/nasional.js (pemeriksa halaman)
+POLA_LEMBAGA = re.compile(r"^((Universitas|Institut|Politeknik|Sekolah Tinggi|S\.T\.|Akademi|AMIK|STIKES|STIE|STMIK|STKIP|STIKI|STISIPOL|Stba|IKIP|IPB)"
+                          r"(?![^\W\d_])[\w .,'`()&/-]{0,140}|[^\W\d_][\w .'-]{1,59} (University|Institute|Polytechnic))$")
 UMUM = {"universitas", "institut", "politeknik", "sekolah", "tinggi", "akademi", "negeri", "teknologi", "islam", "pendidikan",
         "muhammadiyah", "indonesia", "pertanian", "kesehatan", "ilmu", "dan", "sains", "seni", "nasional", "stikes", "stkip"}
 
@@ -60,8 +63,8 @@ class DaftarPT:
         self.alias = collections.defaultdict(set)  # kode -> nama lain yang pernah dipakai
 
     def daftar(self, kode, nama, tahun):
-        if not kode or not nama:
-            return
+        if not kode or not nama or not POLA_LEMBAGA.match(re.sub(r"\s*\(\d{6}\)", "", nama).strip()):
+            return  # nama terpotong (mis. "Negeri Laut") tidak dijadikan nama/alias; angkanya tetap terikat kode PT
         k = kunci_nama(nama)
         if k:
             self.indeks.setdefault(k, kode)

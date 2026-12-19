@@ -36,22 +36,29 @@ DOKUMEN = [
          kolom=["PKM-AI", "PKM-GT", "Jumlah"], url=f"{S}/2021/07/Pengumuman-Peraih-Insentif-PKM-AI-dan-PKM-GT-PTVP-Tahun-2021.pdf"),
     dict(tahun=2022, jenis="pendanaan", jalur="dikti", berkas="2022 Pendanaan Dikti.pdf", cara="rekap", hal=6,
          kolom=["PKMK", "PKMKC", "PKMKI", "PKMPI", "PKMPM", "PKMRE", "PKMRSH", "PKMVGK", "Judul", "Pendanaan"], url=f"{S}/2022/05/Surat-Pengumuman-Pendanaan-PKM-Skema-Pendanaan-Tahun-2022-Diktiristek.pdf"),
-    dict(tahun=2022, jenis="pendanaan", jalur="vokasi", berkas="2022 Pendanaan Vokasi.pdf", cara="rekap", hal=4, x_nama_tetap=205, peka_huruf=True, min_cocok=1,
-         kolom=["Proposal"], url=f"{S}/2022/06/Pengumuman-Pendanaan-PKM-8-Bidang-Dikti-Vokasi-Tahun-2022.pdf"),
+    # rekap per skema per PT (hal. 6–9; kolom "Jumlah Total" dibaca lewat kata "Total"), tanpa kode PT dan tanpa dana
+    dict(tahun=2022, jenis="pendanaan", jalur="vokasi", berkas="2022 Pendanaan Vokasi.pdf", cara="rekap", hal=6, hal_akhir=9,
+         kolom=B8 + ["Total"], url=f"{S}/2022/06/Pengumuman-Pendanaan-PKM-8-Bidang-Dikti-Vokasi-Tahun-2022.pdf"),
     dict(tahun=2022, jenis="insentif", jalur="dikti", berkas="2022 Insentif Dikti.pdf", cara="rekap", hal=3,
          kolom=["PKMAI", "PKMGFT", "Total"], url=f"{S}/2022/08/Surat-Pengumuman-Insentif-Program-Kreativitas-Mahasiswa-PKM-Tahun-2022.pdf"),
     dict(tahun=2022, jenis="insentif", jalur="vokasi", berkas="2022 Insentif Vokasi.pdf", cara="rekap", hal=3,
          kolom=["PKM-AI", "PKM-GFT", "Total"], url=f"{S}/2022/08/Pengumuman-Insentif-PKM-Dikti-Vokasi-Tahun-2022.pdf"),
     dict(tahun=2023, jenis="pendanaan", jalur="dikti", berkas="2023 Pendanaan Dikti.pdf", cara="rekap", hal=7,
          kolom=B8 + ["Judul", "Pendanaan"], url=f"{S}/2023/06/Surat-Pengumuman-Pendanaan-PKM-8-Bidang-2023-Diktiristek.pdf"),
+    # Surat Ditjen Pendidikan Vokasi Nomor 0598/D4/KM.01.00/2023 (5 Mei 2023); berkas resmi tidak lagi tersedia di Simbelmawa,
+    # diunduh dari salinan yang diunggah Politeknik Negeri Sriwijaya
+    dict(tahun=2023, jenis="pendanaan", jalur="vokasi", berkas="2023 Pendanaan Vokasi.pdf", cara="rekap", hal=6, hal_akhir=9, jangkar_kode=True,
+         kolom=B8 + ["Judul", "Pendanaan"],
+         url="https://teknikkomputer.polsri.ac.id/wp-content/uploads/2023/05/0598_Pengumuman-Penerima-Pendanaan-PKM-Vokasi-Skema-Pendanaan-Tahun-2023.pdf"),
     dict(tahun=2023, jenis="insentif", jalur="dikti", berkas="2023 Insentif Dikti.pdf", cara="rekap", hal=3,
          kolom=["AI", "GFT", "Total"], url=f"{S}/2023/08/Pengumuman-PKM-2023-Skema-Insentif-Diktiristek.pdf"),
     dict(tahun=2023, jenis="insentif", jalur="vokasi", berkas="2023 Insentif Vokasi.pdf", cara="rekap", hal=3, jangkar_kode=True, jarak_maks=25,
          kolom=["AI", "GFT"], url=f"{S}/2023/08/1129_Surat-Pengumuman-Penerima-Pendanaan-PKM-Vokasi-Skema-Insentif-Tahun-2023.pdf"),
     dict(tahun=2024, jenis="pendanaan", jalur="dikti", berkas="2024 Pendanaan Dikti.pdf", cara="rekap", hal=7,
          kolom=B8 + ["Judul", "Pendanaan"], url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Diktiristek.pdf"),
-    dict(tahun=2024, jenis="pendanaan", jalur="vokasi", berkas="2024 Pendanaan Vokasi.pdf", cara="rekap", hal=3, x_nama_tetap=225,
-         kolom=["Jumlah", "Total"], tanpa_total_kolom=("Total",), url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Vokasi.pdf"),
+    # rekap per PT dengan rincian bidang dan dana (hal. 5–9), bukan ringkasan jumlah judul (hal. 3–4)
+    dict(tahun=2024, jenis="pendanaan", jalur="vokasi", berkas="2024 Pendanaan Vokasi.pdf", cara="rekap", hal=5, hal_akhir=9, jangkar_kode=True,
+         kolom=B8 + ["Judul", "Pendanaan"], url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Vokasi.pdf"),
     dict(tahun=2024, jenis="insentif", jalur="dikti", berkas="2024 Insentif Dikti.pdf", cara="rekap", hal=3,
          kolom=["AI", "GFT", "Total"], url=f"{S}/2024/06/Pengumuman-PKM-Skema-Insentif-2024.pdf"),
     dict(tahun=2024, jenis="insentif", jalur="vokasi", berkas="2024 Insentif Vokasi.pdf", cara="rekap", hal=3, jangkar_kode=True, jarak_maks=30,
@@ -92,6 +99,6 @@ DOKUMEN += [
 
 # Keterbatasan sumber yang diketahui, ditampilkan di catatan tahun itu
 CATATAN_TAHUN = {
-    2023: ["Pengumuman pendanaan Vokasi 2023 belum terkumpul: angka pendanaan 2023 hanya PT Dikti, "
-           "jadi politeknik bernilai 0 di pendanaan 2023 bukan berarti tidak didanai."],
+    2022: ["Pengumuman pendanaan Vokasi 2022 tidak mencantumkan dana per PT; total dana 2022 hanya PT Dikti."],
+    2023: ["Pendanaan Vokasi 2023 diambil dari salinan resmi surat 0598/D4/KM.01.00/2023 yang diunggah Politeknik Negeri Sriwijaya."],
 }

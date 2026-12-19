@@ -113,6 +113,7 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
         x_kiri = xs[0] - max(10, celah * 0.6)
         mulai = (max(y_kepala + 6, (cari_kepala.y_akhir or 0) + 3)) if p else -1
         jangkar, lain = [], []
+        y_subtotal = []
         tunggu_total = False
         # batas kiri kolom nama diukur dari kata sesudah kode PT di halaman ini (judul kolom sering di tengah kolom)
         x_sesudah_kode = [b["kata"][i + 1][0] for b in baris for i, w in enumerate(b["kata"][:-1])
@@ -150,6 +151,7 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
             if not no and re.search(r"\btotal\b", teks_kecil):
                 if re.search(r"grand\s*total|jumlah\s*total", teks_kecil) and nilai:
                     total = nilai
+                y_subtotal.append(b["y"])
                 continue  # subtotal per pembina/LLDIKTI
             kode = next((w[4] for w in kiri if re.fullmatch(r"\d{6}", w[4])), None)
             batas_nama = x_nama_tetap if x_nama_tetap is not None else (x_nama_hal if x_nama_hal is not None else x_nama)
@@ -169,6 +171,8 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
         for x in lain:
             if not x["nama"] and not x["nilai"] and not x["kode"]:
                 continue
+            if x["nilai"] and not x["nama"] and not x["kode"] and any(abs(x["y"] - ys) <= 12 for ys in y_subtotal):
+                continue  # angka subtotal yang labelnya ("LLDIKTI-VII … Total") terpecah ke baris lain
             if jangkar and (x["y"] >= jangkar[0]["y"] - 12 or not rekaman):
                 tuj = min(jangkar, key=lambda j: abs(j["y"] - x["y"]))
             elif rekaman:

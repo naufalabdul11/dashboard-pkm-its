@@ -1,7 +1,7 @@
 // Rekonsiliasi data/nasional.js (data publik) dengan angka acuan yang sudah diverifikasi dari olahan manual KSN.
 import { test, sama, benar } from './runner.js';
 import { NASIONAL } from '../data/nasional.js';
-import { periksaNasional, totalNasional, ringkasPT, klasemenMedali } from '../js/core/nasional.js';
+import { periksaNasional, totalNasional, ringkasPT, klasemenMedali, perBidang } from '../js/core/nasional.js';
 
 test('data nasional: lolos pemeriksa privasi (hanya angka, kode PT, nama lembaga)', () => {
   const p = periksaNasional(NASIONAL);
@@ -32,6 +32,10 @@ test('data nasional: 2026 pendanaan 1.121 judul; peserta PIMNAS ITS 2020/2022/20
   sama([2020, 2023, 2024, 2026].map((th) => NASIONAL.tahun[th].medali), [null, null, null, null]);
 });
 
-test('data nasional: pendanaan Vokasi 2023 yang belum terkumpul dicatat di catatan tahun itu', () => {
-  benar(NASIONAL.tahun[2023].catatan.some((c) => c.includes('Vokasi')), NASIONAL.tahun[2023].catatan.join(' | '));
+test('data nasional: Vokasi 2022–2024 lengkap per bidang (Grand Total 260/403/401), sumber Vokasi 2023 dicatat', () => {
+  sama(totalNasional(NASIONAL, 2023).pendanaan.judul, 5102 + 403);
+  for (const th of [2022, 2023, 2024]) sama(perBidang(NASIONAL, th, 'pendanaan').tanpaRincian, 0, `tanpa rincian ${th}`);
+  sama(perBidang(NASIONAL, 2024, 'pendanaan').bidang.VGK > 0, true);
+  benar(NASIONAL.tahun[2023].catatan.some((c) => c.includes('0598/D4/KM.01.00/2023')));
+  benar(!totalNasional(NASIONAL, 2022).pendanaan.danaLengkap && totalNasional(NASIONAL, 2024).pendanaan.danaLengkap);
 });

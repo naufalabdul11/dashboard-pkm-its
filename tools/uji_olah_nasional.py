@@ -104,6 +104,22 @@ def _():
         raise AssertionError("kolom PM tanpa Grand Total tidak memicu galat")
 
 
+@tes("rekap: angka subtotal yang labelnya terpecah ke baris lain tidak menempel ke PT tetangga")
+def _():
+    with tempfile.TemporaryDirectory() as tmp:
+        o.FOLDER = Path(tmp)
+        kep = [(30, 100, "No"), (60, 100, "Perguruan"), (110, 100, "Tinggi"), (300, 100, "K"), (340, 100, "PM"), (380, 100, "RE"), (420, 100, "Judul")]
+        isi = kep + [(30, 130, "1"), (60, 130, "Universitas Alfa"), (380, 130, "2"), (420, 130, "2"),
+                     (20, 152, "LLDIKTI-VII"), (380, 160, "2"), (420, 160, "2"), (20, 168, "Total"),
+                     (30, 178, "2"), (60, 178, "Politeknik Beta"), (300, 178, "1"), (420, 178, "1"),
+                     (60, 210, "Grand"), (95, 210, "Total"), (300, 210, "1"), (340, 210, "0"), (380, 210, "2"), (420, 210, "3")]
+        tulis([isi], Path(tmp) / "sub.pdf")
+        hasil = o.olah_rekap({**SPEK, "berkas": "sub.pdf", "hal_akhir": 1}, o.DaftarPT())
+        per = {x["nama"]: x for x in hasil}
+        assert per["Politeknik Beta"]["bidang"] == {"K": 1}, per["Politeknik Beta"]
+        assert per["Universitas Alfa"]["bidang"] == {"RE": 2}, per["Universitas Alfa"]
+
+
 @tes("daftar tim: hitung per PT, judul dan nama ketua tidak disimpan")
 def _():
     with tempfile.TemporaryDirectory() as tmp:
@@ -143,6 +159,8 @@ def _():
     assert reg.cari("Teknologi Nopember") == "002002"
     assert reg.cari("Universitas Gadjah Mada (001001)") == "001001"
     assert reg.cari("Universitas") is None, "potongan yang cocok ke banyak PT tidak boleh ditebak"
+    reg.daftar("002002", "Negeri Laut", 2023)
+    assert "Negeri Laut" not in reg.alias["002002"], "nama terpotong tidak boleh jadi alias"
 
 
 @tes("peringkat medali dari teks SK: angka juara diutamakan, Favorit dikenali")
