@@ -17,7 +17,8 @@ function kartuTotal(N, tahun) {
   const t = totalNasional(N, tahun);
   return el('div', { class: 'kartu-baris' },
     kartu('Judul didanai', t.pendanaan?.judul ?? null, t.pendanaan ? `${fmt(t.pendanaan.pt)} perguruan tinggi` : 'belum ada data'),
-    kartu('Dana pendanaan', t.pendanaan?.dana ? rp(t.pendanaan.dana) : null, t.pendanaan?.dana ? 'total seluruh PT' : 'belum ada data'),
+    kartu('Dana pendanaan', t.pendanaan?.dana ? rp(t.pendanaan.dana) : null,
+      !t.pendanaan?.dana ? 'belum ada data' : t.pendanaan.danaLengkap ? 'total seluruh PT' : 'sebagian: hanya PT yang dananya tercantum di pengumuman'),
     kartu('Judul insentif', t.insentif?.judul ?? null, t.insentif ? `${fmt(t.insentif.pt)} perguruan tinggi` : 'belum ada data'),
     kartu('Peserta PIMNAS', t.pimnas?.judul ?? null, t.pimnas ? `${fmt(t.pimnas.pt)} perguruan tinggi` : 'belum ada data', { kelas: t.pimnas ? 'emas' : '' }));
 }

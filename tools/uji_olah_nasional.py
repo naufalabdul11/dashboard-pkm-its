@@ -57,7 +57,7 @@ def rekap_sintetis(berkas, grand=(5, 4, 3, 12)):
     isi += [(60, y, "Sub Total")] + [(x, y, str(v)) for x, v in zip((300, 340, 380, 420), (3, 3, 2, 8))]  # baris subtotal: diabaikan
     y += 30
     hal2 = list(kepala) + [(30, 130, "3"), (60, 130, "Universitas Hasanuddin")] + [(x, 130, str(v)) for x, v in zip((300, 340, 380, 420), (2, 1, 1, 4))]
-    hal2 += [(60, 160, "Grand"), (95, 160, "Total")] + [(x, 160, str(v)) for x, v in zip((300, 340, 380, 420), grand)]
+    hal2 += [(60, 160, "Grand"), (95, 160, "Total")] + [(x, 160, str(v)) for x, v in zip((300, 340, 380, 420), grand) if v is not None]
     tulis([isi, hal2], berkas)
 
 
@@ -89,6 +89,19 @@ def _():
             assert "salah.pdf" in str(e), str(e)
             return
         raise AssertionError("tidak ada galat")
+
+
+@tes("rekap: kolom yang tidak terbaca di baris Grand Total → GagalCocok (tidak dilewati diam-diam)")
+def _():
+    with tempfile.TemporaryDirectory() as tmp:
+        o.FOLDER = Path(tmp)
+        rekap_sintetis(Path(tmp) / "bolong.pdf", grand=(5, None, 3, 12))
+        try:
+            o.olah_rekap({**SPEK, "berkas": "bolong.pdf"}, o.DaftarPT())
+        except o.GagalCocok as e:
+            assert "PM" in str(e), str(e)
+            return
+        raise AssertionError("kolom PM tanpa Grand Total tidak memicu galat")
 
 
 @tes("daftar tim: hitung per PT, judul dan nama ketua tidak disimpan")

@@ -38,8 +38,8 @@ test('nasional: 10 besar urut turun, seri berbagi peringkat, nama PT tanpa kode 
 
 test('nasional: total nasional dan per bidang; Vokasi tanpa rincian dipisah, bukan dihitung diam-diam', () => {
   const t = totalNasional(N(), 2025);
-  sama(t.pendanaan, { judul: 29, pt: 5, dana: 2200 });
-  sama(t.pimnas, { judul: 5, pt: 2, dana: null });
+  sama(t.pendanaan, { judul: 29, pt: 5, dana: 2200, danaLengkap: false }, 'Akademi Epsilon tanpa dana -> dana sebagian');
+  sama(t.pimnas, { judul: 5, pt: 2, dana: null, danaLengkap: false });
   sama(totalNasional(N(), 2023).pimnas, null);
   sama(perBidang(N(), 2025, 'pendanaan'), { bidang: { RE: 14, K: 4, PM: 2 }, tanpaRincian: 9 });
 });
@@ -88,6 +88,8 @@ test('halaman nasional: pemilih tahun, "belum ada data" untuk PIMNAS/medali yang
   const tombol = [...d.querySelectorAll('.pilih-tahun button')];
   sama(tombol.map((b) => b.textContent), ['2025', '2023']);
   benar(d.querySelector('#nas-medali')?.textContent.includes('rekap awarding KSN'));
+  const dana = [...d.querySelectorAll('.kartu')].find((k) => k.textContent.includes('Dana pendanaan'));
+  benar(dana?.textContent.includes('sebagian'), `dana sebagian diberi label: ${dana?.textContent}`);
   tombol[1].click();
   benar(d.querySelector('#nas-pimnas')?.textContent.includes('belum ada data'));
   benar(d.querySelector('#nas-medali')?.textContent.includes('belum ada data'));

@@ -15,7 +15,7 @@ import openpyxl
 
 AKAR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(AKAR / "tools"))
-from spek_nasional import DOKUMEN, PETA  # noqa: E402
+from spek_nasional import CATATAN_TAHUN, DOKUMEN, PETA  # noqa: E402
 from tabel_pdf import baca_daftar, baca_rekap  # noqa: E402
 
 CFG = json.loads((AKAR / "local" / "config.json").read_text(encoding="utf-8")) if (AKAR / "local" / "config.json").exists() else {}
@@ -103,6 +103,14 @@ def olah_rekap(s, reg):
     if not s.get("tanpa_grand"):
         if total is None:
             raise GagalCocok(f"{s['berkas']}: baris Grand Total tidak ditemukan")
+        hilang = [k for k in s["kolom"] if total.get(k) is None and k not in s.get("tanpa_total_kolom", ())]
+        if hilang:
+            raise GagalCocok(f"{s['berkas']}: kolom {hilang} tidak terbaca di baris Grand Total")
+        bebas = [k for k in s.get("tanpa_total_kolom", ()) if k != "Total"]
+        if bebas and "Total" in s["kolom"]:  # kolom tanpa Grand Total sendiri: per baris wajib berjumlah = kolom Total
+            salah = [x["nama"] for x in r if sum(x["nilai"].get(k, 0) for k in bebas) != x["nilai"].get("Total", 0)]
+            if salah:
+                raise GagalCocok(f"{s['berkas']}: jumlah {bebas} ≠ Total pada {len(salah)} baris, mis. {salah[:2]}")
         jum = {k: sum(x["nilai"].get(k, 0) for x in r) for k in s["kolom"]}
         beda = {k: (jum[k], total[k]) for k in s["kolom"] if total.get(k) is not None and jum[k] != total[k]}
         if beda:
@@ -260,7 +268,7 @@ def main():
         m = medali.get(th)
         t["medali"] = {k: {**{pen: dict(v[pen]) for pen in ("presentasi", "poster")}, "skor": skor_medali(v)} for k, v in m.items()} if m else None
         t["sumberMedali"] = next((s["sumber_label"] for s in DOKUMEN if s["tahun"] == th and s["jenis"] == "medali"), None)
-        t["catatan"] = sorted(set(catatan.get(th, [])) | CATATAN_GLOBAL.get(th, set()))
+        t["catatan"] = sorted(set(catatan.get(th, [])) | CATATAN_GLOBAL.get(th, set()) | set(CATATAN_TAHUN.get(th, [])))
         tahun[str(th)] = t
     keluar = {"versi": 1, "dibuat": date.today().isoformat(), "pt": nama_pt, "tahun": tahun,
               "sumber": sorted(sumber, key=lambda x: (x["tahun"], x["jenis"], x["jalur"]))}

@@ -31,3 +31,7 @@ test('data nasional: 2026 pendanaan 1.121 judul; peserta PIMNAS ITS 2020/2022/20
   sama(NASIONAL.tahun[2021].pimnas, null);
   sama([2020, 2023, 2024, 2026].map((th) => NASIONAL.tahun[th].medali), [null, null, null, null]);
 });
+
+test('data nasional: pendanaan Vokasi 2023 yang belum terkumpul dicatat di catatan tahun itu', () => {
+  benar(NASIONAL.tahun[2023].catatan.some((c) => c.includes('Vokasi')), NASIONAL.tahun[2023].catatan.join(' | '));
+});

@@ -51,11 +51,11 @@ DOKUMEN = [
     dict(tahun=2024, jenis="pendanaan", jalur="dikti", berkas="2024 Pendanaan Dikti.pdf", cara="rekap", hal=7,
          kolom=B8 + ["Judul", "Pendanaan"], url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Diktiristek.pdf"),
     dict(tahun=2024, jenis="pendanaan", jalur="vokasi", berkas="2024 Pendanaan Vokasi.pdf", cara="rekap", hal=3, x_nama_tetap=225,
-         kolom=["Jumlah", "Total"], url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Vokasi.pdf"),
+         kolom=["Jumlah", "Total"], tanpa_total_kolom=("Total",), url=f"{S}/2024/04/Pendanaan-PKM-2024-Skema-Pendanaan-Vokasi.pdf"),
     dict(tahun=2024, jenis="insentif", jalur="dikti", berkas="2024 Insentif Dikti.pdf", cara="rekap", hal=3,
          kolom=["AI", "GFT", "Total"], url=f"{S}/2024/06/Pengumuman-PKM-Skema-Insentif-2024.pdf"),
     dict(tahun=2024, jenis="insentif", jalur="vokasi", berkas="2024 Insentif Vokasi.pdf", cara="rekap", hal=3, jangkar_kode=True, jarak_maks=30,
-         kolom=["PKM-AI", "PKM-GFT", "Total"], url=f"{S}/2024/06/1123_Pengumuman-Pendanaan-PKM-Vokasi-Skema-Insentif-2024.pdf"),
+         kolom=["PKM-AI", "PKM-GFT", "Total"], tanpa_total_kolom=("PKM-AI", "PKM-GFT"), url=f"{S}/2024/06/1123_Pengumuman-Pendanaan-PKM-Vokasi-Skema-Insentif-2024.pdf"),
     dict(tahun=2026, jenis="pendanaan", jalur="gabung", berkas="2026 Pendanaan.pdf", cara="rekap", hal=7,
          kolom=B8 + ["Judul"], url=f"{S}/2026/05/PKM-2026-Pendanaan-Publish-Simbelmawa.pdf"),
     dict(tahun=2026, jenis="insentif", jalur="gabung", berkas="2026 Insentif.pdf", cara="rekap", hal=5,
@@ -89,3 +89,9 @@ DOKUMEN += [
     dict(tahun=2025, jenis="medali", jalur="gabung", berkas="@awarding pimnas 38.xlsx", cara="awarding", sumber_label="rekap awarding KSN",
          url="(rekap internal KSN saat penganugerahan PIMNAS 38)"),
 ]
+
+# Keterbatasan sumber yang diketahui, ditampilkan di catatan tahun itu
+CATATAN_TAHUN = {
+    2023: ["Pengumuman pendanaan Vokasi 2023 belum terkumpul: angka pendanaan 2023 hanya PT Dikti, "
+           "jadi politeknik bernilai 0 di pendanaan 2023 bukan berarti tidak didanai."],
+}

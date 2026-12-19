@@ -45,7 +45,8 @@ export function totalNasional(N, tahun) {
     if (!d) return [j, null];
     const v = Object.values(d);
     const dana = v.some((x) => angka(x.dana)) ? v.reduce((s, x) => s + (x.dana || 0), 0) : null;
-    return [j, { judul: v.reduce((s, x) => s + x.total, 0), pt: v.length, dana }];
+    // danaLengkap: semua PT mencantumkan dana (Vokasi 2022/2024 hanya total judul, tanpa dana)
+    return [j, { judul: v.reduce((s, x) => s + x.total, 0), pt: v.length, dana, danaLengkap: dana !== null && v.every((x) => angka(x.dana)) }];
   }));
 }
 

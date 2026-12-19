@@ -45,7 +45,7 @@ Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun b
 2. **Excel pengumuman calon akun Simbelmawa** dari panitia Liga, dan **Data HMD** (templat dashboard atau ekspor Google Form).
 3. **PDF Kemdiktisaintek**: pengumuman skema pendanaan, skema insentif, dan peserta PIMNAS. Ditambah PDF Hasil Penilaian dari Simbelmawa.
 4. **Teks tempelan dari Simbelmawa** (salin tabel, lalu tempel). Dashboard tidak melakukan login otomatis atau *scraping*.
-5. **Data nasional** (`data/nasional.js`): angka per perguruan tinggi dari 27 PDF pengumuman resmi 2020–2026, diolah sekali
+5. **Data nasional** (`data/nasional.js`): angka per perguruan tinggi dari 28 PDF pengumuman resmi 2020–2026, diolah sekali
    dengan [`tools/olah_nasional.py`](tools/olah_nasional.py) dan dicocokkan dengan Grand Total tiap PDF. Logo PT dan sumbernya
    tercatat di [`assets/logo-pt/SUMBER.md`](assets/logo-pt/SUMBER.md).
 
