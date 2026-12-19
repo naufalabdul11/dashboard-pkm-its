@@ -1,7 +1,7 @@
-"""Unduh logo perguruan tinggi papan atas dari Wikipedia/Wikimedia (sekali jalan), lalu bundel ke assets/logo-pt/.
+"""Unduh logo perguruan tinggi papan atas (sekali jalan), lalu bundel ke assets/logo-pt/.
 
-Daftar PT (data publik pengumuman Kemdiktisaintek): 30 besar skema pendanaan, 20 besar skema insentif, dan semua PT
-peraih medali di rekap awarding PIMNAS. Dibaca dari berkas lokal di local/config.json; hanya nama dan kode PT.
+Daftar PT dari data/nasional.js (data publik pengumuman Kemdiktisaintek): 40 besar gabungan 2020–2026 ditambah PT di grafik 2025.
+Sumber berurutan: gambar halaman Wikipedia → logo Wikidata (P154, berkas Commons) → situs resmi kampus (<img> logo / apple-touch-icon).
 
 Pakai:  python -I tools/unduh_logo_pt.py
 Hasil:  assets/logo-pt/<kodePT>.png (64x64), assets/logo-pt/SUMBER.md, js/data/logoPt.js
@@ -16,19 +16,40 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-import openpyxl
 from PIL import Image
 
 AKAR = Path(__file__).resolve().parent.parent
 KELUAR = AKAR / "assets" / "logo-pt"
 UA = {"User-Agent": "DashboardPKM-logo/1.0 (skrip bangun situs statis; sekali jalan)"}
-CFG = json.loads((AKAR / "local" / "config.json").read_text(encoding="utf-8"))
 SINGKAT = {"Institut Pertanian Bogor": "IPB University"}
 # gambar utama halaman Wikipedia yang ternyata foto kampus, bukan logo (diperiksa manual): pakai lencana inisial
 TOLAK = {"001010", "001012", "001032", "001059"}
 # lisensi tidak tercantum di halaman berkas (kemungkinan unggahan lokal tidak bebas): tidak dibundel di repo publik
 TOLAK_LISENSI = {"001008", "121015", "061026"}
-TANPA_UNDUH = "--tanpa-unduh" in sys.argv  # bangun ulang SUMBER.md dan logoPt.js dari cache saja
+# hasil pemeriksaan visual lembar kontak: kode -> alasan (dilewati, memakai lencana inisial)
+TOLAK_MANUAL = {
+    "001018": "gambar situs berupa foto kampus", "041062": "gambar situs berupa foto kampus",
+    "001027": "gambar situs bukan logo", "005020": "logo situs tidak terbaca pada ukuran kecil",
+    "051007": "logo situs milik Kementerian Kesehatan, bukan PT", "061026": "gambar situs lencana akreditasi, bukan logo",
+    "121015": "logo situs milik PT lain", "005012": "gambar situs lencana BLU, bukan logo",
+}
+# situs resmi bila Wikidata tidak mencantumkan P856
+SITUS = {"001001": "https://ugm.ac.id/", "001002": "https://www.ui.ac.id/", "002003": "https://www.ipb.ac.id/"}
+# logo yang dipilih manual setelah pemeriksaan visual: kode -> (url, keterangan sumber | lisensi)
+URL_LOGO = {
+    "001023": ("https://upload.wikimedia.org/wikipedia/commons/6/69/Logo-UNSOED.png",
+               "[File:Logo-UNSOED.png](https://commons.wikimedia.org/wiki/File:Logo-UNSOED.png) | CC BY-SA 4.0"),
+    "001001": ("https://ugm.ac.id/wp-content/themes/ugm-theme-2022/assets/images/ugm_blue.png",
+               "situs resmi [ugm.ac.id](https://ugm.ac.id/) | logo resmi kampus (merek milik kampus)"),
+    "002002": ("https://www.its.ac.id/wp-content/uploads/2026/01/LOGO-ITS.png",
+               "situs resmi [www.its.ac.id](https://www.its.ac.id/) | logo resmi kampus (merek milik kampus)"),
+    "001002": ("https://upload.wikimedia.org/wikipedia/id/thumb/0/0f/Makara_of_Universitas_Indonesia.svg/330px-Makara_of_Universitas_Indonesia.svg.png",
+               "[Berkas:Makara of Universitas Indonesia.svg](https://id.wikipedia.org/wiki/Berkas:Makara_of_Universitas_Indonesia.svg) | DU-PemerintahIndonesia"),
+    "001027": ("https://uns.ac.id/id/wp-content/uploads/2023/06/cropped-logo-uns-biru-1-300x300.png",
+               "situs resmi [uns.ac.id](https://uns.ac.id/id/) | logo resmi kampus (merek milik kampus)"),
+}
+TANPA_UNDUH = "--tanpa-unduh" in sys.argv
+MANUAL = AKAR / "local" / "logo-pt"  # folder logo manual (gitignored)  # bangun ulang SUMBER.md dan logoPt.js dari cache saja
 
 
 def norm(s):
@@ -40,29 +61,48 @@ def kode6(v):
     return t.zfill(6) if t else ""
 
 
-def daftar_pt():
-    fase2 = Path(CFG["folder_asli"]) / "2. Fase 2 (Pendanaan)"
-    R = list(openpyxl.load_workbook(fase2 / "Rekap Pendanaan.xlsx", read_only=True, data_only=True)["1. Rekap Semua Dikti"].iter_rows(values_only=True))
-    h = [norm(c) for c in R[0]]
-    dana = [(kode6(r[h.index("Kode PT")]), norm(r[h.index("Perguruan Tinggi")]), r[h.index("Judul")] or 0) for r in R[1:] if r and isinstance(r[0], (int, float))]
-    R2 = list(openpyxl.load_workbook(fase2 / "Rekap Insentif.xlsx", read_only=True, data_only=True)["Sheet1"].iter_rows(values_only=True))
-    ins = [(kode6(r[1]), norm(r[2]), r[5] or 0) for r in R2[3:] if r and isinstance(r[0], (int, float))]
-    nama_ke_kode = {n.lower(): k for k, n, _ in dana + ins}
-    pilih = {}
-    for k, n, _ in sorted(dana, key=lambda x: -x[2])[:30] + sorted(ins, key=lambda x: -x[2])[:20]:
-        pilih[k] = n
-    aw = CFG["berkas_asli"].get("awarding38")
-    if aw:
-        ws = openpyxl.load_workbook(aw, data_only=True)["Awarding"]
-        for r in ws.iter_rows(min_row=2, values_only=True):
-            for v in r[3:6]:
-                n = norm(v)
-                if n and n.lower() in nama_ke_kode:
-                    pilih[nama_ke_kode[n.lower()]] = n
-    return pilih, nama_ke_kode
+def baca_nasional():
+    t = (AKAR / "data" / "nasional.js").read_text(encoding="utf-8")
+    return json.loads(t[t.index("= ") + 2:t.rindex(";")])
+
+
+def daftar_pt(n_teratas=40):
+    """40 besar gabungan 2020–2026 (pendanaan + insentif + 3×PIMNAS + 5×skor medali), ditambah PT yang tampil di grafik 2025
+    (30 besar pendanaan, 20 besar insentif, semua peraih medali)."""
+    d = baca_nasional()
+    nama = {k: v["nama"] for k, v in d["pt"].items()}
+    skor = {}
+    for th in d["tahun"].values():
+        for j, w in (("pendanaan", 1), ("insentif", 1), ("pimnas", 3)):
+            for k, v in (th.get(j) or {}).items():
+                if k in nama:
+                    skor[k] = skor.get(k, 0) + w * v["total"]
+        for k, v in (th.get("medali") or {}).items():
+            if k in nama:
+                skor[k] = skor.get(k, 0) + 5 * v["skor"]
+    pilih = {k: nama[k] for k in sorted(skor, key=lambda k: -skor[k])[:n_teratas]}
+    t25 = d["tahun"].get("2025", {})
+    for j, n in (("pendanaan", 30), ("insentif", 20)):
+        for k in sorted(t25.get(j) or {}, key=lambda k: -t25[j][k]["total"])[:n]:
+            if k in nama:
+                pilih[k] = nama[k]
+    for k in (t25.get("medali") or {}):
+        if k in nama:
+            pilih[k] = nama[k]
+    nama_ke_kode = {}
+    for k, v in d["pt"].items():
+        for n in [v["nama"], *v.get("alias", [])]:
+            nama_ke_kode[norm(n)] = k
+    return pilih, nama_ke_kode, sorted(skor, key=lambda k: -skor[k])[:n_teratas]
 
 
 def ambil(url):
+    if url.startswith("file:"):
+        return Path(urllib.request.url2pathname(urllib.parse.urlparse(url).path)).read_bytes()
+    return ambil_web(url)
+
+
+def ambil_web(url):
     """GET dengan sopan: jeda 2 detik, dan bila ditolak 429 tunggu sesuai Retry-After (maks. 5 kali)."""
     for coba in range(5):
         time.sleep(2)
@@ -96,6 +136,53 @@ def cari_logo(nama):
     return None
 
 
+def wikidata(nama):
+    """Item Wikidata dari halaman Wikipedia PT: logo (P154) dan situs resmi (P856)."""
+    for wiki in ("id", "en"):
+        for judul in (SINGKAT.get(nama, nama), nama):
+            d = api(wiki, action="query", titles=judul, redirects=1, prop="pageprops", ppprop="wikibase_item")
+            p = (d.get("query", {}).get("pages") or [{}])[0]
+            q = (p.get("pageprops") or {}).get("wikibase_item")
+            if not q:
+                continue
+            e = json.loads(ambil(f"https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids={q}"))["entities"][q]["claims"]
+            nilai = lambda pid: [c["mainsnak"].get("datavalue", {}).get("value") for c in e.get(pid, []) if c["mainsnak"].get("datavalue")]
+            return {"logo": nilai("P154"), "situs": nilai("P856"), "q": q}
+    return {"logo": [], "situs": [], "q": None}
+
+
+def logo_commons(berkas):
+    """URL PNG (render Wikimedia) dan lisensi untuk berkas Commons."""
+    d = json.loads(ambil("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(
+        {"action": "query", "format": "json", "formatversion": 2, "titles": f"File:{berkas}", "prop": "imageinfo",
+         "iiprop": "url|extmetadata", "iiurlwidth": 256})))
+    info = ((d.get("query", {}).get("pages") or [{}])[0].get("imageinfo") or [{}])[0]
+    lis = norm(re.sub("<[^>]+>", "", (info.get("extmetadata", {}).get("LicenseShortName", {}) or {}).get("value", "")))
+    return {"url": info.get("thumburl") or info.get("url"), "halaman": info.get("descriptionurl", ""), "lisensi": lis or "tidak tercantum", "judul": f"File:{berkas}"}
+
+
+POLA_LOGO = re.compile(r"""<(?:img|link)\b[^>]*>""", re.I)
+
+
+def logo_situs(situs):
+    """Logo dari situs resmi kampus: <img> ber-'logo' (src/class/alt/id) di halaman utama, lalu apple-touch-icon. SVG dilewati."""
+    html = ambil(situs).decode("utf-8", "ignore")
+    calon = []
+    for tag in POLA_LOGO.findall(html):
+        src = re.search(r"""(?:src|href)\s*=\s*["']([^"']+)""", tag, re.I)
+        if not src:
+            continue
+        u = urllib.parse.urljoin(situs, src.group(1).strip())
+        if u.lower().split("?")[0].endswith(".svg") or u.startswith("data:"):
+            continue
+        t = tag.lower()
+        if t.startswith("<img") and "logo" in t:
+            calon.append((0, u))
+        elif t.startswith("<link") and "apple-touch-icon" in t:
+            calon.append((1, u))
+    return [u for _, u in sorted(calon)]
+
+
 def unduh_png(url, tujuan):
     data = ambil(url)
     if url.lower().endswith(".svg"):
@@ -110,38 +197,88 @@ def unduh_png(url, tujuan):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     KELUAR.mkdir(parents=True, exist_ok=True)
-    pilih, nama_ke_kode = daftar_pt()
+    pilih, nama_ke_kode, teratas = daftar_pt()
     print(f"{len(pilih)} PT dicari")
     berhasil, gagal, sumber = {}, [], []
     cache_f = KELUAR / "indeks.json"
     cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
     for kode, nama in sorted(pilih.items(), key=lambda x: x[1]):
-        if kode in TOLAK or kode in TOLAK_LISENSI:
-            (KELUAR / f"{kode}.png").unlink(missing_ok=True)
-            gagal.append((nama, "gambar halaman bukan logo" if kode in TOLAK else "lisensi tidak tercantum di halaman berkas"))
+        manual = MANUAL / f"{kode}.png"
+        if manual.exists():  # logo yang disimpan pengurus sendiri dari situs resmi kampus (local/logo-pt/<kode>.png, tidak masuk repo)
+            unduh_png(manual.resolve().as_uri(), KELUAR / f"{kode}.png")
+            berhasil[kode] = nama
+            sumber.append(f"| {nama} | `{kode}.png` | disimpan manual dari situs resmi kampus | logo resmi kampus (merek milik kampus) |")
             continue
-        if kode in cache and (KELUAR / f"{kode}.png").exists():  # sudah terunduh: lanjutkan dari jalan sebelumnya
+        if kode in URL_LOGO and cache.get(f"url:{kode}") != URL_LOGO[kode][0]:  # logo pilihan manual (diunduh juga dengan --tanpa-unduh)
+            url, asal = URL_LOGO[kode]
+            try:
+                unduh_png(url, KELUAR / f"{kode}.png")
+                berhasil[kode] = nama
+                sumber.append(f"| {nama} | `{kode}.png` | {asal} |")
+                cache[kode] = sumber[-1]
+                cache[f"url:{kode}"] = url
+                cache_f.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+                continue
+            except Exception as e:  # noqa: BLE001
+                print("  manual gagal:", nama, str(e)[:60])
+        if kode in cache and (KELUAR / f"{kode}.png").exists() and (kode not in TOLAK_MANUAL or kode in URL_LOGO):  # sudah terunduh: lanjutkan dari jalan sebelumnya
             berhasil[kode] = nama
             sumber.append(cache[kode])
             continue
-        if TANPA_UNDUH:
-            gagal.append((nama, "logo tidak ditemukan di Wikipedia"))
+        if kode in TOLAK_MANUAL and kode not in URL_LOGO:
+            (KELUAR / f"{kode}.png").unlink(missing_ok=True)
+            gagal.append((nama, TOLAK_MANUAL[kode]))
             continue
-        try:
-            info = cari_logo(nama)
-            if not info:
-                gagal.append((nama, "tidak ada gambar halaman")); continue
-            url = info["url"]
-            if url.lower().endswith(".svg"):  # pakai versi PNG yang dirender Wikimedia
-                b = url.rsplit("/", 1)[1]
-                url = url.replace("/commons/", "/commons/thumb/").replace(f"/{info['wiki']}/", f"/{info['wiki']}/thumb/") + f"/256px-{b}.png"
-            unduh_png(url, KELUAR / f"{kode}.png")
-            berhasil[kode] = nama
-            sumber.append(f"| {nama} | `{kode}.png` | [{info['judul']}]({info['halaman']}) | {info['lisensi']} |")
-            cache[kode] = sumber[-1]
-            cache_f.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-        except Exception as e:  # noqa: BLE001
-            gagal.append((nama, str(e)[:80]))
+        if TANPA_UNDUH:
+            gagal.append((nama, "tidak ada logo dari Wikipedia/Wikidata, dan situs resmi menolak atau tidak memuat logo"))
+            continue
+        alasan, wd = [], {}
+        for cara in ("wikipedia", "wikidata", "situs"):
+            try:
+                if cara == "wikipedia":
+                    if kode in TOLAK or kode in TOLAK_LISENSI:
+                        continue  # gambar halaman Wikipedia bukan logo / lisensi tidak jelas
+                    info = cari_logo(nama)
+                    if not info:
+                        alasan.append("wikipedia: tidak ada gambar"); continue
+                    url = info["url"]
+                    if url.lower().endswith(".svg"):  # pakai versi PNG yang dirender Wikimedia
+                        b = url.rsplit("/", 1)[1]
+                        url = url.replace("/commons/", "/commons/thumb/").replace(f"/{info['wiki']}/", f"/{info['wiki']}/thumb/") + f"/256px-{b}.png"
+                    asal = f"[{info['judul']}]({info['halaman']}) | {info['lisensi']}"
+                    urls = [url]
+                elif cara == "wikidata":
+                    wd = wikidata(nama)
+                    kandidat = [logo_commons(b) for b in wd["logo"][:1]]
+                    urls = [k["url"] for k in kandidat if k["url"]]
+                    if not urls:
+                        alasan.append("wikidata: tanpa P154"); continue
+                    asal = f"[{kandidat[0]['judul']}]({kandidat[0]['halaman']}) (Wikidata {wd['q']}) | {kandidat[0]['lisensi']}"
+                else:
+                    situs = SITUS.get(kode) or (wd.get("situs") or [None])[0]
+                    if not situs:
+                        alasan.append("situs resmi tidak diketahui"); continue
+                    urls = logo_situs(situs)[:3]
+                    if not urls:
+                        alasan.append(f"{situs}: tidak ada <img> logo"); continue
+                    asal = f"situs resmi [{urllib.parse.urlparse(situs).netloc}]({situs}) | logo resmi kampus (merek milik kampus)"
+                for u in urls:
+                    try:
+                        unduh_png(u, KELUAR / f"{kode}.png")
+                        break
+                    except Exception as e:  # noqa: BLE001
+                        alasan.append(f"{cara}: {str(e)[:40]}")
+                else:
+                    continue
+                berhasil[kode] = nama
+                sumber.append(f"| {nama} | `{kode}.png` | {asal} |")
+                cache[kode] = sumber[-1]
+                cache_f.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+                break
+            except Exception as e:  # noqa: BLE001
+                alasan.append(f"{cara}: {str(e)[:60]}")
+        else:
+            gagal.append((nama, "; ".join(alasan)))
     (KELUAR / "SUMBER.md").write_text(
         "# Sumber logo perguruan tinggi\n\nDiunduh dari Wikipedia/Wikimedia Commons dengan `tools/unduh_logo_pt.py`, diubah ke PNG 64×64.\n"
         "Logo adalah merek milik perguruan tinggi masing-masing dan dipakai hanya untuk menandai perguruan tinggi di grafik.\n"
@@ -154,9 +291,28 @@ def main():
         "// DIBUAT OTOMATIS oleh tools/unduh_logo_pt.py. Kode PT -> berkas logo, dan nama PT (huruf kecil) -> kode PT.\n"
         f"export const LOGO_PT = {json.dumps({k: f'assets/logo-pt/{k}.png' for k in sorted(berhasil)}, ensure_ascii=False, indent=0)};\n"
         f"export const NAMA_KE_KODE = {json.dumps(dict(sorted(alias.items())), ensure_ascii=False, indent=0)};\n", encoding="utf-8", newline="\n")
-    print(f"berhasil {len(berhasil)}, gagal {len(gagal)}")
+    print(f"berhasil {len(berhasil)}, gagal {len(gagal)}; 40 teratas berlogo: {sum(k in berhasil for k in teratas)}/{len(teratas)}")
+    lembar_kontak(sorted(berhasil), pilih)
     for n, a in gagal:
         print("  gagal:", n, "-", a)
+
+
+def lembar_kontak(kode, nama):
+    """Lembar kontak untuk pemeriksaan visual (di luar repo: folder .superpowers/)."""
+    from PIL import ImageDraw
+    kol = 8
+    im = Image.new("RGB", (kol * 150, ((len(kode) + kol - 1) // kol) * 110), "white")
+    dr = ImageDraw.Draw(im)
+    for i, k in enumerate(kode):
+        x, y = (i % kol) * 150, (i // kol) * 110
+        lg = Image.open(KELUAR / f"{k}.png").convert("RGBA")
+        im.paste(lg, (x + 43, y + 6), lg)
+        dr.text((x + 4, y + 74), k, fill="black")
+        dr.text((x + 4, y + 88), nama.get(k, "")[:24], fill="black")
+    tujuan = AKAR / ".superpowers" / "logo-kontak.png"
+    tujuan.parent.mkdir(exist_ok=True)
+    im.save(tujuan)
+    print("lembar kontak:", tujuan)
 
 
 if __name__ == "__main__":
