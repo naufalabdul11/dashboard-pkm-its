@@ -17,16 +17,16 @@
   const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
   const hasil = [];
   for (const lebar of LEBAR) {
-    for (const rute of [...RUTE, 'publik']) {
+    for (const rute of [...RUTE, 'publik', 'nasional']) {
       const f = document.createElement('iframe');
       f.width = lebar;
-      f.src = rute === 'publik' ? '../publik.html' : `../?contoh=1#${rute}`;
+      f.src = rute === 'publik' || rute === 'nasional' ? `../${rute}.html` : `../?contoh=1#${rute}`;
       document.getElementById('bingkai').replaceChildren(f);
       let ok = false; let pesan = 'halaman tidak selesai dimuat';
       for (let i = 0; i < 400; i++) { // maks. 40 detik per halaman (data contoh memuat PDF dan database)
         await tunggu(100);
         const d = f.contentDocument;
-        if (rute === 'publik' ? d?.querySelector('#publik .pilih-tahun, #publik .linktree') : d?.querySelector('#isi .judul-halaman') && d.querySelector('#spanduk-contoh:not([hidden])')) {
+        if (rute === 'publik' || rute === 'nasional' ? d?.querySelector(`#${rute} .pilih-tahun, #publik .linktree`) : d?.querySelector('#isi .judul-halaman') && d.querySelector('#spanduk-contoh:not([hidden])')) {
           await tunggu(1500);
           const lebarDok = d.documentElement.scrollWidth;
           const lebarLayar = d.documentElement.clientWidth; // tanpa bilah gulir
