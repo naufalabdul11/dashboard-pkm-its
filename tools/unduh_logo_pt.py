@@ -41,8 +41,8 @@ URL_LOGO = {
                "[File:Logo-UNSOED.png](https://commons.wikimedia.org/wiki/File:Logo-UNSOED.png) | CC BY-SA 4.0"),
     "001001": ("https://ugm.ac.id/wp-content/themes/ugm-theme-2022/assets/images/ugm_blue.png",
                "situs resmi [ugm.ac.id](https://ugm.ac.id/) | logo resmi kampus (merek milik kampus)"),
-    "002002": ("https://www.its.ac.id/wp-content/uploads/2026/01/LOGO-ITS.png",
-               "situs resmi [www.its.ac.id](https://www.its.ac.id/) | logo resmi kampus (merek milik kampus)"),
+    "002002": ("https://www.its.ac.id/wp-content/uploads/2026/01/LOGO-ITS.png#lambang",
+               "situs resmi [www.its.ac.id](https://www.its.ac.id/) | logo resmi kampus (merek milik kampus)", (0, 0, 120, 167)),
     "001002": ("https://upload.wikimedia.org/wikipedia/id/thumb/0/0f/Makara_of_Universitas_Indonesia.svg/330px-Makara_of_Universitas_Indonesia.svg.png",
                "[Berkas:Makara of Universitas Indonesia.svg](https://id.wikipedia.org/wiki/Berkas:Makara_of_Universitas_Indonesia.svg) | DU-PemerintahIndonesia"),
     "001027": ("https://uns.ac.id/id/wp-content/uploads/2023/06/cropped-logo-uns-biru-1-300x300.png",
@@ -183,11 +183,13 @@ def logo_situs(situs):
     return [u for _, u in sorted(calon)]
 
 
-def unduh_png(url, tujuan):
+def unduh_png(url, tujuan, potong=None):
     data = ambil(url)
     if url.lower().endswith(".svg"):
         raise ValueError("SVG (tidak diubah)")
     im = Image.open(io.BytesIO(data)).convert("RGBA")
+    if potong:  # (kiri, atas, kanan, bawah) dalam piksel: ambil lambang saja dari logo lebar
+        im = im.crop(potong)
     im.thumbnail((64, 64), Image.LANCZOS)
     kanvas = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     kanvas.paste(im, ((64 - im.width) // 2, (64 - im.height) // 2), im)
@@ -210,9 +212,9 @@ def main():
             sumber.append(f"| {nama} | `{kode}.png` | disimpan manual dari situs resmi kampus | logo resmi kampus (merek milik kampus) |")
             continue
         if kode in URL_LOGO and cache.get(f"url:{kode}") != URL_LOGO[kode][0]:  # logo pilihan manual (diunduh juga dengan --tanpa-unduh)
-            url, asal = URL_LOGO[kode]
+            url, asal, *potong = URL_LOGO[kode]
             try:
-                unduh_png(url, KELUAR / f"{kode}.png")
+                unduh_png(url, KELUAR / f"{kode}.png", potong[0] if potong else None)
                 berhasil[kode] = nama
                 sumber.append(f"| {nama} | `{kode}.png` | {asal} |")
                 cache[kode] = sumber[-1]

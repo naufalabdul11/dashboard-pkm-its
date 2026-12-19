@@ -5,6 +5,8 @@ import { rekapTahunan, rekapPer, rekapMedali, TAHAP, LABEL_TAHAP } from '../core
 import { pesertaDariState } from '../core/awarding.js';
 import { BIDANG } from '../core/bidang.js';
 import { namaFakultas } from '../core/rujukan.js';
+import { nasional } from './dataNasional.js';
+import { peringkatPerTahun } from '../core/nasional.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const KUNCI_REKAP = { liga: 'pendaftar', minimal300: 'minimal300', akun: 'akun', didanai: 'didanai', insentif: 'insentif', pimnas: 'pimnas' };
@@ -54,13 +56,20 @@ export function render(wadah) {
   };
   const medali = new Map(rekapMedali(db, pesertaDariState(ambil()).kita).map((m) => [m.tahun, m]));
   const kolom = [{ kunci: 'tahun', label: 'Tahun' }, ...TAHAP.map((t) => ({ kunci: KUNCI_REKAP[t], label: LABEL_TAHAP[t] })),
-    { kunci: 'emas', label: 'Emas PT kita' }, { kunci: 'perak', label: 'Perak PT kita' }, { kunci: 'perunggu', label: 'Perunggu PT kita' }];
-  const baris = rekap.map((r) => Object.fromEntries(kolom.map((k) => [k.kunci, k.kunci === 'tahun' ? String(r.tahun) : strip(k.kunci in r ? r[k.kunci] : medali.get(r.tahun)?.[k.kunci])])));
+    { kunci: 'emas', label: 'Emas PT kita' }, { kunci: 'perak', label: 'Perak PT kita' }, { kunci: 'perunggu', label: 'Perunggu PT kita' },
+    { kunci: 'nasional', label: 'Peringkat pendanaan nasional' }];
+  const pn = nasional()?.tahun ? peringkatPerTahun(nasional(), ambil().kodePT) : {};
+  const nilaiKolom = (k, r) => {
+    if (k.kunci === 'tahun') return String(r.tahun);
+    if (k.kunci === 'nasional') return strip(pn[r.tahun]);
+    return strip(k.kunci in r ? r[k.kunci] : medali.get(r.tahun)?.[k.kunci]);
+  };
+  const baris = rekap.map((r) => Object.fromEntries(kolom.map((k) => [k.kunci, nilaiKolom(k, r)])));
   const wadahKategori = el('div', {}, bagianKategori(db));
   const ubah = (k) => (e) => { pilih = { ...pilih, [k]: e.target.value }; wadahKategori.replaceChildren(bagianKategori(db)); };
   isi(wadah, judul,
     bagian('Per tahun', 'banding',
-      el('p', { class: 'catatan' }, '"—" berarti data tahap itu tidak ada untuk tahun tersebut (mis. riwayat 2022–2024 hanya mencatat pendanaan dan PIMNAS).'),
+      el('p', { class: 'catatan' }, '"—" berarti data tahap itu tidak ada untuk tahun tersebut (mis. riwayat 2022–2024 hanya mencatat pendanaan dan PIMNAS). Peringkat pendanaan nasional diambil dari data nasional (pengumuman resmi Kemdiktisaintek).'),
       el('div', { id: 'tabel-tahunan' }, tabel(kolom, baris, { namaUnduh: 'perbandingan-per-tahun' })),
       el('h3', {}, 'Hasil nasional per tahun'),
       grafik(opsiGaris, { namaUnduh: 'hasil-nasional-per-tahun', label: 'Jumlah tim didanai, insentif, dan PIMNAS per tahun', tinggi: 320 })),

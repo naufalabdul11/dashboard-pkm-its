@@ -123,3 +123,50 @@ test('halaman nasional: sumber dokumen ditautkan di kaki halaman (rel noopener)'
   benar(a.length === 1 && a[0].getAttribute('href').startsWith('https://simbelmawa.kemdiktisaintek.go.id/') && (a[0].getAttribute('rel') || '').includes('noopener'));
   d.remove();
 });
+
+import { ringkasPT, bandingNasional, peringkatPerTahun } from '../js/core/nasional.js';
+
+test('nasional: ringkasan satu PT satu tahun (jumlah, peringkat, dari, dana) dan skor medali', () => {
+  sama(ringkasPT(N(), 2025, '000002'), {
+    pendanaan: { total: 8, peringkat: 2, dari: 5, dana: 700 }, insentif: { total: 4, peringkat: 1, dari: 1, dana: null },
+    pimnas: { total: 3, peringkat: 1, dari: 2, dana: null }, medali: { skor: 2.8, peringkat: 1, dari: 2 } });
+  sama(ringkasPT(N(), 2023, '000002').pimnas, null);
+  sama(ringkasPT(N(), 2023, '000003').pendanaan, { total: 0, peringkat: null, dari: 2, dana: null });
+});
+
+test('nasional: banding dua PT per bidang dan per jenis', () => {
+  const r = bandingNasional(N(), 2025, '000001', '000002');
+  const b = (k) => r.find((x) => x.bidang === k);
+  sama(b('RE'), { bidang: 'RE', a: { pendanaan: 6, insentif: 0, pimnas: 2 }, b: { pendanaan: 8, insentif: 0, pimnas: 2 } });
+  sama(b('K'), { bidang: 'K', a: { pendanaan: 4, insentif: 0, pimnas: 0 }, b: { pendanaan: 0, insentif: 0, pimnas: 1 } });
+  sama(b('AI').b.insentif, 4);
+});
+
+test('nasional: peringkat pendanaan PT per tahun (null bila tidak muncul)', () => {
+  sama(peringkatPerTahun(N(), '000002'), { 2023: 2, 2025: 2 });
+  sama(peringkatPerTahun(N(), '000003'), { 2023: null, 2025: 2 });
+});
+
+import { kosongkan, setelKodePT, setelTahun } from '../js/state.js';
+import { setelNasional } from '../js/ui/dataNasional.js';
+
+test('pendanaan: tanpa PDF memakai data nasional tahun terpilih, berlabel sumbernya, dan tetap mengajak unggah', async () => {
+  kosongkan();
+  setelNasional(N());
+  setelKodePT('000002');
+  const d = document.createElement('div'); document.body.append(d);
+  (await import('../js/ui/pendanaan.js')).render(d);
+  const bag = d.querySelector('#pendanaan-nasional');
+  benar(bag?.textContent.includes('dari data nasional 2025'), bag?.textContent);
+  sama([...bag.querySelectorAll('.kartu-nilai')].map((e) => e.textContent), ['8', '4', '3', '2']);
+  sama(bag.querySelectorAll('.grafik').length, 3, '10 besar pendanaan, insentif, PIMNAS');
+  benar(!bag.textContent.includes('[object'), 'tidak ada elemen yang berubah jadi teks');
+  benar(d.querySelector('a[href="#unggah"]'));
+  setelTahun(2023);
+  (await import('../js/ui/pendanaan.js')).render(d);
+  benar(d.querySelector('#pendanaan-nasional').textContent.includes('2023'));
+  sama([...d.querySelectorAll('#pendanaan-nasional .kartu-nilai')][2].textContent, '—', 'PIMNAS 2023 belum ada data');
+  d.remove();
+  kosongkan();
+  setelNasional(null);
+});

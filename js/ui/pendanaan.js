@@ -10,6 +10,8 @@ import { daftarPTPengumuman, judulPerPT, bandingPT } from '../core/strategi.js';
 import { normTeks } from '../core/teks.js';
 import { opsiTeratas } from './grafikPT.js';
 import { inisialPT } from './logo.js';
+import { nasional } from './dataNasional.js';
+import { tahunTersedia, teratas, ringkasPT, bandingNasional, namaPT as namaPTNasional } from '../core/nasional.js';
 
 export { opsiTeratas };
 
@@ -64,12 +66,55 @@ function bagianStrategi(s) {
     hasil);
 }
 
+/** Bila PDF belum diunggah: posisi PT kita dari data nasional (data/nasional.js) untuk tahun terpilih. */
+function bagianNasional(s) {
+  const N = nasional();
+  if (!N?.tahun) return null;
+  const daftar = tahunTersedia(N);
+  const tahun = daftar.includes(s.tahun) ? s.tahun : daftar[0];
+  const r = ringkasPT(N, tahun, s.kodePT);
+  const catat = (x) => (x === null ? 'belum ada data' : x.peringkat ? `peringkat ${x.peringkat} dari ${x.dari.toLocaleString('id-ID')} PT` : 'tidak muncul di pengumuman');
+  const NAMA_JENIS = { pendanaan: 'Didanai', insentif: 'Insentif', pimnas: 'PIMNAS' };
+  const lain = (teratas(N, tahun, 'pendanaan', 60) || []).filter((x) => x.kode !== s.kodePT);
+  const hasil = el('div', { id: 'banding-nasional' });
+  const banding = (kodeB) => {
+    if (!kodeB) { hasil.replaceChildren(); return; }
+    const nB = namaPTNasional(N, kodeB);
+    hasil.replaceChildren(tabel([{ kunci: 'bidang', label: 'Bidang' },
+      ...['pendanaan', 'insentif', 'pimnas'].flatMap((j) => [{ kunci: `a_${j}`, label: `${NAMA_JENIS[j]} (kita)` }, { kunci: `b_${j}`, label: `${NAMA_JENIS[j]} (${nB})` }])],
+    bandingNasional(N, tahun, s.kodePT, kodeB).map((x) => ({ bidang: NAMA_BIDANG[x.bidang] || x.bidang,
+      ...Object.fromEntries(['pendanaan', 'insentif', 'pimnas'].flatMap((j) => [[`a_${j}`, x.a[j]], [`b_${j}`, x.b[j]]])) })),
+    { namaUnduh: `banding-nasional-${tahun}-${kodeB}` }));
+  };
+  return el('section', { id: 'pendanaan-nasional', class: 'panel bagian' },
+    el('h2', {}, `${namaPTNasional(N, s.kodePT)}, dari data nasional ${tahun}`),
+    el('p', { class: 'kecil' }, `Angka dari pengumuman resmi Kemdiktisaintek yang sudah dirangkum di data nasional (tahun ${daftar.at(-1)}–${daftar[0]}). Ganti tahun lewat pemilih tahun di atas. `,
+      el('a', { href: 'nasional.html', target: '_blank', rel: 'noopener' }, 'Lihat PKM Nasional dalam Angka')),
+    el('div', { class: 'kartu-baris' },
+      kartu('Didanai (skema pendanaan)', r.pendanaan?.total ?? null, catat(r.pendanaan), { ikon: 'dana' }),
+      kartu('Insentif (AI/GFT)', r.insentif?.total ?? null, catat(r.insentif), { ikon: 'dana' }),
+      kartu('Peserta PIMNAS', r.pimnas?.total ?? null, catat(r.pimnas), { ikon: 'pimnas', kelas: r.pimnas?.total ? 'emas' : '' }),
+      kartu('Peringkat pendanaan', r.pendanaan?.peringkat ?? null, r.pendanaan ? `dari ${r.pendanaan.dari.toLocaleString('id-ID')} PT peraih pendanaan` : 'belum ada data')),
+    ['pendanaan', 'insentif', 'pimnas'].map((j) => {
+      const t = teratas(N, tahun, j, 10);
+      return t?.length ? [el('h3', {}, `10 besar perguruan tinggi — ${NAMA_JENIS[j]} ${tahun}`),
+        grafik(opsiTeratas(t.map((x) => ({ ...x, kodePT: x.kode })), s.kodePT), { namaUnduh: `10-besar-nasional-${j}-${tahun}`, label: `10 besar ${NAMA_JENIS[j]} ${tahun}`, tinggi: 400 }),
+        el('p', { class: 'kecil' }, t.map((x) => `${inisialPT(x.nama)} = ${x.nama}`).join('; '))] : [];
+    }).flat(),
+    el('h3', {}, 'Bandingkan per bidang dengan PT lain'),
+    el('label', { class: 'isian-saring', for: 'banding-nasional-pt' }, 'Perguruan tinggi ',
+      el('select', { id: 'banding-nasional-pt', onchange: (e) => banding(e.target.value) },
+        el('option', { value: '' }, '— pilih —'), lain.map((x) => el('option', { value: x.kode }, `${x.peringkat}. ${x.nama}`)))),
+    hasil);
+}
+
 export function render(wadah) {
   const s = ambil();
   const ada = SUMBER.filter((x) => s[x.pdf]);
   if (!ada.length) {
     isi(wadah, judulHalaman('Pendanaan nasional', 'Posisi perguruan tinggi kita di pengumuman pendanaan, insentif, dan PIMNAS.'),
-      ajakan('Unggah PDF pengumuman skema pendanaan, skema insentif, dan/atau peserta PIMNAS dari Kemdiktisaintek.', '#unggah', 'Buka halaman Unggah Data'));
+      ajakan('Unggah PDF pengumuman skema pendanaan, skema insentif, dan/atau peserta PIMNAS dari Kemdiktisaintek untuk melihat daftar tim PT kita.', '#unggah', 'Buka halaman Unggah Data'),
+      bagianNasional(s));
     return;
   }
   const kode = s.kodePT;

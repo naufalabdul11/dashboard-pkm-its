@@ -919,3 +919,20 @@ test('Database: bagian statistik mahasiswa dengan pratinjau, pemeriksaan, tombol
   benar(g.querySelector('#tombol-terbitkan').disabled && g.textContent.includes('teks tidak diizinkan'));
   kosongkan();
 });
+import { setelNasional } from '../js/ui/dataNasional.js';
+test('Perbandingan: kolom peringkat pendanaan nasional PT kita per tahun dari data nasional ("—" bila tak ada)', async () => {
+  kosongkan();
+  setelNasional({ versi: 1, dibuat: '2026-12-18', sumber: [], pt: { '002002': { nama: 'Institut Teknologi Sepuluh Nopember', alias: [] }, '000009': { nama: 'Universitas Contoh', alias: [] } },
+    tahun: { 2023: { pendanaan: { '000009': { total: 9, bidang: null, dana: null }, '002002': { total: 4, bidang: null, dana: null } }, insentif: null, pimnas: null, medali: null, catatan: [] } } });
+  prosesWorkbook('db.xlsx', wbRiwayat);
+  const d = await gambar('../js/ui/perbandingan.js');
+  const kepala = [...d.querySelectorAll('#tabel-tahunan thead th')].map((x) => x.textContent);
+  const i = kepala.indexOf('Peringkat pendanaan nasional');
+  benar(i > 0, kepala.join('|'));
+  const b = [...d.querySelectorAll('#tabel-tahunan tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent));
+  sama(b.find((r) => r[0] === '2023')[i], '2');
+  benar(b.filter((r) => r[0] !== '2023').every((r) => r[i] === '—'));
+  d.remove();
+  setelNasional(null);
+  kosongkan();
+});

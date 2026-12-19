@@ -143,3 +143,40 @@ export function periksaNasional(N) {
   }
   return { ok: masalah.length === 0, masalah };
 }
+
+/** Ringkasan satu PT pada satu tahun: {total, peringkat, dari, dana} per jenis (null bila jenis belum ada datanya) dan medali. */
+export function ringkasPT(N, tahun, kode) {
+  const hasil = {};
+  for (const j of JENIS) {
+    const u = urutan(N, tahun, j);
+    if (!u) { hasil[j] = null; continue; }
+    const r = u.find((x) => x.kode === kode);
+    const dana = N.tahun[tahun][j][kode]?.dana;
+    hasil[j] = { total: r?.total ?? 0, peringkat: r?.peringkat ?? null, dari: u.length, dana: angka(dana) ? dana : null };
+  }
+  const k = klasemenMedali(N, tahun);
+  const m = k?.baris.find((x) => x.kode === kode);
+  hasil.medali = k ? { skor: m?.skor ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
+  return hasil;
+}
+
+/** Banding dua PT per bidang: [{bidang, a: {pendanaan, insentif, pimnas}, b: {...}}], urut jumlah gabungan turun. */
+export function bandingNasional(N, tahun, kodeA, kodeB) {
+  const t = N.tahun[tahun] || {};
+  const per = (kode) => {
+    const h = {};
+    for (const j of JENIS) for (const [b, n] of Object.entries(t[j]?.[kode]?.bidang || {})) (h[b] ||= { pendanaan: 0, insentif: 0, pimnas: 0 })[j] += n;
+    return h;
+  };
+  const a = per(kodeA); const b = per(kodeB);
+  const nol = () => ({ pendanaan: 0, insentif: 0, pimnas: 0 });
+  const jumlah = (x) => x.pendanaan + x.insentif + x.pimnas;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .map((k) => ({ bidang: k, a: a[k] || nol(), b: b[k] || nol() }))
+    .sort((x, y) => jumlah(y.a) + jumlah(y.b) - jumlah(x.a) - jumlah(x.b) || x.bidang.localeCompare(y.bidang));
+}
+
+/** Peringkat pendanaan nasional sebuah PT per tahun: {tahun: peringkat|null}. */
+export function peringkatPerTahun(N, kode) {
+  return Object.fromEntries(tahunTersedia(N).reverse().map((th) => [th, urutan(N, th, 'pendanaan')?.find((x) => x.kode === kode)?.peringkat ?? null]));
+}
