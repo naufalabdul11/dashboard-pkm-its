@@ -40,7 +40,6 @@ export const LOGO_PT = {
 "041002": "assets/logo-pt/041002.png",
 "041057": "assets/logo-pt/041057.png",
 "051001": "assets/logo-pt/051001.png",
-"051013": "assets/logo-pt/051013.png",
 "061008": "assets/logo-pt/061008.png",
 "061031": "assets/logo-pt/061031.png",
 "081003": "assets/logo-pt/081003.png"
@@ -52,7 +51,6 @@ export const NAMA_KE_KODE = {
 "institut teknologi sumatera": "002014",
 "politeknik negeri bandung": "005004",
 "politeknik negeri jember": "005019",
-"universitas ahmad dahlan": "051013",
 "universitas airlangga": "001004",
 "universitas andalas": "001006",
 "universitas brawijaya": "001019",

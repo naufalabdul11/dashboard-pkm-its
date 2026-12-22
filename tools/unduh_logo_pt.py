@@ -32,11 +32,16 @@ TOLAK_MANUAL = {
     "001027": "gambar situs bukan logo", "005020": "logo situs tidak terbaca pada ukuran kecil",
     "051007": "logo situs milik Kementerian Kesehatan, bukan PT", "061026": "gambar situs lencana akreditasi, bukan logo",
     "121015": "logo situs milik PT lain", "005012": "gambar situs lencana BLU, bukan logo",
+    "051013": "logo situs hanya tulisan, tidak terbaca pada ukuran kecil",
 }
 # situs resmi bila Wikidata tidak mencantumkan P856
 SITUS = {"001001": "https://ugm.ac.id/", "001002": "https://www.ui.ac.id/", "002003": "https://www.ipb.ac.id/"}
 # logo yang dipilih manual setelah pemeriksaan visual: kode -> (url, keterangan sumber | lisensi)
 URL_LOGO = {
+    "001024": ("https://upr.ac.id/wp-content/uploads/2023/05/Logo-Header-3.png",
+               "situs resmi [upr.ac.id](https://upr.ac.id) | logo resmi kampus (merek milik kampus)", "kiri"),
+    "001061": ("https://www.upnvj.ac.id/id/files/thumb/de546d9109d385b22e7cdc3eda9f90be/310/80.html",
+               "situs resmi [www.upnvj.ac.id](https://www.upnvj.ac.id) | logo resmi kampus (merek milik kampus)", "kiri"),
     "001023": ("https://upload.wikimedia.org/wikipedia/commons/6/69/Logo-UNSOED.png",
                "[File:Logo-UNSOED.png](https://commons.wikimedia.org/wiki/File:Logo-UNSOED.png) | CC BY-SA 4.0"),
     "001001": ("https://ugm.ac.id/wp-content/themes/ugm-theme-2022/assets/images/ugm_blue.png",
@@ -183,12 +188,30 @@ def logo_situs(situs):
     return [u for _, u in sorted(calon)]
 
 
+def lambang_kiri(im):
+    """Kotak gugus gambar paling kiri: kolom terisi (alfa > 40 dan tidak putih) sampai celah kosong >= 3% lebar."""
+    w, h = im.size
+    px = im.load()
+    isi = [any(px[x, y][3] > 40 and sum(px[x, y][:3]) < 720 for y in range(h)) for x in range(w)]
+    x0 = next((x for x in range(w) if isi[x]), 0)
+    celah, x1 = 0, w
+    for x in range(x0, w):
+        celah = 0 if isi[x] else celah + 1
+        if celah >= max(3, w * 0.03):
+            x1 = x - celah + 1
+            break
+    ys = [y for y in range(h) if any(px[x, y][3] > 40 and sum(px[x, y][:3]) < 720 for x in range(x0, x1))]
+    return (x0, min(ys, default=0), x1, max(ys, default=h - 1) + 1)
+
+
 def unduh_png(url, tujuan, potong=None):
     data = ambil(url)
     if url.lower().endswith(".svg"):
         raise ValueError("SVG (tidak diubah)")
     im = Image.open(io.BytesIO(data)).convert("RGBA")
-    if potong:  # (kiri, atas, kanan, bawah) dalam piksel: ambil lambang saja dari logo lebar
+    if potong == "kiri":  # logo lebar "lambang + tulisan": ambil gugus gambar paling kiri (sampai kolom kosong pertama)
+        im = im.crop(lambang_kiri(im))
+    elif potong:  # (kiri, atas, kanan, bawah) dalam piksel: ambil lambang saja dari logo lebar
         im = im.crop(potong)
     im.thumbnail((64, 64), Image.LANCZOS)
     kanvas = Image.new("RGBA", (64, 64), (0, 0, 0, 0))

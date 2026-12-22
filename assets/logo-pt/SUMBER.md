@@ -13,7 +13,6 @@ Berkas berstatus "DU-PemerintahIndonesia" adalah lambang lembaga pemerintah menu
 | Institut Teknologi Sumatera | `002014.png` | [Institut Teknologi Sumatera](https://commons.wikimedia.org/wiki/File:Logo_ITERA.png) | Public domain |
 | Politeknik Negeri Bandung | `005004.png` | situs resmi [www.polban.ac.id](http://www.polban.ac.id) | logo resmi kampus (merek milik kampus) |
 | Politeknik Negeri Jember | `005019.png` | [Politeknik Negeri Jember](https://commons.wikimedia.org/wiki/File:Logo_Polije.png) | CC BY 4.0 |
-| Universitas Ahmad Dahlan | `051013.png` | situs resmi [www.uad.ac.id](https://www.uad.ac.id) | logo resmi kampus (merek milik kampus) |
 | Universitas Airlangga | `001004.png` | [Universitas Airlangga](https://commons.wikimedia.org/wiki/File:Logo-Branding-UNAIR-biru.png) | CC BY-SA 4.0 |
 | Universitas Andalas | `001006.png` | [Universitas Andalas](https://commons.wikimedia.org/wiki/File:Logo_Unand_PTNBH.png) | CC BY-SA 3.0 |
 | Universitas Brawijaya | `001019.png` | [File:Logo Universitas Brawijaya.svg](https://commons.wikimedia.org/wiki/File:Logo_Universitas_Brawijaya.svg) (Wikidata Q1336952) | Public domain |
@@ -58,6 +57,7 @@ PT tanpa logo (memakai lencana inisial):
 - Politeknik Negeri Ujung Pandang (gambar situs lencana BLU, bukan logo)
 - Politeknik Pertanian Negeri Pangkajene Kepulauan (logo situs tidak terbaca pada ukuran kecil)
 - STIKES Banyuwangi (tidak ada logo dari Wikipedia/Wikidata, dan situs resmi menolak atau tidak memuat logo)
+- Universitas Ahmad Dahlan (logo situs hanya tulisan, tidak terbaca pada ukuran kecil)
 - Universitas Almarisah Madani (tidak ada logo dari Wikipedia/Wikidata, dan situs resmi menolak atau tidak memuat logo)
 - Universitas Buana Perjuangan Karawang (gambar situs berupa foto kampus)
 - Universitas Cenderawasih (gambar situs berupa foto kampus)
