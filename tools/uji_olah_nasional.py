@@ -120,6 +120,20 @@ def _():
         assert per["Universitas Alfa"]["bidang"] == {"RE": 2}, per["Universitas Alfa"]
 
 
+@tes("medali: tiap kategori wajib emas = perak = perunggu (yang dilewati ikut dihitung), selain itu GagalCocok")
+def _():
+    import collections
+    C = collections.Counter
+    o.cek_medali(C({("poster", "emas"): 2, ("poster", "perak"): 2, ("poster", "perunggu"): 2, ("presentasi", "favorit"): 1}), C(), "a.pdf")
+    o.cek_medali(C({("poster", "emas"): 1, ("poster", "perak"): 2, ("poster", "perunggu"): 2}), C({("poster", "emas"): 1}), "b.pdf")
+    try:
+        o.cek_medali(C({("poster", "emas"): 2, ("poster", "perak"): 1, ("poster", "perunggu"): 2}), C(), "c.pdf")
+    except o.GagalCocok as e:
+        assert "c.pdf" in str(e)
+        return
+    raise AssertionError("jumlah medali timpang tidak memicu galat")
+
+
 @tes("daftar tim: hitung per PT, judul dan nama ketua tidak disimpan")
 def _():
     with tempfile.TemporaryDirectory() as tmp:
@@ -159,6 +173,8 @@ def _():
     assert reg.cari("Teknologi Nopember") == "002002"
     assert reg.cari("Universitas Gadjah Mada (001001)") == "001001"
     assert reg.cari("Universitas") is None, "potongan yang cocok ke banyak PT tidak boleh ditebak"
+    assert ("Teknologi Nopember", "002002") in reg.tebakan, "pencocokan potongan nama dicatat untuk ditinjau"
+    assert not any(n == "Universitas Gadjah Mada (001001)" for n, _ in reg.tebakan), "kode dalam kurung bukan tebakan"
     reg.daftar("002002", "Negeri Laut", 2023)
     assert "Negeri Laut" not in reg.alias["002002"], "nama terpotong tidak boleh jadi alias"
 

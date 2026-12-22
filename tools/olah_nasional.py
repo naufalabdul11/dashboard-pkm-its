@@ -61,6 +61,7 @@ class DaftarPT:
         self.indeks = {}        # kunci nama -> kode
         self.tak_dikenal = collections.Counter()
         self.alias = collections.defaultdict(set)  # kode -> nama lain yang pernah dipakai
+        self.tebakan = collections.Counter()  # (nama, kode) yang dicocokkan lewat potongan/gabungan nama: untuk ditinjau
 
     def daftar(self, kode, nama, tahun):
         if not kode or not nama or not POLA_LEMBAGA.match(re.sub(r"\s*\(\d{6}\)", "", nama).strip()):
@@ -88,10 +89,13 @@ class DaftarPT:
         # potongan nama ("gadjah", "teknologi nopember"): PT yang semua kata potongannya ada di namanya, harus unik
         calon = {kode for kk, kode in self.indeks.items() if kata <= set(kk.split())}
         if len(calon) == 1:
-            return calon.pop()
+            kode = calon.pop()
+            self.tebakan[(nama, kode)] += 1
+            return kode
         # gabungan dua nama (sambungan baris tetangga): nama PT terpanjang yang termuat utuh, harus unik
         termuat = sorted(((len(kk), kode) for kk, kode in self.indeks.items() if f" {kk} " in f" {k} "), reverse=True)
         if termuat and (len(termuat) == 1 or termuat[0][0] > termuat[1][0]):
+            self.tebakan[(nama, termuat[0][1])] += 1
             return termuat[0][1]
         return None
 
@@ -137,8 +141,6 @@ def olah_rekap(s, reg):
         if s["jenis"] == "pimnas" and "Total" in x["nilai"]:
             total_lab = x["nilai"]["Total"]
         hasil_x["total"] = jumlah_bidang if jumlah_bidang else (total_lab or 0)
-        if s["jenis"] == "insentif" and "Total" in x["nilai"] and x["nilai"]["Total"] > 1000:
-            hasil_x["dana"] = None  # kolom 'Total' insentif = uang (bukan jumlah judul)
         if not jumlah_bidang:
             hasil_x["bidang"] = None  # dokumen hanya mencantumkan total per PT (Vokasi 2022, 2024)
         hasil.setdefault(id(x), hasil_x)
@@ -146,7 +148,7 @@ def olah_rekap(s, reg):
 
 
 def olah_daftar(s, reg, sk=False):
-    opsi = dict(x_pt=s["x_pt"], kolom_extra=s.get("kolom_extra"), pita_bawah=s.get("pita_bawah", False))
+    opsi = dict(x_pt=s["x_pt"], kolom_extra=s.get("kolom_extra"), pita_bawah=s.get("pita_bawah", False), pt_blok=s.get("pt_blok", False))
     if s.get("bidang_dari_bagian"):
         opsi["kunci_bagian"] = lambda t: (m.group(1) if (m := re.match(r"^\d+\.\s*(PKM [A-Za-z ]+)$", t.strip())) else None)
     if sk:
@@ -201,6 +203,14 @@ def olah_awarding(s):
     return hasil
 
 
+def cek_medali(n, lewat, berkas):
+    """Tiap kategori (presentasi/poster): emas = perak = perunggu, termasuk medali yang dilewati. Favorit tidak dicek."""
+    for pen in ("presentasi", "poster"):
+        jml = {m: n[(pen, m)] + lewat[(pen, m)] for m in ("emas", "perak", "perunggu")}
+        if len(set(jml.values())) > 1:
+            raise GagalCocok(f"{berkas}: jumlah medali {pen} timpang {jml}")
+
+
 def skor_medali(v):
     """Skor awarding (sama dengan js/core/awarding.js): 80% presentasi + 20% poster, emas 3, perak 2, perunggu 1; favorit tidak dihitung."""
     t = lambda c: 3 * c.get("emas", 0) + 2 * c.get("perak", 0) + c.get("perunggu", 0)
@@ -248,7 +258,7 @@ def main():
             print(f"✓ {s['berkas']:48} {len(r)} tim, ITS {its}")
         elif s["cara"] in ("sk-pemenang", "awarding"):
             r = olah_daftar(s, reg, sk=True) if s["cara"] == "sk-pemenang" else olah_awarding(s)
-            n = collections.Counter()
+            n, lewat = collections.Counter(), collections.Counter()
             for x in r:
                 med = raih(x, s.get("raih_dari")) if s["cara"] == "sk-pemenang" else x["raih"]
                 pen = x["bagian"] if s["cara"] == "sk-pemenang" else x["penilaian"]
@@ -259,9 +269,11 @@ def main():
                 if not kode:  # nama terpotong/tergabung: jangan ditebak, catat saja
                     reg.tak_dikenal[x["pt"]] += 1
                     catatan[s["tahun"]].append(f"{s['berkas'].lstrip('@')}: 1 medali {med} ({pen}) tidak dihitung karena nama PT-nya tidak terbaca utuh")
+                    lewat[(pen, med)] += 1
                     continue
                 medali[s["tahun"]][kode][pen][med] += 1
                 n[(pen, med)] += 1
+            cek_medali(n, lewat, s["berkas"].lstrip("@"))
             print(f"✓ {s['berkas'].lstrip('@'):48} {dict(sorted(n.items()))}")
     # 3) keluaran
     nama_pt = {k: {"nama": v[0], "alias": sorted(a for a in reg.alias[k] if kunci_nama(a) != kunci_nama(v[0]))} for k, v in reg.nama.items()}
@@ -284,6 +296,13 @@ def main():
         ring = {j: (sum(v["total"] for v in t[j].values()), len(t[j]), (t[j].get(ITS) or {}).get("total")) if t[j] else None for j in ("pendanaan", "insentif", "pimnas")}
         med = {k: sum(sum(v[p].values()) for p in ("presentasi", "poster")) for k, v in (t["medali"] or {}).items()}
         print(f"  {th}: (judul, PT, ITS) {ring}; medali ITS {med.get(ITS)}")
+    if reg.tebakan:
+        laporan = AKAR / "local" / "cocok-nama-pt.txt"
+        laporan.parent.mkdir(exist_ok=True)
+        laporan.write_text("Nama PT tanpa kode yang dicocokkan lewat potongan/gabungan nama (periksa bila ragu):\n"
+                           + "\n".join(f"{n}  ->  {k} {nama_pt.get(k, {}).get('nama', '')}  ({c}x)" for (n, k), c in reg.tebakan.most_common()) + "\n",
+                           encoding="utf-8", newline="\n")
+        print(f"\n{sum(reg.tebakan.values())} pencocokan nama ditebak dari potongan; daftar: {laporan.relative_to(AKAR)}")
     if reg.tak_dikenal:
         print(f"\nnama PT tidak dikenali ({sum(reg.tak_dikenal.values())} baris):", reg.tak_dikenal.most_common(15))
     return 0

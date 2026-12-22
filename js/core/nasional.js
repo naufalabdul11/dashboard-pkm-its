@@ -108,7 +108,11 @@ export function cariPT(N, q) {
 const KUNCI = { akar: ['versi', 'dibuat', 'sumber', 'pt', 'tahun'], tahun: ['pendanaan', 'insentif', 'pimnas', 'medali', 'sumberMedali', 'catatan'],
   entri: ['total', 'bidang', 'dana', 'tanpaRincian'], medali: ['presentasi', 'poster', 'skor'], sumber: ['tahun', 'jenis', 'jalur', 'berkas', 'url'] };
 const POLA_BIDANG = /^[A-Z]{1,4}$/;
-const POLA_CATATAN = /^[\p{L}\p{N} .,:;()'/+-]{1,200}$/u;
+const POLA_CATATAN = /^[\p{L}\p{N} .,:;()'/+–-]{1,240}$/u;
+const POLA_BERKAS = /^[\p{L}\p{N} .,()_-]{1,120}\.(pdf|xlsx)$/u;
+const POLA_URL = /^https:\/\/[\w.-]+\/[^\s<>"']*$/;
+/** Deret 8 digit atau lebih (NIM, NRP, NIDN, nomor HP) tidak boleh ada di teks data publik. */
+const tanpaNomor = (t) => !/\d{8,}/.test(String(t));
 
 /** Pemeriksa privasi: hanya kunci yang diizinkan, angka, kode PT, dan nama lembaga. {ok, masalah[]} */
 export function periksaNasional(N) {
@@ -120,16 +124,20 @@ export function periksaNasional(N) {
   for (const [kode, v] of Object.entries(N.pt)) {
     if (!/^\d{6}$/.test(kode)) salah(`pt ${kode}: kode bukan 6 digit`);
     hanya(v, ['nama', 'alias'], `pt ${kode}`);
-    for (const n of [v.nama, ...(v.alias || [])]) if (typeof n !== 'string' || !POLA_LEMBAGA.test(n)) salah(`pt ${kode}: bukan nama lembaga`);
+    for (const n of [v.nama, ...(v.alias || [])]) if (typeof n !== 'string' || !POLA_LEMBAGA.test(n) || !tanpaNomor(n)) salah(`pt ${kode}: bukan nama lembaga`);
   }
-  for (const s of N.sumber || []) hanya(s, KUNCI.sumber, 'sumber');
+  for (const s of N.sumber || []) {
+    hanya(s, KUNCI.sumber, 'sumber');
+    if (!POLA_BERKAS.test(s.berkas || '') || !tanpaNomor(s.berkas)) salah(`sumber: nama berkas "${String(s.berkas).slice(0, 40)}"`);
+    if (!(POLA_URL.test(s.url || '') || (String(s.url).startsWith('(') && POLA_CATATAN.test(s.url) && tanpaNomor(s.url)))) salah('sumber: url tidak wajar');
+  }
   for (const [th, t] of Object.entries(N.tahun)) {
     if (!/^\d{4}$/.test(th)) salah(`tahun ${th}`);
     hanya(t, KUNCI.tahun, th);
-    for (const c of t.catatan || []) if (!POLA_CATATAN.test(c)) salah(`${th}: catatan tidak wajar`);
+    for (const c of t.catatan || []) if (!POLA_CATATAN.test(c) || !tanpaNomor(c)) salah(`${th}: catatan tidak wajar`);
     for (const j of JENIS) {
       for (const [kode, v] of Object.entries(t[j] || {})) {
-        if (!POLA_KODE.test(kode) || (kode.startsWith('NAMA:') && !POLA_LEMBAGA.test(kode.slice(5)))) salah(`${th} ${j}: kunci PT "${kode}"`);
+        if (!POLA_KODE.test(kode) || (kode.startsWith('NAMA:') && (!POLA_LEMBAGA.test(kode.slice(5)) || !tanpaNomor(kode)))) salah(`${th} ${j}: kunci PT "${kode}"`);
         hanya(v, KUNCI.entri, `${th} ${j} ${kode}`);
         if (!angka(v.total) || (v.dana !== null && v.dana !== undefined && !angka(v.dana))) salah(`${th} ${j} ${kode}: bukan angka`);
         for (const [b, n] of Object.entries(v.bidang || {})) if (!POLA_BIDANG.test(b) || !angka(n)) salah(`${th} ${j} ${kode}: bidang`);

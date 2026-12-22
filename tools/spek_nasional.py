@@ -87,7 +87,7 @@ DOKUMEN += [
     dict(tahun=2025, jenis="pimnas", jalur="gabung", berkas="@Pengumuman Peserta PIMNAS ke-38 Tahun 2025.pdf", cara="rekap", hal=4,
          kolom=B9 + ["Total"], url="https://simbelmawa.kemdiktisaintek.go.id/portal/wp-content/uploads/2025/11/Pengumuman-Peserta-PIMNAS-ke-38-Tahun-2025.pdf"),
     # PIMNAS: pemenang (medali)
-    dict(tahun=2021, jenis="medali", jalur="gabung", berkas="2021 PIMNAS SK Pemenang.pdf", cara="sk-pemenang", halaman=(3, 26), x_pt=(240, 385),
+    dict(tahun=2021, jenis="medali", jalur="gabung", berkas="2021 PIMNAS SK Pemenang.pdf", cara="sk-pemenang", halaman=(3, 26), x_pt=(240, 385), pt_blok=True,
          x_jangkar=(20, 50), pola_jangkar=r"[123]", kolom_extra={"kelas": (55, 120)}, raih_dari="no", sumber_label="SK resmi",
          url="(drive arsip KSN) SK Pemenang PIMNAS 2021, Nomor 2617/J3/KM.02.13/2021"),
     dict(tahun=2022, jenis="medali", jalur="gabung", berkas="2022 PIMNAS SK Pemenang.pdf", cara="sk-pemenang", halaman=(3, 15), x_pt="auto",

@@ -208,7 +208,7 @@ def judul_kolom(b):
 
 
 def baca_daftar(pdf, halaman, x_pt, x_jangkar=(0, 80), pola_jangkar=r"\d{1,4}\.?", kolom_extra=None, kunci_bagian=None,
-                mulai_setelah=None, token_jangkar=1, berhenti_pada=None, pita_bawah=False, debug=False):
+                mulai_setelah=None, token_jangkar=1, berhenti_pada=None, pita_bawah=False, pt_blok=False, debug=False):
     """Baca daftar tim: satu baris jangkar per tim (nomor urut atau "Juara n"), sel PT/judul bisa terbungkus beberapa baris.
     Hanya teks kolom PT dan kolom tambahan pada baris jangkar yang diambil; nama ketua dan judul tidak disimpan.
     @param x_pt: (x_kiri, x_kanan) kolom perguruan tinggi (dari posisi kata di PDF)
@@ -260,18 +260,43 @@ def baca_daftar(pdf, halaman, x_pt, x_jangkar=(0, 80), pola_jangkar=r"\d{1,4}\.?
                 if kp:
                     kiri = min([w[0] for w in b["kata"] if w[4] in ("Nama",) and abs(w[0] - kp[0][0]) < 40] + [kp[0][0]])
                     kepala.append((b["y"], kiri - 25))
+        pasangan = {}
+        if pt_blok:  # sel PT terpusat pada nomor: baris kolom PT berjarak <= 16 pt = satu sel; tiap sel ke nomor terdekat
+            blok = []
+            for b in baris:
+                ws = [w for w in b["kata"] if xp[0] <= w[0] < xp[1]]
+                if not ws or judul_kolom(b) or any(w[4].startswith("Perguruan") for w in ws):
+                    continue
+                if blok and b["y"] - blok[-1]["y1"] <= 16:
+                    blok[-1]["kata"] += [w[4] for w in ws]; blok[-1]["y1"] = b["y"]
+                else:
+                    blok.append({"y0": b["y"], "y1": b["y"], "kata": [w[4] for w in ws]})
+            nomor = [i for i, j in enumerate(jangkar) if "no" in j]
+            calon = sorted((abs((bl["y0"] + bl["y1"]) / 2 - jangkar[i]["y"]), bi, i) for bi, bl in enumerate(blok) for i in nomor)
+            dipakai_b, dipakai_j = set(), set()
+            for jarak, bi, i in calon:  # pasangan terdekat lebih dulu, satu sel untuk satu nomor
+                if bi in dipakai_b or i in dipakai_j or jarak > 30:
+                    continue
+                pasangan[i] = " ".join(blok[bi]["kata"]); dipakai_b.add(bi); dipakai_j.add(i)
         for idx, j in enumerate(jangkar):
             if "bagian" in j:
                 bagian = j["bagian"]
+                continue
+            if pt_blok:
+                kol = {nama: " ".join(w[4] for b in baris if abs(b["y"] - j["y"]) <= 3 for w in b["kata"] if a <= w[0] < z)
+                       for nama, (a, z) in (kolom_extra or {}).items()}
+                hasil.append({"no": j["no"], "pt": pasangan.get(idx, ""), "kolom": kol, "bagian": bagian, "hal": h})
                 continue
             if pita_bawah:  # sel PT mulai sejajar/di bawah jangkar dan berakhir sebelum jangkar berikutnya
                 atas = j["y"] - 8
                 y_sesudah = next((x["y"] for x in jangkar[idx + 1:]), 99999)
                 bawah = y_sesudah - 8
                 kp = [k for k in kepala if k[0] < j["y"]]
-                kiri = kp[-1][1] if kp else (xp[0] if xp != "auto" else 0)
+                tetap = isinstance(xp, tuple)
+                kiri = xp[0] if tetap else (kp[-1][1] if kp else 0)
+                kanan = xp[1] if tetap else 99999
                 kata_pt = [(b["y"], w[0], w[4]) for b in baris if atas <= b["y"] < bawah
-                           and not any(-12 <= b["y"] - k[0] <= 20 for k in kepala) for w in b["kata"] if w[0] >= kiri]
+                           and not any(-12 <= b["y"] - k[0] <= 20 for k in kepala) for w in b["kata"] if kiri <= w[0] < kanan]
                 kol = {nama: " ".join(w[4] for b in baris if atas <= b["y"] < bawah for w in b["kata"] if a <= w[0] < z)
                        for nama, (a, z) in (kolom_extra or {}).items()}
                 pt = re.sub(r"\s+", " ", " ".join(t for _, _, t in sorted(kata_pt))).strip()

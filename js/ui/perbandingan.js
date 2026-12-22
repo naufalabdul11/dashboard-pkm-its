@@ -61,7 +61,7 @@ export function render(wadah) {
   const pn = nasional()?.tahun ? peringkatPerTahun(nasional(), ambil().kodePT) : {};
   const nilaiKolom = (k, r) => {
     if (k.kunci === 'tahun') return String(r.tahun);
-    if (k.kunci === 'nasional') return strip(pn[r.tahun]);
+    if (k.kunci === 'nasional') return !(r.tahun in pn) ? '—' : pn[r.tahun] ?? 'tidak didanai';
     return strip(k.kunci in r ? r[k.kunci] : medali.get(r.tahun)?.[k.kunci]);
   };
   const baris = rekap.map((r) => Object.fromEntries(kolom.map((k) => [k.kunci, nilaiKolom(k, r)])));
@@ -69,7 +69,7 @@ export function render(wadah) {
   const ubah = (k) => (e) => { pilih = { ...pilih, [k]: e.target.value }; wadahKategori.replaceChildren(bagianKategori(db)); };
   isi(wadah, judul,
     bagian('Per tahun', 'banding',
-      el('p', { class: 'catatan' }, '"—" berarti data tahap itu tidak ada untuk tahun tersebut (mis. riwayat 2022–2024 hanya mencatat pendanaan dan PIMNAS). Peringkat pendanaan nasional diambil dari data nasional (pengumuman resmi Kemdiktisaintek).'),
+      el('p', { class: 'catatan' }, '"—" berarti data tahap itu tidak ada untuk tahun tersebut (mis. riwayat 2022–2024 hanya mencatat pendanaan dan PIMNAS). Peringkat pendanaan nasional diambil dari data nasional (pengumuman resmi Kemdiktisaintek); "tidak didanai" berarti PT kita tidak tercantum di pengumuman tahun itu.'),
       el('div', { id: 'tabel-tahunan' }, tabel(kolom, baris, { namaUnduh: 'perbandingan-per-tahun' })),
       el('h3', {}, 'Hasil nasional per tahun'),
       grafik(opsiGaris, { namaUnduh: 'hasil-nasional-per-tahun', label: 'Jumlah tim didanai, insentif, dan PIMNAS per tahun', tinggi: 320 })),

@@ -290,8 +290,10 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
   diunggah Politeknik Negeri Sriwijaya. Angkanya cocok dengan Grand Total surat itu (403 judul, Rp2.783.355.000).
 - **PT tanpa kode** di dokumen lama dicocokkan lewat nama baku dan alias ke kode dari tahun lain. Yang tetap tidak cocok
   disimpan dengan kunci `NAMA:<nama resmi>`. Potongan nama yang generik ("Universitas", "Negeri") tidak pernah ditebak.
-- **Medali**: "Juara 1/2/3" di SK = Emas/Perak/Perunggu; skor sama dengan Awarding (bagian l). Satu medali emas presentasi
-  2021 tidak dihitung karena nama PT-nya tergabung dengan baris tetangga di PDF (tercatat di catatan 2021).
+- **Medali**: "Juara 1/2/3" di SK = Emas/Perak/Perunggu; skor sama dengan Awarding (bagian l). Tiap kategori wajib berjumlah
+  emas = perak = perunggu (medali yang nama PT-nya tidak terbaca ikut dihitung dan dicatat); bila timpang, skrip berhenti.
+  Di SK 2021 sel nama PT terpusat pada nomor juara, jadi baris-baris kolom PT digabung per sel lalu dipasangkan dengan nomor terdekat.
+- **Pencocokan nama tanpa kode** lewat potongan atau gabungan nama ditulis ke `local/cocok-nama-pt.txt` untuk ditinjau.
 - **Dana**: pendanaan Vokasi 2022 tidak mencantumkan dana per PT, jadi kartu dana 2022 diberi label "sebagian".
 - **Belum ada data**: peserta PIMNAS 2021; medali nasional 2020, 2023, 2024 (tautan resmi SK 2024 sudah tidak aktif);
   dana pendanaan 2026 (PDF tidak mencantumkan).

@@ -185,6 +185,9 @@ def teks_repo():
 IZIN_ANGKA = {"320060000"}
 
 
+BERKAS_LEMBAGA = ("data/nasional.js", "assets/logo-pt/", "js/data/logoPt.js", "tools/unduh_logo_pt.py", "tools/spek_nasional.py")
+
+
 def nama_lembaga():
     """Potongan 2–6 kata dari nama PT resmi di data/nasional.js (data publik): bukan nama orang."""
     f = AKAR / "data" / "nasional.js"
@@ -200,7 +203,7 @@ def nama_lembaga():
     for th in d["tahun"].values():  # PT tanpa kode: kuncinya "NAMA:<nama resmi>"
         for j in ("pendanaan", "insentif", "pimnas"):
             for kode in (th.get(j) or {}):
-                if kode.startswith("NAMA:"):
+                if kode.startswith("NAMA:") and re.match(r"(Universitas|Institut|Politeknik|Sekolah Tinggi|Akademi|STIKES|STKIP|IKIP|AMIK)\b", kode[5:]):
                     k = norm(kode[5:])
                     hasil |= {" ".join(k[i:i + m]) for m in range(2, 7) for i in range(len(k) - m + 1)}
     return hasil
@@ -228,7 +231,9 @@ def main():
         digit = {x for x in re.findall(r"\d{8,}", t) if int(x) % 100_000}
         em = {x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", t)}
         # potongan alamat web ("en wikipedia org") bukan nama orang
-        hit_nama = {x for x in (nama & ngram) - izin_nama - izin_pt if not set(x.split()) & {'org', 'com', 'www', 'http', 'https', 'wikipedia', 'wp', 'ac'}}
+        # nama lembaga hanya dimaafkan di berkas data nasional dan logo PT, bukan di seluruh repo
+        izin_berkas = izin_pt if any(str(f).replace("\\", "/").startswith(p) for p in BERKAS_LEMBAGA) else set()
+        hit_nama = {x for x in (nama & ngram) - izin_nama - izin_berkas if not set(x.split()) & {'org', 'com', 'www', 'http', 'https', 'wikipedia', 'wp', 'ac'}}
         sintetis_saja = {x for x in hit_nama if all(w in kosakata for w in x.split())}
         kebetulan += len(sintetis_saja)
         hasil = {"nama": len(hit_nama - sintetis_saja), "angka": len((digit & angka) - IZIN_ANGKA), "email": len(em & email), "judul": len(judul & ngram)}

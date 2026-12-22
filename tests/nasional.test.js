@@ -172,3 +172,16 @@ test('pendanaan: tanpa PDF memakai data nasional tahun terpilih, berlabel sumber
   kosongkan();
   setelNasional(null);
 });
+
+test('nasional: pemeriksa menolak deret angka panjang (NIM/NRP) di nama PT dan catatan, serta isi sumber yang tidak wajar', () => {
+  const a = N(); a.pt['000004'].nama = 'Universitas Delta 1234567890';
+  benar(!periksaNasional(a).ok, 'nama PT + NRP');
+  const b = N(); b.tahun[2025].catatan = ['Ketua 1234567890 mundur'];
+  benar(!periksaNasional(b).ok, 'catatan + NRP');
+  const c = N(); c.sumber[0].url = 'javascript:alert(1)';
+  benar(!periksaNasional(c).ok, 'url bukan https');
+  const d = N(); d.sumber[0].berkas = 'Budi Santoso 1234567890.pdf';
+  benar(!periksaNasional(d).ok, 'nama berkas memuat NRP');
+  const e = N(); e.sumber.push({ tahun: 2021, jenis: 'medali', jalur: 'gabung', berkas: 'SK.pdf', url: '(drive arsip KSN) SK Pemenang PIMNAS 2021, Nomor 2617/J3/KM.02.13/2021' });
+  benar(periksaNasional(e).ok, `sumber arsip non-web yang wajar tetap lolos: ${periksaNasional(e).masalah}`);
+});
