@@ -70,15 +70,30 @@ export function perBidang(N, tahun, jenis) {
   return { bidang: Object.fromEntries(Object.entries(bidang).sort((a, b) => b[1] - a[1])), tanpaRincian };
 }
 
-/** Klasemen medali (skor awarding); null bila tahun itu belum ada data medali. */
+/** Tahun terakhir yang juara umumnya dihitung dari perolehan emas (Pedoman PIMNAS 36 dan 37). */
+const EMAS_SAMPAI = 2024;
+
+/**
+ * Klasemen medali; null bila tahun itu belum ada data medali. Aturan juara umum berbeda per tahun:
+ * - 'emas' (sampai 2024): nilai = 0,8·3·emas presentasi + 0,2·3·emas poster; seri dipecah nilai perak, lalu perunggu.
+ * - 'skor' (2025): 0,8·(3E+2P+1B) presentasi + 0,2·(3E+2P+1B) poster, seperti template awarding.
+ */
 export function klasemenMedali(N, tahun) {
   const t = N.tahun[tahun];
   if (!t?.medali) return null;
+  const aturan = Number(tahun) <= EMAS_SAMPAI ? 'emas' : 'skor';
   const baris = Object.entries(t.medali).map(([kode, m]) => {
     const jumlah = (k) => (m.presentasi?.[k] || 0) + (m.poster?.[k] || 0);
-    return { kode, nama: namaPT(N, kode), ...Object.fromEntries(MEDALI.map((k) => [k, jumlah(k)])), skor: m.skor };
-  }).sort((a, b) => b.skor - a.skor || b.emas - a.emas || a.nama.localeCompare(b.nama, 'id'));
-  return { sumber: t.sumberMedali || null, baris: beriPeringkat(baris, (x) => x.skor) };
+    const bobot = (k) => 8 * (m.presentasi?.[k] || 0) + 2 * (m.poster?.[k] || 0); // ×10 supaya perbandingan memakai bilangan bulat
+    return { kode, nama: namaPT(N, kode), ...Object.fromEntries(MEDALI.map((k) => [k, jumlah(k)])),
+      emasPresentasi: m.presentasi?.emas || 0, emasPoster: m.poster?.emas || 0, skor: m.skor,
+      nilai: aturan === 'emas' ? (3 * bobot('emas')) / 10 : m.skor,
+      urut: aturan === 'emas' ? [bobot('emas'), bobot('perak'), bobot('perunggu')] : [m.skor] };
+  });
+  const banding = (a, b) => { const i = a.urut.findIndex((x, n) => x !== b.urut[n]); return i < 0 ? 0 : b.urut[i] - a.urut[i]; };
+  baris.sort((a, b) => banding(a, b) || a.nama.localeCompare(b.nama, 'id'));
+  for (const b of baris) b.peringkat = 1 + baris.filter((x) => banding(x, b) < 0).length;
+  return { sumber: t.sumberMedali || null, aturan, baris };
 }
 
 /** Tren satu PT di semua tahun: {total, peringkat, dari} per jenis (0 bila tidak muncul), null bila jenis belum ada datanya. */
@@ -93,7 +108,7 @@ export function profilPT(N, kode) {
     }
     const k = klasemenMedali(N, tahun);
     const m = k?.baris.find((x) => x.kode === kode);
-    baris.medali = k ? { skor: m?.skor ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
+    baris.medali = k ? { skor: m?.nilai ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
     return baris;
   });
 }
@@ -171,7 +186,7 @@ export function ringkasPT(N, tahun, kode) {
   }
   const k = klasemenMedali(N, tahun);
   const m = k?.baris.find((x) => x.kode === kode);
-  hasil.medali = k ? { skor: m?.skor ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
+  hasil.medali = k ? { skor: m?.nilai ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
   return hasil;
 }
 

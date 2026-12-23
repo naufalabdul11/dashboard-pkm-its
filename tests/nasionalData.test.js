@@ -40,15 +40,18 @@ test('data nasional: peserta PIMNAS 2021 = 735 tim dari 108 PT; UGM 124 dan Undi
 
 test('halaman nasional: Favorit "—" untuk tahun yang sumbernya tidak mencatat Favorit', () => {
   const d = document.createElement('div'); renderNasional(d, NASIONAL);
-  const favorit = (th) => { [...d.querySelectorAll('.pilih-tahun button')].find((b) => b.textContent === th).click(); return d.querySelector('#nas-medali tbody tr').children[5].textContent; };
+  const favorit = (th) => { [...d.querySelectorAll('.pilih-tahun button')].find((b) => b.textContent === th).click(); return d.querySelector('#nas-medali tbody tr').children[6].textContent; };
   sama(favorit('2023'), '—');
   benar(favorit('2024') !== '—');
 });
 
 test('data nasional: medali 2020, 2023, 2024 = rekap peringkat staf KSN; 2021 = SK resmi', () => {
   const m = (th) => klasemenMedali(NASIONAL, th);
-  sama([2020, 2021, 2023, 2024].map((th) => { const b = m(th).baris; const its = b.find((x) => x.kode === '002002'); return [b[0].nama, b[0].skor, its.skor, its.peringkat]; }),
-    [['Universitas Gadjah Mada', 61.8, 14.2, 4], ['Universitas Gadjah Mada', 51.2, 23.6, 3], ['Universitas Gadjah Mada', 30, 24.2, 2], ['Universitas Gadjah Mada', 31.2, 16, 3]]);
+  sama([2020, 2021, 2022, 2023, 2024, 2025].map((th) => { const b = m(th).baris; return [b[0].nama, b.find((x) => x.kode === '002002').peringkat]; }),
+    [['Universitas Gadjah Mada', 4], ['Universitas Gadjah Mada', 3], ['Institut Pertanian Bogor', 3], ['Universitas Gadjah Mada', 4], ['Universitas Hasanuddin', 3], ['Universitas Hasanuddin', 5]],
+    'juara umum dan peringkat ITS seperti diberitakan ITS, Kompas, dan GoodStats');
+  sama(m(2023).baris.find((x) => x.nama === 'Universitas Hasanuddin').peringkat, 7, 'GoodStats: Unhas peringkat 7 di 2023');
+  sama(m(2025).baris.find((x) => x.nama === 'Universitas Diponegoro').peringkat, 4, 'Undip peringkat 4 di 2025');
   const its24 = NASIONAL.tahun[2024].medali['002002'];
   sama([its24.presentasi.emas, its24.presentasi.perak, its24.presentasi.perunggu, its24.poster.emas, its24.poster.perak, its24.poster.perunggu], [3, 2, 2, 3, 5, 1], '= Rekap Prestasi Kontingen PIMNAS 37');
   sama(m(2023).sumber, 'rekap staf KSN');

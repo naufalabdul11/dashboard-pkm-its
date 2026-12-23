@@ -54,12 +54,14 @@ function bagianMedali(N, tahun, kodeKita) {
   const adaFavorit = k.baris.some((b) => b.favorit > 0); // 2020, 2021, 2023: sumbernya tidak memuat Favorit
   const sel = (t, kelas) => el('td', { class: kelas ?? 'angka' }, t);
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
-    el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Skor = 80% presentasi + 20% poster (emas 3, perak 2, perunggu 1); favorit tidak dihitung.`),
+    el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. ${k.aturan === 'emas'
+      ? 'Peringkat memakai aturan juara umum Pedoman PIMNAS: nilai dari medali emas (presentasi 80%, poster 20%, dikali 3); bila sama, dilihat perak lalu perunggu.'
+      : 'Peringkat memakai skor 80% presentasi + 20% poster (emas 3, perak 2, perunggu 1).'} Favorit tidak dihitung.`),
     el('div', { class: 'gulir' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas', 'Perak', 'Perunggu', 'Favorit', 'Skor'].map((h) => el('th', h === 'Perguruan tinggi' ? {} : { class: 'angka' }, h)))),
+      el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas presentasi', 'Emas poster', 'Perak', 'Perunggu', 'Favorit', 'Nilai'].map((h) => el('th', h === 'Perguruan tinggi' ? {} : { class: 'angka' }, h)))),
       el('tbody', {}, k.baris.slice(0, 15).map((b) => el('tr', { class: b.kode === kodeKita ? 'sorot' : '' },
-        sel(String(b.peringkat)), sel(b.nama, ''), sel(String(b.emas)), sel(String(b.perak)), sel(String(b.perunggu)), sel(adaFavorit ? String(b.favorit) : '—'),
-        sel(b.skor.toLocaleString('id-ID')))))),
+        sel(String(b.peringkat)), sel(b.nama, ''), sel(String(b.emasPresentasi)), sel(String(b.emasPoster)), sel(String(b.perak)), sel(String(b.perunggu)), sel(adaFavorit ? String(b.favorit) : '—'),
+        sel(b.nilai.toLocaleString('id-ID')))))),
     k.baris.length > 15 ? el('p', { class: 'kecil' }, `Ditampilkan 15 dari ${k.baris.length} PT peraih medali.`) : null));
 }
 
@@ -80,7 +82,7 @@ function bagianProfil(N, kodeAwal) {
     hasil.replaceChildren(
       el('h3', {}, a.nama),
       el('div', { class: 'gulir' }, el('table', {},
-        el('thead', {}, el('tr', {}, ['Tahun', 'Didanai', 'Insentif', 'PIMNAS', 'Skor medali'].map((h) => el('th', h === 'Tahun' ? {} : { class: 'angka' }, h)))),
+        el('thead', {}, el('tr', {}, ['Tahun', 'Didanai', 'Insentif', 'PIMNAS', 'Nilai medali'].map((h) => el('th', h === 'Tahun' ? {} : { class: 'angka' }, h)))),
         el('tbody', {}, p.map((r) => el('tr', {}, el('td', {}, String(r.tahun)), ...['pendanaan', 'insentif', 'pimnas', 'medali'].map((j) => el('td', { class: 'angka' }, selProfil(r[j])))))))),
       grafik({
         tooltip: { trigger: 'axis' }, legend: { top: 0 },

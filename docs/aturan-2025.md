@@ -295,6 +295,13 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
   Di SK 2021 sel nama PT terpusat pada nomor juara, jadi baris-baris kolom PT digabung per sel lalu dipasangkan dengan nomor terdekat.
 - **Pencocokan nama tanpa kode** lewat potongan atau gabungan nama ditulis ke `local/cocok-nama-pt.txt` untuk ditinjau.
 - **Dana**: pendanaan Vokasi 2022 tidak mencantumkan dana per PT, jadi kartu dana 2022 diberi label "sebagian".
+- **Peringkat juara umum** mengikuti aturan tahun itu, bukan satu rumus untuk semua tahun:
+  - 2020–2024: nilai = 0,8 × 3 × emas presentasi + 0,2 × 3 × emas poster; bila sama, dilihat perak lalu perunggu (Pedoman PIMNAS
+    ke-36 dan ke-37, "Penetapan Juara Umum").
+  - 2025: 0,8 × (3E+2P+1B) presentasi + 0,2 × (3E+2P+1B) poster (template awarding KSN).
+  - Diuji dengan peringkat yang diberitakan: juara umum UGM (2020, 2021, 2023), IPB (2022), Unhas (2024, 2025); ITS 4, 3, 3, 4, 3, 5
+    untuk 2020–2025; Unhas ke-7 (2023); Undip ke-4 (2025). Pedoman 2025 belum ditemukan, jadi aturan 2025 disimpulkan dari
+    peringkat yang diberitakan.
 - **Medali 2020, 2023, 2024**: rekap staf KSN saat penganugerahan (arsip Drive KSN), disimpan per kelas di `data/sumber/` (hanya
   nama PT). Hitungan per PT sama dengan tabel peringkat buatan staf; tiga PT yang terlewat di tabel itu (Andalas dan UPI 2020,
   Al-Azhar Indonesia 2024) tetap dihitung. Medali 2024 ITS sama dengan Rekap Prestasi Kontingen PIMNAS 37. Dua sel medali 2020

@@ -148,7 +148,7 @@ export function render(wadah) {
       el('button', { class: 'tombol garis', type: 'button', onclick: () => unduhSheet(`Awarding PIMNAS ${tahunDataset(ambil())}`, keSheetAwarding(ambil().awarding, daftar)) }, ikon('unggah'), 'Unduh Excel'),
       el('label', { class: 'tombol garis', for: 'aw-impor' }, 'Impor template Excel'), inputImpor),
     pesanEl,
-    el('p', { class: 'catatan' }, `Skor PT = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster. Favorit dicatat, tidak masuk skor. `,
+    el('p', { class: 'catatan' }, `Skor PT = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster (dipakai di PIMNAS 38; aturan juara umum bisa berubah, cocokkan dengan pedoman tahun berjalan). Favorit dicatat, tidak masuk skor. `,
       ambil().contoh ? 'Data contoh: isian tidak disimpan.' : `Isian PKM ${ambil().awarding.tahun} tersimpan otomatis di browser ini (per tahun; ubah tahun di halaman Unggah Data).`,
       daftar.length ? '' : ' Unggah PDF peserta PIMNAS supaya nama perguruan tinggi bisa dipilih dari daftar.'),
     datalist,

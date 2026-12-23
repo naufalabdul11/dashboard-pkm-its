@@ -191,3 +191,11 @@ test('nasional: pemeriksa menolak deret angka panjang (NIM/NRP) di nama PT dan c
   const e = N(); e.sumber.push({ tahun: 2021, jenis: 'medali', jalur: 'gabung', berkas: 'SK.pdf', url: '(drive arsip KSN) SK Pemenang PIMNAS 2021, Nomor 2617/J3/KM.02.13/2021' });
   benar(periksaNasional(e).ok, `sumber arsip non-web yang wajar tetap lolos: ${periksaNasional(e).masalah}`);
 });
+
+test('nasional: juara umum sampai 2024 dari emas (presentasi 80%, poster 20%), seri dipecah perak; mulai 2025 skor 3-2-1', () => {
+  const M = { '000001': { presentasi: { emas: 2, perak: 0 }, poster: {}, skor: 4.8 }, '000002': { presentasi: { emas: 1, perak: 6 }, poster: { emas: 4 }, skor: 14.4 }, '000003': { presentasi: { emas: 2, perak: 1 }, poster: {}, skor: 6.4 } };
+  const D = N(); D.tahun[2024] = { ...D.tahun[2023], medali: M }; D.tahun[2025].medali = M;
+  sama(klasemenMedali(D, 2024).baris.map((b) => [b.peringkat, b.kode, b.nilai]), [[1, '000002', 4.8], [2, '000003', 4.8], [3, '000001', 4.8]]);
+  sama(klasemenMedali(D, 2025).baris.map((b) => b.kode), ['000002', '000003', '000001']);
+  sama([klasemenMedali(D, 2024).aturan, klasemenMedali(D, 2025).aturan], ['emas', 'skor']);
+});
