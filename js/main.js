@@ -47,6 +47,8 @@ async function tampil() {
   }
 }
 
+document.fonts?.ready.then(gulirMenu); // lebar menu berubah setelah huruf selesai dimuat
+window.addEventListener('resize', gulirMenu);
 window.addEventListener('hashchange', () => tampil().then(() => window.scrollTo(0, 0)));
 // Halaman selain Unggah digambar ulang saat data berubah (Unggah menggambar dirinya sendiri).
 const spanduk = document.getElementById('spanduk-contoh');
