@@ -4,6 +4,7 @@ import { muatContoh } from './contoh.js';
 
 export const ATRIBUSI = 'Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, '
   + 'berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. '
+  + 'Dashboard dibangun dengan bantuan AI (Claude Code); kebutuhan, aturan perhitungan, sumber data, dan pemeriksaan hasil ditentukan oleh penulis. '
   + 'Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. '
   + 'Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.';
 
@@ -38,7 +39,7 @@ export function render(wadah) {
     judulHalaman('Tentang dan panduan', 'Atribusi, privasi, dan panduan singkat memakai dashboard.'),
     el('h3', {}, 'Tentang'),
     el('p', {}, ATRIBUSI),
-    el('p', {}, 'Halaman publik untuk mahasiswa: ', el('a', { href: 'publik.html', target: '_blank', rel: 'noopener' }, 'PKM ITS dalam Angka'), ' (hanya angka agregat). Data seluruh perguruan tinggi 2020–2026: ', el('a', { href: 'nasional.html', target: '_blank', rel: 'noopener' }, 'PKM Nasional dalam Angka'), '.'),
+    el('p', {}, 'Halaman publik untuk mahasiswa: ', el('a', { href: 'publik.html', target: '_blank', rel: 'noopener' }, 'PKM ITS dalam Angka'), ' (hanya angka agregat). Data seluruh perguruan tinggi 2018–2026: ', el('a', { href: 'nasional.html', target: '_blank', rel: 'noopener' }, 'PKM Nasional dalam Angka'), '.'),
     el('h3', {}, 'Privasi'),
     el('ul', {},
       el('li', {}, 'Semua file diolah di browser Anda. Halaman ini dikunci (Content Security Policy) sehingga tidak dapat mengirim data ke server mana pun.'),

@@ -4,9 +4,14 @@ Dashboard web statis untuk merangkum data Program Kreativitas Mahasiswa (PKM) IT
 Simbelmawa, pengumuman pendanaan dan insentif, PIMNAS, serta penghargaan Liga. File ekspor diolah langsung di browser,
 dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 
-> Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.
+> Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. Dashboard dibangun dengan bantuan AI (Claude Code); kebutuhan, aturan perhitungan, sumber data, dan pemeriksaan hasil ditentukan oleh penulis. Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.
 
-**Demo dengan data sintetis:** buka situs dengan `?contoh=1` di akhir alamat, atau klik **Muat data contoh** di halaman Ringkasan.
+**Buka situsnya:**
+
+- [Dashboard utama](https://naufalabdul11.github.io/dashboard-pkm-its/): untuk mengolah file sendiri, langsung di browser
+- [Demo dengan data sintetis](https://naufalabdul11.github.io/dashboard-pkm-its/?contoh=1): atau klik **Muat data contoh** di halaman Ringkasan
+- [PKM Nasional dalam Angka](https://naufalabdul11.github.io/dashboard-pkm-its/nasional.html): seluruh perguruan tinggi, 2018–2026
+- [PKM ITS dalam Angka](https://naufalabdul11.github.io/dashboard-pkm-its/publik.html): angka agregat ITS
 
 ![Ringkasan](docs/gambar/ringkasan.png)
 
@@ -25,7 +30,7 @@ dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 | **Perbandingan** | Jumlah tim per tahap dari tahun ke tahun, serta per bidang, fakultas, atau departemen. |
 | **Unggah Data** | Seret file (jenisnya dikenali otomatis), kotak tempel Simbelmawa, laporan pembersihan data, dan tombol simpan arsip tahunan. |
 | **Tentang** | Atribusi, privasi, panduan singkat, dan file contoh. |
-| **PKM Nasional dalam Angka** (`nasional.html`) | Halaman publik dari pengumuman resmi 2018–2026 seluruh perguruan tinggi: total nasional, 10 besar berlogo untuk pendanaan, insentif, dan PIMNAS, per bidang, klasemen medali 2018–2026, dan profil serta perbandingan PT antar-tahun. Hanya angka per PT. |
+| **PKM Nasional dalam Angka** (`nasional.html`) | Halaman publik dari pengumuman resmi 2018–2026 seluruh perguruan tinggi: total nasional, 10 besar berlogo untuk pendanaan, insentif, dan PIMNAS, per bidang, klasemen medali 2020–2026, dan profil serta perbandingan PT antar-tahun. Hanya angka per PT. |
 | **PKM ITS dalam Angka** (`publik.html`) | Halaman publik untuk mahasiswa: angka agregat per tahun, per bidang, dan per fakultas, serta tautan Linktree KSN. Diterbitkan pengurus dari halaman Database setelah lolos pemeriksaan privasi. |
 
 Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun bisa disimpan sebagai arsip Excel bertabel

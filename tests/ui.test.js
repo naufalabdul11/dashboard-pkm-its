@@ -409,7 +409,7 @@ import { ATRIBUSI } from '../js/ui/tentang.js';
 import { BERKAS } from '../demo/data-contoh.js';
 test('tentang: atribusi persis, DPTSI ITS, unduhan contoh, versi pustaka', async () => {
   const d = await gambar('../js/ui/tentang.js');
-  sama(ATRIBUSI, 'Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.');
+  sama(ATRIBUSI, 'Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. Dashboard dibangun dengan bantuan AI (Claude Code); kebutuhan, aturan perhitungan, sumber data, dan pemeriksaan hasil ditentukan oleh penulis. Portal SIM Puspresnas ITS dibangun oleh DPTSI ITS, bukan oleh penulis. Dashboard ini tidak berafiliasi resmi dengan Kemdiktisaintek, Simbelmawa, maupun DPTSI ITS.');
   benar(d.textContent.includes(ATRIBUSI));
   const unduh = [...d.querySelectorAll('a[download]')].map((a) => decodeURI(a.getAttribute('href')));
   benar(BERKAS.every((b) => unduh.includes(`demo/${b.nama}`)), 'semua berkas contoh bisa diunduh');

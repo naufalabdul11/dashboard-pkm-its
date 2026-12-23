@@ -5,6 +5,7 @@ Pakai:  python tools/buat_tangkapan_layar.py   (server lokal harus berjalan: pyt
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent.parent
@@ -14,26 +15,22 @@ from jalankan_tes import pilih_browser  # noqa: E402
 HALAMAN = ["ringkasan", "liga", "review", "simbelmawa", "pendanaan", "awarding", "penghargaan", "perbandingan"]
 
 
+def tangkap(exe, keluar, nama, alamat):
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
+        subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=120000",
+                        "--window-size=1280,900", "--hide-scrollbars", f"--screenshot={keluar / (nama + '.png')}",
+                        f"http://127.0.0.1:8000/{alamat}"], capture_output=True, timeout=180)
+    return nama, (keluar / f"{nama}.png").stat().st_size
+
+
 def main():
     exe = pilih_browser()
     keluar = AKAR / "docs" / "gambar"
     keluar.mkdir(parents=True, exist_ok=True)
-    for h in HALAMAN:
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-            subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=120000",
-                            "--window-size=1280,900", "--hide-scrollbars", f"--screenshot={keluar / (h + '.png')}",
-                            f"http://127.0.0.1:8000/?contoh=1#{h}"], capture_output=True, timeout=180)
-        print(h, (keluar / f"{h}.png").stat().st_size)
-    for nama in ("publik", "nasional"):
-        tangkap_publik(exe, keluar, nama)
-
-
-def tangkap_publik(exe, keluar, nama):
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-        subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=120000",
-                        "--window-size=1280,900", "--hide-scrollbars", f"--screenshot={keluar / (nama + '.png')}",
-                        f"http://127.0.0.1:8000/{nama}.html"], capture_output=True, timeout=180)
-    print(nama, (keluar / f"{nama}.png").stat().st_size)
+    tugas = [(h, f"?contoh=1#{h}") for h in HALAMAN] + [(n, f"{n}.html") for n in ("publik", "nasional")]
+    with ThreadPoolExecutor(3) as ex:  # tiga browser sekaligus: cepat tanpa membebani laptop
+        for nama, ukuran in ex.map(lambda t: tangkap(exe, keluar, *t), tugas):
+            print(nama, ukuran, flush=True)
 
 
 if __name__ == "__main__":

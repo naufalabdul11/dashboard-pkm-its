@@ -272,8 +272,8 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 
 ## (m) Data nasional 2018–2026 (tahap 13)
 
-- **Sumber**: 31 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
-  dan SK pemenang PIMNAS 2021–2022, ditambah rekap awarding KSN (Excel) untuk medali 2025. Daftar dan tautannya ada di
+- **Sumber**: 35 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
+  dan SK pemenang PIMNAS 2021–2022, ditambah rekap awarding KSN (Excel) untuk medali 2025 dan rekap medali di `data/sumber/` untuk 2020, 2023, 2024, dan 2026. Daftar dan tautannya ada di
   `tools/spek_nasional.py` dan di kaki halaman `nasional.html`.
 - **Yang disimpan** (`data/nasional.js`): hanya angka per perguruan tinggi (total, per bidang, dana), kode PT, dan nama PT.
   Daftar tim (PIMNAS, SK pemenang) dihitung per PT lalu dibuang: tidak ada nama mahasiswa atau judul. Halaman memeriksa
@@ -285,6 +285,10 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 - **Kecocokan**: setiap kolom rekap wajib sama dengan Grand Total di PDF-nya. Kolom yang tidak terbaca di baris Grand Total
   juga menghentikan skrip, kecuali dikecualikan di spek (`tanpa_total_kolom`). Kolom yang dikecualikan wajib berjumlah
   sama dengan kolom Total di setiap baris PT (Insentif Vokasi 2024 hanya mencantumkan Grand Total gabungan).
+- **Hitung ulang per PT** (23 Desember 2026): baris daftar judul di PDF dihitung ulang tanpa memakai tabel rekapnya, lalu
+  dibandingkan per PT. Hasilnya sama untuk semua PT: pendanaan 2018 dan 2020–2026 (26.625 baris), insentif 2018 dan 2020–2026
+  (3.920), peserta PIMNAS 2019–2021, 2025, dan 2026 (2.660). Yang tidak bisa dihitung ulang: pendanaan 2019 (PDF hanya memuat
+  rekap) dan peserta PIMNAS 2022–2024 (angkanya memang dihitung langsung dari daftar tim, tanpa rekap pembanding).
 - **Bidang lama**: PKM-M → PM, PKM-PE → RE, PKM-PSH → RSH, PKM-T → PI; PKM-GT dan PKM-GFK (2020–2021) dihitung sebagai GFT
   dan dicatat di catatan tahun itu.
 - **Dikti dan Vokasi digabung per tahun.** Pendanaan Vokasi 2022–2024 dibaca dari tabel "Rekapitulasi per skema" (rincian
