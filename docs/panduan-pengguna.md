@@ -134,6 +134,10 @@ Halaman **PKM Nasional dalam Angka** (`nasional.html`) dan bagian "dari data nas
    sendiri dari situs resmi kampus sebagai `local/logo-pt/<kode PT>.png`, lalu jalankan skrip itu lagi.
 5. Unggah `data/nasional.js` (dan `assets/logo-pt/`, `js/data/logoPt.js` bila berubah) ke repo GitHub.
 
+Setiap kali berkas di `js/`, `css/`, `demo/`, atau `data/nasional.js` berubah, jalankan `python -I tools/versi_aset.py` sebelum
+mengunggah. Perintah itu memberi penanda versi supaya browser pengunjung tidak mencampur berkas lama dan baru. `data/statistik.js`
+tidak perlu.
+
 ## Arti angka utama
 
 | Angka | Arti |
