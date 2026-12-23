@@ -10,8 +10,9 @@ const keBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
  * Proses daftar berkas {nama, jenis: 'xlsx'|'pdf'|'tempel', base64} berurutan.
  * @returns {Promise<{nama: string, jenis: string|null, peringatan: string[]}[]>}
  */
-export async function muatBerkas(berkas) {
+export async function muatBerkas(berkas, tahun = null) {
   const hasil = [];
+  if (tahun) setelTahun(tahun); // sebelum awarding dimuat: aturan peringkat PIMNAS mengikuti tahun isian
   for (const b of berkas) {
     const bytes = keBytes(b.base64);
     let h;
@@ -40,8 +41,7 @@ export function muatContoh(opsi = {}) {
   setelContoh(true); // spanduk tampil sejak awal pemuatan
   memuat = (async () => {
     const { BERKAS, TAHUN } = await import('../../demo/data-contoh.js');
-    await muatBerkas(BERKAS);
-    if (TAHUN) setelTahun(TAHUN); // ekspor Data Tim terbaru tidak mencantumkan tahun
+    await muatBerkas(BERKAS, TAHUN); // ekspor Data Tim terbaru tidak mencantumkan tahun
     masukkanTahunIni(); // database contoh: riwayat 2023–2024 + tahun contoh, untuk halaman Database dan Perbandingan
     return true;
   })().finally(() => { memuat = null; });

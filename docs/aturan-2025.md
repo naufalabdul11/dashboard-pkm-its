@@ -272,7 +272,7 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 
 ## (m) Data nasional 2020–2026 (tahap 13)
 
-- **Sumber**: 30 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
+- **Sumber**: 31 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
   dan SK pemenang PIMNAS 2021–2022, ditambah rekap awarding KSN (Excel) untuk medali 2025. Daftar dan tautannya ada di
   `tools/spek_nasional.py` dan di kaki halaman `nasional.html`.
 - **Yang disimpan** (`data/nasional.js`): hanya angka per perguruan tinggi (total, per bidang, dana), kode PT, dan nama PT.
@@ -299,6 +299,10 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
   - 2020–2024: nilai = 0,8 × 3 × emas presentasi + 0,2 × 3 × emas poster; bila sama, dilihat perak lalu perunggu (Pedoman PIMNAS
     ke-36 dan ke-37, "Penetapan Juara Umum").
   - 2025: 0,8 × (3E+2P+1B) presentasi + 0,2 × (3E+2P+1B) poster (template awarding KSN).
+  - Mulai 2026: capaian emas = 0,85 × emas presentasi + 0,15 × emas poster; bila sama, capaian perak lalu perunggu dengan bobot
+    yang sama (Panduan PIMNAS ke-39, 5.3). Peringkat 10 besar hasil hitungan sama persis dengan pengumuman situs resmi PIMNAS 39.
+    Halaman Awarding memakai aturan ini untuk isian tahun 2026 ke atas (`js/core/aturanPimnas.js`).
+  - Juara umum 2020–2026 cocok dengan daftar resmi "Jejak Peraih Piala Adikarta Kertawidya" di situs PIMNAS 39.
   - Diuji dengan peringkat yang diberitakan: juara umum UGM (2020, 2021, 2023), IPB (2022), Unhas (2024, 2025); ITS 4, 3, 3, 4, 3, 5
     untuk 2020–2025; Unhas ke-7 (2023); Undip ke-4 (2025). Pedoman 2025 belum ditemukan, jadi aturan 2025 disimpulkan dari
     peringkat yang diberitakan.
@@ -309,6 +313,8 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 - **Peserta PIMNAS 2021**: pengumuman 2200/J3/KM.02.13/2021; rekap per PT dicocokkan dengan daftar 735 tim di dokumen yang sama
   (108 PT, tanpa selisih).
 - **Medali 2021** (SK resmi) sama dengan rekap staf, kecuali Undip: rekap staf kurang satu emas poster (34 dari 35 kelas); SK yang dipakai.
-- **Belum ada data**: peserta dan medali PIMNAS 2026; dana pendanaan 2026 (PDF tidak mencantumkan).
+- **PIMNAS 2026 (ke-39)**: peserta dari pengumuman 3881/DST/B2/DT.01.02/2026 (420 tim, 100 PT); medali dari situs resmi PIMNAS 39,
+  disimpan per kelas di `data/sumber/` tanpa nama orang. Mulai tahun ini ada tiga Favorit per kelas.
+- **Belum ada data**: dana pendanaan 2026 (PDF tidak mencantumkan).
 - **Acuan**: 2025 = 1.590 judul didanai dari 357 PT, ITS 44 (peringkat 3); insentif ITS 13; PIMNAS ITS 12; medali
   Unhas 32,4 dan ITS 11,4. Peserta PIMNAS ITS: 33 (2020), 30 (2022), 35 (2023), 44 (2024). Diuji di `tests/nasionalData.test.js`.

@@ -10,6 +10,7 @@ import { BIDANG } from '../core/bidang.js';
 import { unduhSheet } from '../io/unduh.js';
 import { opsiTeratas } from './pendanaan.js';
 import { bacaFile } from '../io/bacaFile.js';
+import { aturanPimnas, teksAturan } from '../core/aturanPimnas.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const LABEL = { emas: 'Emas', perak: 'Perak', perunggu: 'Perunggu', favorit: 'Favorit' };
@@ -117,7 +118,7 @@ export function render(wadah) {
   function gambarForm() {
     const isian = ambil().awarding;
     form.replaceChildren(...PENILAIAN.map((pen) => el('details', { class: 'penilaian', open: '' },
-      el('summary', {}, `${LABEL_PEN[pen]} (${pen === 'presentasi' ? '80%' : '20%'} skor)`),
+      el('summary', {}, `${LABEL_PEN[pen]} (${aturanPimnas(ambil().awarding.tahun)[pen]}%)`),
       ...Object.entries(isian.kelas).filter(([, n]) => n > 0).map(([bid, n]) => el('div', { class: 'blok-bidang' },
         el('h4', {}, NAMA_BIDANG[bid] || bid),
         ...Array.from({ length: n }, (_, i) => barisKelas(pen, bid, i + 1)))))));
@@ -148,7 +149,7 @@ export function render(wadah) {
       el('button', { class: 'tombol garis', type: 'button', onclick: () => unduhSheet(`Awarding PIMNAS ${tahunDataset(ambil())}`, keSheetAwarding(ambil().awarding, daftar)) }, ikon('unggah'), 'Unduh Excel'),
       el('label', { class: 'tombol garis', for: 'aw-impor' }, 'Impor template Excel'), inputImpor),
     pesanEl,
-    el('p', { class: 'catatan' }, `Skor PT = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster (dipakai di PIMNAS 38; aturan juara umum bisa berubah, cocokkan dengan pedoman tahun berjalan). Favorit dicatat, tidak masuk skor. `,
+    el('p', { class: 'catatan' }, `Peringkat memakai aturan juara umum ${ambil().awarding.tahun ?? ''}: ${teksAturan(ambil().awarding.tahun)}. Aturan bisa berubah tiap tahun: cocokkan dengan pedoman PIMNAS yang berlaku. Favorit dicatat, tidak masuk skor. `,
       ambil().contoh ? 'Data contoh: isian tidak disimpan.' : `Isian PKM ${ambil().awarding.tahun} tersimpan otomatis di browser ini (per tahun; ubah tahun di halaman Unggah Data).`,
       daftar.length ? '' : ' Unggah PDF peserta PIMNAS supaya nama perguruan tinggi bisa dipilih dari daftar.'),
     datalist,

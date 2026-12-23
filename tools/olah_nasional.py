@@ -195,8 +195,9 @@ def baca_medali_csv(f):
         k = [x.strip() for x in baris.split(";")] + [""] * 7
         pen = (k[0] or pen or "").lower()
         for i, med in ((3, "emas"), (4, "perak"), (5, "perunggu"), (6, "favorit")):
-            if k[i] or med != "favorit":
-                hasil.append({"pt": k[i], "penilaian": pen, "raih": med})
+            for n in k[i].split("|"):  # Favorit bisa lebih dari satu per kelas (mulai 2026)
+                if n or med != "favorit":
+                    hasil.append({"pt": n.strip(), "penilaian": pen, "raih": med})
     return hasil
 
 

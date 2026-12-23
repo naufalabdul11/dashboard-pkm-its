@@ -26,10 +26,9 @@ test('data nasional 2025 medali = acuan awarding PIMNAS 38 (Unhas 32,4; ITS 11,4
   sama(k.sumber, 'rekap awarding KSN');
 });
 
-test('data nasional: 2026 pendanaan 1.121 judul; peserta PIMNAS ITS 2020–2024 = 33/59/30/35/44; 2026 belum ada data = null', () => {
+test('data nasional: 2026 pendanaan 1.121 judul; peserta PIMNAS ITS 2020–2024 dan 2026 = 33/59/30/35/44/22', () => {
   sama(totalNasional(NASIONAL, 2026).pendanaan.judul, 1121);
-  sama([2020, 2021, 2022, 2023, 2024].map((th) => ringkasPT(NASIONAL, th, '002002').pimnas.total), [33, 59, 30, 35, 44]);
-  sama([NASIONAL.tahun[2026].pimnas, NASIONAL.tahun[2026].medali], [null, null]);
+  sama([2020, 2021, 2022, 2023, 2024, 2026].map((th) => ringkasPT(NASIONAL, th, '002002').pimnas.total), [33, 59, 30, 35, 44, 22]);
 });
 
 test('data nasional: peserta PIMNAS 2021 = 735 tim dari 108 PT; UGM 124 dan Undip 37 seperti diberitakan', () => {
@@ -63,4 +62,14 @@ test('data nasional: Vokasi 2022–2024 lengkap per bidang (Grand Total 260/403/
   sama(perBidang(NASIONAL, 2024, 'pendanaan').bidang.VGK > 0, true);
   benar(NASIONAL.tahun[2023].catatan.some((c) => c.includes('0598/D4/KM.01.00/2023')));
   benar(!totalNasional(NASIONAL, 2022).pendanaan.danaLengkap && totalNasional(NASIONAL, 2024).pendanaan.danaLengkap);
+});
+
+test('data nasional 2026: 420 tim dari 100 PT; 10 besar sama persis dengan pengumuman situs resmi PIMNAS 39', () => {
+  const t = totalNasional(NASIONAL, 2026).pimnas;
+  sama([t.judul, t.pt], [420, 100]);
+  const b = klasemenMedali(NASIONAL, 2026).baris;
+  sama(b.slice(0, 10).map((x) => x.nama), ['Universitas Hasanuddin', 'Institut Pertanian Bogor', 'Institut Teknologi Sepuluh Nopember', 'Universitas Gadjah Mada', 'Universitas Airlangga',
+    'Universitas Negeri Malang', 'Universitas Indonesia', 'Universitas Padjadjaran', 'Universitas Diponegoro', 'Universitas Pendidikan Ganesha']);
+  const its = b.find((x) => x.kode === '002002');
+  sama([its.emas, its.perak, its.perunggu, its.favorit], [4, 4, 4, 1], 'ITS News: 4 emas, 4 perak, 4 perunggu, 1 favorit');
 });

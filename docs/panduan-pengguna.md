@@ -70,7 +70,8 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
 - Buka **Awarding PIMNAS**. Unggah dulu PDF peserta PIMNAS supaya nama perguruan tinggi bisa dipilih dari daftar.
 - Saat pengumuman, isi peraih Emas, Perak, Perunggu, dan Favorit setiap kelas (presentasi dan poster). Nama boleh
   diketik singkat (UGM, ITS, UNAIR): dashboard menyeragamkannya. Bila peraihnya ITS, pilih timnya.
-- Skor PT = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster.
+- Peringkat mengikuti aturan juara umum tahun yang dipilih: 2025 memakai skor 3-2-1 (presentasi 80%, poster 20%); mulai 2026 emas dulu
+  (presentasi 85%, poster 15%), lalu perak dan perunggu. Pastikan tahun data benar, dan cocokkan dengan pedoman PIMNAS yang berlaku.
   Favorit dicatat, tidak masuk skor. Peringkat diperbarui setiap kali satu kotak selesai diisi.
 - Isian tersimpan otomatis di browser yang dipakai (per tahun), jadi tidak hilang bila tab tertutup. Isian hanya ada
   di satu browser: bagikan hasilnya dengan **Unduh Excel**, atau impor template Excel dari rekan.

@@ -77,3 +77,13 @@ test('skorAwarding tanpa daftar peserta: beda huruf besar-kecil tetap satu PT; P
   sama([r.length, r[0].pt, r[0].emasPresentasi], [2, 'Universitas Gadjah Mada', 2]);
   sama(medaliKita(i, ITS, []).presentasi.perak, 1);
 });
+
+test('awarding: peringkat mengikuti aturan tahun isian (2025 skor 3-2-1; mulai 2026 emas dulu, 85/15)', () => {
+  let i = isianKosong(undefined, 2025);
+  i = setelEntri(i, 'presentasi', 'RE', 1, { emas: 'Universitas A', perak: 'Universitas B' });
+  i = setelEntri(i, 'presentasi', 'RE', 2, { emas: 'Universitas C', perak: 'Universitas B' });
+  i = setelEntri(i, 'presentasi', 'RE', 3, { perak: 'Universitas B' });
+  sama(skorAwarding(i)[0].pt, 'Universitas B');
+  const r = skorAwarding({ ...i, tahun: 2026 });
+  sama(r.map((x) => [x.pt, x.peringkat, x.skor]), [['Universitas A', 1, 0.85], ['Universitas C', 1, 0.85], ['Universitas B', 3, 0]]);
+});

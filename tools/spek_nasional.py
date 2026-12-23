@@ -108,6 +108,13 @@ DOKUMEN += [
     for th, no in ((2020, 33), (2023, 36), (2024, 37))
 ]
 
+DOKUMEN += [
+    dict(tahun=2026, jenis="pimnas", jalur="gabung", berkas="2026 PIMNAS Peserta.pdf", cara="rekap", hal=4, hal_akhir=8,
+         kolom=B9 + ["Total"], url=f"{S}/2026/10/PKM-2026-PIMNAS-Peserta-Publish-ttd.pdf"),
+    dict(tahun=2026, jenis="medali", jalur="gabung", berkas="#medali-pimnas-39-2026.csv", cara="rekap-csv", sumber_label="situs resmi PIMNAS 39",
+         url="https://pimnas39.undip.ac.id/malam-penutupan-pimnas-ke-39-umumkan-peraih-penghargaan/"),
+]
+
 # Keterbatasan sumber yang diketahui, ditampilkan di catatan tahun itu
 CATATAN_TAHUN = {
     2022: ["Pengumuman pendanaan Vokasi 2022 tidak mencantumkan dana per PT; total dana 2022 hanya PT Dikti."],

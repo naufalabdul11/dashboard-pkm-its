@@ -4,6 +4,7 @@ import { el, grafik, kartu, WARNA } from './ui/komponen.js';
 import { opsiTeratas } from './ui/grafikPT.js';
 import { inisialPT } from './ui/logo.js';
 import { BIDANG } from './core/bidang.js';
+import { teksAturan } from './core/aturanPimnas.js';
 import { tahunTersedia, tahunAwal, teratas, totalNasional, perBidang, klasemenMedali, profilPT, cariPT, periksaNasional, namaPT } from './core/nasional.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
@@ -54,9 +55,7 @@ function bagianMedali(N, tahun, kodeKita) {
   const adaFavorit = k.baris.some((b) => b.favorit > 0); // 2020, 2021, 2023: sumbernya tidak memuat Favorit
   const sel = (t, kelas) => el('td', { class: kelas ?? 'angka' }, t);
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
-    el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. ${k.aturan === 'emas'
-      ? 'Peringkat memakai aturan juara umum Pedoman PIMNAS: nilai dari medali emas (presentasi 80%, poster 20%, dikali 3); bila sama, dilihat perak lalu perunggu.'
-      : 'Peringkat memakai skor 80% presentasi + 20% poster (emas 3, perak 2, perunggu 1).'} Favorit tidak dihitung.`),
+    el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Peringkat memakai aturan juara umum ${tahun}: ${teksAturan(tahun)}. Favorit tidak dihitung.`),
     el('div', { class: 'gulir' }, el('table', {},
       el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas presentasi', 'Emas poster', 'Perak', 'Perunggu', 'Favorit', 'Nilai'].map((h) => el('th', h === 'Perguruan tinggi' ? {} : { class: 'angka' }, h)))),
       el('tbody', {}, k.baris.slice(0, 15).map((b) => el('tr', { class: b.kode === kodeKita ? 'sorot' : '' },

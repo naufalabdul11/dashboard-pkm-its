@@ -1,6 +1,8 @@
 // Data publik pengumuman PKM nasional (data/nasional.js, dibuat tools/olah_nasional.py): peringkat PT, total nasional,
 // per bidang, klasemen medali, dan profil PT antar-tahun. Fungsi murni, tanpa DOM.
 
+import { aturanPimnas, nilaiPimnas, peringkatkan } from './aturanPimnas.js';
+
 export const JENIS = ['pendanaan', 'insentif', 'pimnas'];
 const MEDALI = ['emas', 'perak', 'perunggu', 'favorit'];
 /** Nama lembaga pendidikan tinggi (data nasional memuat juga STKIP, IKIP, dsb.). */
@@ -70,30 +72,16 @@ export function perBidang(N, tahun, jenis) {
   return { bidang: Object.fromEntries(Object.entries(bidang).sort((a, b) => b[1] - a[1])), tanpaRincian };
 }
 
-/** Tahun terakhir yang juara umumnya dihitung dari perolehan emas (Pedoman PIMNAS 36 dan 37). */
-const EMAS_SAMPAI = 2024;
-
-/**
- * Klasemen medali; null bila tahun itu belum ada data medali. Aturan juara umum berbeda per tahun:
- * - 'emas' (sampai 2024): nilai = 0,8·3·emas presentasi + 0,2·3·emas poster; seri dipecah nilai perak, lalu perunggu.
- * - 'skor' (2025): 0,8·(3E+2P+1B) presentasi + 0,2·(3E+2P+1B) poster, seperti template awarding.
- */
+/** Klasemen medali menurut aturan juara umum tahun itu (lihat aturanPimnas.js); null bila belum ada data medali. */
 export function klasemenMedali(N, tahun) {
   const t = N.tahun[tahun];
   if (!t?.medali) return null;
-  const aturan = Number(tahun) <= EMAS_SAMPAI ? 'emas' : 'skor';
   const baris = Object.entries(t.medali).map(([kode, m]) => {
     const jumlah = (k) => (m.presentasi?.[k] || 0) + (m.poster?.[k] || 0);
-    const bobot = (k) => 8 * (m.presentasi?.[k] || 0) + 2 * (m.poster?.[k] || 0); // ×10 supaya perbandingan memakai bilangan bulat
-    return { kode, nama: namaPT(N, kode), ...Object.fromEntries(MEDALI.map((k) => [k, jumlah(k)])),
-      emasPresentasi: m.presentasi?.emas || 0, emasPoster: m.poster?.emas || 0, skor: m.skor,
-      nilai: aturan === 'emas' ? (3 * bobot('emas')) / 10 : m.skor,
-      urut: aturan === 'emas' ? [bobot('emas'), bobot('perak'), bobot('perunggu')] : [m.skor] };
+    const c = Object.fromEntries(['emas', 'perak', 'perunggu'].flatMap((k) => [[`${k}Presentasi`, m.presentasi?.[k] || 0], [`${k}Poster`, m.poster?.[k] || 0]]));
+    return { kode, nama: namaPT(N, kode), ...Object.fromEntries(MEDALI.map((k) => [k, jumlah(k)])), ...c, skor: m.skor, ...nilaiPimnas(c, tahun) };
   });
-  const banding = (a, b) => { const i = a.urut.findIndex((x, n) => x !== b.urut[n]); return i < 0 ? 0 : b.urut[i] - a.urut[i]; };
-  baris.sort((a, b) => banding(a, b) || a.nama.localeCompare(b.nama, 'id'));
-  for (const b of baris) b.peringkat = 1 + baris.filter((x) => banding(x, b) < 0).length;
-  return { sumber: t.sumberMedali || null, aturan, baris };
+  return { sumber: t.sumberMedali || null, aturan: aturanPimnas(tahun).jenis, baris: peringkatkan(baris, (b) => b.nama) };
 }
 
 /** Tren satu PT di semua tahun: {total, peringkat, dari} per jenis (0 bila tidak muncul), null bila jenis belum ada datanya. */

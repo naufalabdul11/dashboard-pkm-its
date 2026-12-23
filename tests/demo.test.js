@@ -1,7 +1,7 @@
 import { test, sama, benar } from './runner.js';
 import { kosongkan, ambil } from '../js/state.js';
 import { muatBerkas } from '../js/ui/contoh.js';
-import { BERKAS } from '../demo/data-contoh.js';
+import { BERKAS, TAHUN } from '../demo/data-contoh.js';
 import { hitungFunnel, hasilAkhir } from '../js/core/agregasi.js';
 import { peringkatPT } from '../js/core/peringkat.js';
 import { normJudul } from '../js/core/teks.js';
@@ -11,7 +11,7 @@ import { bahanPenghargaan, juaraUmum, mahasiswaTerbanyak, terkontributif, terpro
 test('data contoh: semua berkas dikenali dan angka sama dengan demo/acuan-demo.json', async () => {
   const acuan = await (await fetch('../demo/acuan-demo.json')).json();
   kosongkan();
-  const hasil = await muatBerkas(BERKAS);
+  const hasil = await muatBerkas(BERKAS, TAHUN);
   sama(hasil.filter((h) => !h.jenis).map((h) => h.nama), []);
   const s = ambil();
   const f = Object.fromEntries(hitungFunnel({ mentah: s.dataTim.mentah, bersih: s.dataTim.bersih, review: s.review.tim, calon: s.calonAkun.calon, akun: s.simbelmawa.usulan.length }).map((x) => [x.kunci, x.nilai]));

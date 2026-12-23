@@ -1,8 +1,9 @@
 // Awarding PIMNAS: rekap peraih medali per kelas dan peringkat perguruan tinggi secara langsung.
-// Skor PT = 0,8 × (3·Emas + 2·Perak + 1·Perunggu) presentasi + 0,2 × (3·Emas + 2·Perak + 1·Perunggu) poster.
+// Peringkat mengikuti aturan juara umum tahun isian (aturanPimnas.js); 2025: 0,8 × (3E+2P+1B) presentasi + 0,2 × (3E+2P+1B) poster.
 // Favorit dicatat tetapi TIDAK masuk skor (keputusan pemilik, 13 Des 2026).
 import { normTeks } from './teks.js';
 import { normBidang } from './bidang.js';
+import { nilaiPimnas, peringkatkan } from './aturanPimnas.js';
 
 /** Jumlah kelas per bidang di PIMNAS 38 (presentasi dan poster sama). */
 export const KELAS_AWAL = { RE: 5, RSH: 3, K: 3, PM: 3, KC: 2, PI: 1, KI: 1, VGK: 1, GFT: 1 };
@@ -46,11 +47,9 @@ export function normPT(nama, daftarPT = []) {
   return cocok ? { nama: normTeks(cocok), dikenal: true } : { nama: calon, dikenal: false };
 }
 
-const skorDari = (c) => (8 * (3 * c.emasPresentasi + 2 * c.perakPresentasi + c.perungguPresentasi)
-  + 2 * (3 * c.emasPoster + 2 * c.perakPoster + c.perungguPoster)) / 10;
 const kolom = (peringkat, penilaian) => `${peringkat}${penilaian === 'presentasi' ? 'Presentasi' : 'Poster'}`;
 
-/** Peringkat PT dari isian awarding (urut skor turun; seri = peringkat sama). */
+/** Peringkat PT dari isian awarding menurut aturan juara umum tahun isian (aturanPimnas.js). */
 export function skorAwarding(isian, daftarPT = []) {
   const m = new Map(); // kunci huruf kecil: "universitas x" dan "Universitas X" satu PT; ejaan pertama ditampilkan
   for (const [k, e] of Object.entries(isian.entri || {})) {
@@ -67,10 +66,7 @@ export function skorAwarding(isian, daftarPT = []) {
       else r[kolom(p, penilaian)]++;
     }
   }
-  const hasil = [...m.values()].map((r) => ({ ...r, skor: skorDari(r) }))
-    .sort((a, b) => b.skor - a.skor || a.pt.localeCompare(b.pt, 'id'));
-  for (const r of hasil) r.peringkat = 1 + hasil.filter((x) => x.skor > r.skor + 1e-9).length;
-  return hasil;
+  return peringkatkan([...m.values()].map((r) => { const { nilai, urut } = nilaiPimnas(r, isian.tahun); return { ...r, skor: nilai, urut }; }), (r) => r.pt);
 }
 
 /** Medali PT kita: hitungan per penilaian, skor, dan daftar entri (dengan ID tim kita bila diisi). */
@@ -88,7 +84,7 @@ export function medaliKita(isian, ptKita, daftarPT = []) {
     }
   }
   const c = Object.fromEntries(PENILAIAN.flatMap((pn) => ['emas', 'perak', 'perunggu'].map((p) => [kolom(p, pn), h[pn][p]])));
-  h.skor = skorDari(c);
+  h.skor = nilaiPimnas(c, isian.tahun).nilai;
   return h;
 }
 

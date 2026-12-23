@@ -671,7 +671,7 @@ test('Awarding: isi Emas RE kelas 1 = PT kita -> kartu dan skor; tersimpan dan k
   hapusIsian(2031);
   const d = await gambar('../js/ui/awarding.js');
   isiKotak(d, 'aw-presentasi-RE-1-emas', 'ITS');
-  sama([nilaiKartuLabel(d, 'Emas presentasi'), nilaiKartuLabel(d, 'Skor PT kita')], ['1', '2,4']);
+  sama([nilaiKartuLabel(d, 'Emas presentasi'), nilaiKartuLabel(d, 'Skor PT kita')], ['1', '0,85'], 'aturan 2026 ke atas: emas presentasi berbobot 85%');
   benar(d.querySelector('#tabel-peringkat-aw tbody tr'), 'peringkat PT tampil');
   d.remove();
   sama(muatIsian(2031).entri['presentasi|RE|1'].emas, 'ITS');
