@@ -10,12 +10,15 @@ xlsx/pdf demo/. Hanya JUMLAH temuan per jenis yang dicetak, bukan datanya. Kelua
 Nama yang seluruh katanya berasal dari kosakata generator data sintetis (tools/buat_data_sintetis.py) dianggap
 kebetulan sama, bukan kebocoran: generator tidak pernah membaca data asli. Jumlahnya tetap dilaporkan.
 """
+import html
 import json
 import os
 import re
 import subprocess
 import sys
 import warnings
+import zipfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import openpyxl
@@ -76,6 +79,65 @@ def calon_nama(teks, domain):
     return None
 
 
+def baca_asli(tugas):
+    """Satu berkas asli -> (kepala, nama, angka, email, judul), atau None bila tidak terbaca. Dijalankan di proses terpisah."""
+    f, domain = Path(tugas[0]), tugas[1]
+    warnings.filterwarnings("ignore")
+    kepala, nama, angka, email, judul = set(), set(), set(), set(), set()
+    try:
+        if f.suffix.lower() == ".csv":
+            import csv
+            with open(jalur(f), encoding="utf-8-sig", errors="replace", newline="") as h:
+                lembar = [list(csv.reader(h))]
+        else:
+            # ekspor SIM menulis dimensi sheet yang salah: reset_dimensions membuat mode hemat memori membaca semua baris
+            wb = openpyxl.load_workbook(jalur(f), read_only=True, data_only=True)
+            for ws in wb.worksheets:
+                ws.reset_dimensions()
+            lembar = [list(ws.iter_rows(values_only=True)) for ws in wb.worksheets]
+            # alamat tautan (hyperlink) tidak ikut terbaca di mode hemat memori, padahal bisa memuat nomor HP atau email
+            with zipfile.ZipFile(jalur(f)) as z:
+                for n in z.namelist():
+                    if re.fullmatch(r"xl/worksheets/_rels/.+\.rels", n):
+                        t = html.unescape(z.read(n).decode("utf-8", "replace"))
+                        angka.update(re.findall(r"\d{8,}", t))
+                        email.update(x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", t))
+    except Exception:
+        return None
+    for baris in lembar:
+        for r in baris[:1]:  # teks baris judul kolom (mis. pertanyaan Google Form) bukan data pribadi
+            for c in r or ():
+                if isinstance(c, str):
+                    kepala.add(" ".join(norm(c)[:6]))
+                    kepala.add(" ".join(norm(c)))
+        kol_nama, kol_judul = set(), set()
+        for r in baris[:10]:  # sama dengan batas pencarian header di aplikasi
+            for i, c in enumerate(r or ()):
+                if isinstance(c, str) and kolom_nama(c):
+                    kol_nama.add(i)
+                if isinstance(c, str) and KOLOM_JUDUL.search(c):
+                    kol_judul.add(i)
+        for r in baris:
+            for i, c in enumerate(r or ()):
+                if c is None:
+                    continue
+                if isinstance(c, (int, float)) and c == int(c) and abs(c) >= 10_000_000:
+                    angka.add(str(int(c)))
+                    continue
+                s = str(c)
+                angka.update(re.findall(r"\d{8,}", s))
+                email.update(x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", s))
+                k = norm(s)
+                if i in kol_nama:
+                    for bagian in re.split(r"[\n;/]| - ", s):
+                        n = calon_nama(bagian.split(",")[0], domain)
+                        if n:
+                            nama.add(n)
+                if i in kol_judul and len(k) >= 6:
+                    judul.add(" ".join(k[:6]))
+    return kepala, nama, angka, email, judul
+
+
 def kumpulkan_asli(cfg):
     domain = kata_domain()
     kepala = set()
@@ -91,50 +153,15 @@ def kumpulkan_asli(cfg):
         else:
             print(f"PERINGATAN: berkas_asli '{kunci}' tidak ditemukan dan TIDAK ikut diperiksa.")
     tak_terbaca = [f.name for f in akar.rglob("*") if f.suffix.lower() in (".xls", ".xlsb", ".ods")]
-    for f in berkas:
-        try:
-            if f.suffix.lower() == ".csv":
-                import csv
-                with open(jalur(f), encoding="utf-8-sig", errors="replace", newline="") as h:
-                    lembar = [list(csv.reader(h))]
-            else:
-                # ekspor SIM menulis dimensi sheet yang salah: mode read_only hanya membaca 1 baris -> pakai mode penuh (< 20 MB)
-                wb = openpyxl.load_workbook(jalur(f), read_only=os.stat(jalur(f)).st_size > 20_000_000, data_only=True)
-                lembar = [list(ws.iter_rows(values_only=True)) for ws in wb.worksheets]
-        except Exception:
-            tak_terbaca.append(f.name)
-            continue
-        for baris in lembar:
-            for r in baris[:1]:  # teks baris judul kolom (mis. pertanyaan Google Form) bukan data pribadi
-                for c in r or ():
-                    if isinstance(c, str):
-                        kepala.add(" ".join(norm(c)[:6]))
-                        kepala.add(" ".join(norm(c)))
-            kol_nama, kol_judul = set(), set()
-            for r in baris[:10]:  # sama dengan batas pencarian header di aplikasi
-                for i, c in enumerate(r or ()):
-                    if isinstance(c, str) and kolom_nama(c):
-                        kol_nama.add(i)
-                    if isinstance(c, str) and KOLOM_JUDUL.search(c):
-                        kol_judul.add(i)
-            for r in baris:
-                for i, c in enumerate(r or ()):
-                    if c is None:
-                        continue
-                    if isinstance(c, (int, float)) and c == int(c) and abs(c) >= 10_000_000:
-                        angka.add(str(int(c)))
-                        continue
-                    s = str(c)
-                    angka.update(re.findall(r"\d{8,}", s))
-                    email.update(x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", s))
-                    k = norm(s)
-                    if i in kol_nama:
-                        for bagian in re.split(r"[\n;/]| - ", s):
-                            n = calon_nama(bagian.split(",")[0], domain)
-                            if n:
-                                nama.add(n)
-                    if i in kol_judul and len(k) >= 6:
-                        judul.add(" ".join(k[:6]))
+    # berkas terbesar lebih dulu supaya beban antarproses merata; 6 proses agar memori laptop tetap longgar
+    urut = sorted(berkas, key=lambda f: -os.stat(jalur(f)).st_size)
+    with ProcessPoolExecutor(6) as ex:
+        for f, h in zip(urut, ex.map(baca_asli, [(str(f), domain) for f in urut])):
+            if h is None:
+                tak_terbaca.append(f.name)
+                continue
+            for kumpulan, baru in zip((kepala, nama, angka, email, judul), h):
+                kumpulan |= baru
     for p in cfg.get("pdf_asli", {}).values():
         if Path(p).exists():
             with pymupdf.open(p) as d:

@@ -278,6 +278,10 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 - **Yang disimpan** (`data/nasional.js`): hanya angka per perguruan tinggi (total, per bidang, dana), kode PT, dan nama PT.
   Daftar tim (PIMNAS, SK pemenang) dihitung per PT lalu dibuang: tidak ada nama mahasiswa atau judul. Halaman memeriksa
   berkas dengan `periksaNasional` sebelum menampilkannya.
+- **Kode PT yang berganti** (pemekaran wilayah LLDIKTI, menjadi PTN): 17 kampus punya dua kode di dokumen antartahun,
+  misalnya Universitas Muhammadiyah Riau 101018 → 171018. Kampus dengan nama yang sama disatukan ke kode terbarunya, jadi
+  riwayatnya utuh. Total judul tidak berubah. Pendanaan 2018 menjadi 429 PT (bukan 430 baris) karena Universitas
+  Singaperbangsa Karawang tercantum dengan dua kode di surat itu. STIKES Hang Tuah Surabaya dan Pekanbaru tetap terpisah.
 - **Kecocokan**: setiap kolom rekap wajib sama dengan Grand Total di PDF-nya. Kolom yang tidak terbaca di baris Grand Total
   juga menghentikan skrip, kecuali dikecualikan di spek (`tanpa_total_kolom`). Kolom yang dikecualikan wajib berjumlah
   sama dengan kolom Total di setiap baris PT (Insentif Vokasi 2024 hanya mencantumkan Grand Total gabungan).

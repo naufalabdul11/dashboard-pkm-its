@@ -59,6 +59,36 @@ def kunci_nama(n):
 JANGAN_TEBAK = {"universitas al azhar", "sekolah tinggi farmasi indonesia perintis padang", "sekolah tinggi ilmu kesehatan bali"}
 
 
+# nama sama tetapi kampusnya berbeda (kode wilayah 07 = Jawa Timur, 10 = Riau): diberi nama tampil sendiri, tidak digabung
+NAMA_TETAP = {"073132": "Sekolah Tinggi Ilmu Kesehatan Hang Tuah Surabaya", "103061": "Sekolah Tinggi Ilmu Kesehatan Hang Tuah Pekanbaru"}
+
+
+def kode_berganti(nama):
+    """Kode lama -> kode terbaru untuk kampus bernama sama yang kodenya berganti (pemekaran wilayah LLDIKTI, menjadi PTN).
+    nama: kode -> (nama tampil, tahun terakhir dipakai)."""
+    kelompok = collections.defaultdict(list)
+    for kode, (n, th) in nama.items():
+        kelompok[kunci_nama(n)].append((th, kode))
+    return {kode: max(isi)[1] for isi in kelompok.values() if len(isi) > 1 for _, kode in isi if kode != max(isi)[1]}
+
+
+def gabung_entri(a, b):
+    """Jumlahkan dua entri satu PT (total, dana, tanpaRincian, bidang, medali) secara rekursif."""
+    if a is None or b is None:
+        return b if a is None else a
+    if isinstance(a, dict):
+        return {k: gabung_entri(a.get(k), b.get(k)) for k in [*a, *(k for k in b if k not in a)]}
+    return a + b
+
+
+def satukan_kode(per_kode, ganti):
+    hasil = {}
+    for kode, v in per_kode.items():
+        k = ganti.get(kode, kode)
+        hasil[k] = gabung_entri(hasil[k], v) if k in hasil else v
+    return hasil
+
+
 class DaftarPT:
     """Kode PT <-> nama; pencocokan nama tanpa kode (dokumen lama, daftar tim)."""
 
@@ -298,7 +328,21 @@ def main():
                 n[(pen, med)] += 1
             cek_medali(n, lewat, s["berkas"].lstrip("@#"))
             print(f"✓ {s['berkas'].lstrip('@#'):48} {dict(sorted(n.items()))}")
-    # 3) keluaran
+    # 3) kampus yang kodenya berganti disatukan ke kode terbarunya
+    for kode, n in NAMA_TETAP.items():
+        if kode in reg.nama:
+            reg.nama[kode] = (n, reg.nama[kode][1])
+    ganti = kode_berganti(reg.nama)
+    for per_jenis in data.values():
+        for j in per_jenis:
+            per_jenis[j] = satukan_kode(per_jenis[j], ganti)
+    for th in list(medali):
+        medali[th] = satukan_kode({k: {p: dict(c) for p, c in v.items()} for k, v in medali[th].items()}, ganti)
+    for lama, baru in ganti.items():
+        reg.alias[baru] |= reg.alias[lama]
+        del reg.nama[lama]
+    print(f"{len(ganti)} kode lama disatukan: " + ", ".join(f"{a}->{b}" for a, b in sorted(ganti.items())))
+    # 4) keluaran
     nama_pt = {k: {"nama": v[0], "alias": sorted(a for a in reg.alias[k] if kunci_nama(a) != kunci_nama(v[0]))} for k, v in reg.nama.items()}
     tahun = {}
     for th in sorted(set(data) | set(medali)):

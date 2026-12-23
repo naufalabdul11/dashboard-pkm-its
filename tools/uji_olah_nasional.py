@@ -217,6 +217,15 @@ def _():
     assert reg.cari("Universitas Al-azhar") is None and reg.cari("Universitas Al Azhar Indonesia") == "031044"
 
 
+
+@tes("kode PT berganti: kode lama disatukan ke kode terbaru, angka dijumlahkan; nama beda tidak ikut")
+def _():
+    ganti = o.kode_berganti({"101018": ("Universitas Contoh Riau", 2023), "171018": ("Universitas Contoh Riau", 2026), "071056": ("Universitas Contoh", 2026)})
+    assert ganti == {"101018": "171018"}, ganti
+    h = o.satukan_kode({"101018": {"total": 2, "dana": None, "bidang": {"K": 2}}, "171018": {"total": 1, "dana": 5, "bidang": {"PM": 1}}, "071056": {"total": 4}}, ganti)
+    assert h == {"171018": {"total": 3, "dana": 5, "bidang": {"K": 2, "PM": 1}}, "071056": {"total": 4}}, h
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     for n in LULUS:

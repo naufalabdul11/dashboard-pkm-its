@@ -76,7 +76,7 @@ test('data nasional 2026: 420 tim dari 100 PT; 10 besar sama persis dengan pengu
 
 test('data nasional 2018–2019 = Grand Total di suratnya; tahun tanpa medali tampil dengan keterangan', () => {
   const t = (th, j) => { const x = totalNasional(NASIONAL, th)[j]; return x ? [x.judul, x.pt] : null; };
-  sama([t(2018, 'pendanaan'), t(2018, 'insentif'), t(2019, 'pendanaan'), t(2019, 'pimnas')], [[4183, 430], [325, 111], [3621, 550], [460, 126]]);
+  sama([t(2018, 'pendanaan'), t(2018, 'insentif'), t(2019, 'pendanaan'), t(2019, 'pimnas')], [[4183, 429], [325, 111], [3621, 550], [460, 126]]);
   const its = (th) => ringkasPT(NASIONAL, th, '002002');
   sama([its(2018).pendanaan.total, its(2018).insentif.total, its(2019).pendanaan.total, its(2019).pimnas.total], [148, 34, 78, 23]);
   const d = document.createElement('div');
@@ -115,4 +115,12 @@ test('halaman nasional: dana 2018, 2019, 2026 disebut tidak dicantumkan di pengu
   for (const th of ['2026', '2019', '2018']) benar(kartuDana(th).includes('tidak dicantumkan di pengumuman'), th);
   benar(kartuDana('2025').includes('Rp'));
   d.remove();
+});
+
+test('data nasional: satu kampus satu kode walau kode LLDIKTI-nya berganti (Riau 10->17, NTT 08->15); nama tampil tidak kembar', () => {
+  const nama = Object.values(NASIONAL.pt).map((p) => p.nama.toLowerCase());
+  sama(nama.filter((n, i) => nama.indexOf(n) !== i), []);
+  const kode = Object.keys(NASIONAL.pt).filter((k) => NASIONAL.pt[k].nama === 'Universitas Muhammadiyah Riau');
+  sama(kode.length, 1);
+  sama([2018, 2023, 2024, 2025, 2026].map((t) => NASIONAL.tahun[t].pendanaan[kode[0]].total), [3, 29, 20, 8, 1]);
 });
