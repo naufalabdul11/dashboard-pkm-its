@@ -63,6 +63,21 @@ export function bangunStatistik(db, { ptKita, kodePT, contoh = false, dibuat = h
   return { versi: VERSI_STATISTIK, contoh: !!contoh, dibuat, pt: ptKita, tahun };
 }
 
+/**
+ * Lengkapi statistik baru dengan yang sudah terbit, supaya menerbitkan satu tahun tidak menghapus tahun lain.
+ * Angka baru selalu menang; yang kosong (null) diisi dari berkas lama. Data contoh tidak pernah dicampur.
+ */
+export function gabungStatistik(lama, baru) {
+  if (!lama?.tahun || lama.contoh || baru.contoh || lama.pt !== baru.pt) return baru;
+  const isi = (a, b) => Object.fromEntries([...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].map((k) => [k, b?.[k] ?? a?.[k] ?? null]));
+  const m = new Map(lama.tahun.map((t) => [t.tahun, t]));
+  for (const t of baru.tahun) {
+    const l = m.get(t.tahun);
+    m.set(t.tahun, !l ? t : { tahun: t.tahun, ...Object.fromEntries(['tahap', 'perBidang', 'perFakultas', 'peringkat'].map((k) => [k, isi(l[k], t[k])])), medali: t.medali ?? l.medali });
+  }
+  return { ...baru, tahun: [...m.values()].sort((a, b) => a.tahun - b.tahun) };
+}
+
 /** Periksa berkas statistik: hanya kunci/label yang diizinkan dan bilangan bulat kecil. */
 export function periksaStatistik(obj) {
   const masalah = [];

@@ -1,7 +1,7 @@
 // Halaman publik "PKM Nasional dalam Angka": pengumuman pendanaan, insentif, PIMNAS, dan medali seluruh perguruan tinggi
-// 2020–2026 dari data/nasional.js (hanya angka per PT). Semua teks lewat textContent.
+// 2018–2026 dari data/nasional.js (hanya angka per PT). Semua teks lewat textContent.
 import { el, grafik, kartu, WARNA } from './ui/komponen.js';
-import { opsiTeratas } from './ui/grafikPT.js';
+import { opsiTeratas, opsiMedali } from './ui/grafikPT.js';
 import { inisialPT } from './ui/logo.js';
 import { BIDANG } from './core/bidang.js';
 import { teksAturan } from './core/aturanPimnas.js';
@@ -56,6 +56,8 @@ function bagianMedali(N, tahun, kodeKita) {
   const sel = (t, kelas) => el('td', { class: kelas ?? 'angka' }, t);
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
     el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Peringkat memakai aturan juara umum ${tahun}: ${teksAturan(tahun)}. Favorit tidak dihitung.`),
+    grafik(opsiMedali(k.baris.slice(0, 10), kodeKita), { label: `10 besar klasemen medali PIMNAS ${tahun}`, tinggi: 400 }),
+    el('p', { class: 'kecil' }, 'Urutan batang mengikuti peringkat juara umum, bukan jumlah medali. Angka di atas batang: total emas, perak, dan perunggu.'),
     el('div', { class: 'gulir' }, el('table', {},
       el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas presentasi', 'Emas poster', 'Perak', 'Perunggu', 'Favorit', 'Nilai'].map((h) => el('th', h === 'Perguruan tinggi' ? {} : { class: 'angka' }, h)))),
       el('tbody', {}, k.baris.slice(0, 15).map((b) => el('tr', { class: b.kode === kodeKita ? 'sorot' : '' },
@@ -97,7 +99,7 @@ function bagianProfil(N, kodeAwal) {
   banding.addEventListener('change', gambar);
   masuk.value = N.pt[kodeAwal]?.nama || '';
   gambar();
-  return el('section', { class: 'panel bagian' }, el('h2', {}, 'Profil perguruan tinggi 2020–2026'),
+  return el('section', { class: 'panel bagian' }, el('h2', {}, 'Profil perguruan tinggi 2018–2026'),
     el('p', { class: 'kecil' }, 'Jumlah judul tiap tahun dengan peringkat nasionalnya. "0" berarti tidak muncul di pengumuman; "belum ada data" berarti pengumumannya belum terkumpul.'),
     el('div', { class: 'baris-cari' }, masuk, banding, daftar), hasil);
 }

@@ -7,7 +7,8 @@ import { namaFakultas } from '../core/rujukan.js';
 import * as lokal from '../io/simpanLokal.js';
 import { dbKeSheet } from '../core/arsip.js';
 import { unduhSheet, unduhTeks } from '../io/unduh.js';
-import { bangunStatistik, periksaStatistik, keModul } from '../core/statistik.js';
+import { bangunStatistik, gabungStatistik, periksaStatistik, keModul } from '../core/statistik.js';
+import { STATISTIK } from '../../data/statistik.js';
 import { pesertaDariState } from '../core/awarding.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
@@ -87,12 +88,12 @@ function panelSimpan(db, gambar) {
 export function bagianTerbit(s, opsi = {}) {
   const db = s.basisData;
   const { kita } = pesertaDariState(s);
-  const stat = bangunStatistik(db, { ptKita: kita, kodePT: s.kodePT, contoh: !!s.contoh });
+  const stat = gabungStatistik(STATISTIK, bangunStatistik(db, { ptKita: kita, kodePT: s.kodePT, contoh: !!s.contoh }));
   const hasil = (opsi.periksa || periksaStatistik)(stat);
   const terbaru = stat.tahun[stat.tahun.length - 1];
   const angka = (v) => (v === null || v === undefined ? '—' : v.toLocaleString('id-ID'));
   const bag = bagian('Statistik untuk mahasiswa', 'banding',
-    el('p', { class: 'catatan' }, 'Halaman publik "PKM ITS dalam Angka" (publik.html) hanya menampilkan angka agregat per tahun, per bidang, dan per fakultas: tanpa nama, NRP, judul, maupun departemen.'),
+    el('p', { class: 'catatan' }, 'Halaman publik "PKM ITS dalam Angka" (publik.html) hanya menampilkan angka agregat per tahun, per bidang, dan per fakultas: tanpa nama, NRP, judul, maupun departemen. Tahun yang sudah terbit tetap ikut; angka dari database ini menggantikan yang lama.'),
     s.contoh ? el('p', { class: 'peringatan' }, 'Dashboard berisi DATA CONTOH: berkas yang diterbitkan akan bertanda data contoh.') : null,
     el('p', {}, `${stat.tahun.length} tahun (${stat.tahun.map((t) => t.tahun).join(', ')}). PKM ${terbaru.tahun}: pendaftar ${angka(terbaru.tahap.pendaftar)}, didanai ${angka(terbaru.tahap.didanai)}, insentif ${angka(terbaru.tahap.insentif)}, PIMNAS ${angka(terbaru.tahap.pimnas)}.`),
     hasil.ok ? el('p', { class: 'ok' }, 'Lolos pemeriksaan privasi: hanya angka dan label yang diizinkan.')

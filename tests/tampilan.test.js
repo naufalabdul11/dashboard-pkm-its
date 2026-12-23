@@ -3,7 +3,7 @@ import { test, sama, benar } from './runner.js';
 import { tabel, grafik, opsiSempit, opsiGrafik } from '../js/ui/komponen.js';
 import { inisialPT } from '../js/ui/logo.js';
 import { tahunAwal } from '../js/core/nasional.js';
-import { opsiTeratas } from '../js/ui/grafikPT.js';
+import { opsiTeratas, opsiMedali } from '../js/ui/grafikPT.js';
 
 test('tampilan: singkatan PT bernomor tetap bisa dibedakan', () => {
   sama(['Universitas Contoh 001', 'Universitas Contoh 015'].map(inisialPT), ['UC1', 'UC15']);
@@ -39,4 +39,15 @@ test('tampilan: halaman nasional dibuka di tahun terbaru yang punya data PIMNAS'
 
 test('tampilan: grafik digambar tanpa animasi (tidak kosong di tab latar)', () => {
   sama(opsiGrafik({ series: [] }).animation, false);
+});
+
+test('grafik klasemen medali: urut peringkat resmi, tumpukan emas-perak-perunggu, total di atas batang', () => {
+  const b = [{ kode: '1', nama: 'Universitas A', peringkat: 1, emas: 2, perak: 0, perunggu: 0 }, { kode: '002002', nama: 'Institut Teknologi Sepuluh Nopember', peringkat: 2, emas: 1, perak: 3, perunggu: 2 }];
+  const o = opsiMedali(b, '002002', { logo: () => null });
+  sama(o.xAxis.data, ['UA', 'ITS']);
+  sama(o.series.slice(0, 3).map((x) => [x.name, x.stack, x.data]), [['Emas', 'medali', [2, 1]], ['Perak', 'medali', [0, 3]], ['Perunggu', 'medali', [0, 2]]]);
+  sama(o.series[3].data, [2, 6]);
+  benar(o.series[3].label.formatter({ dataIndex: 1, value: 6 }).endsWith('{nilai|6}'));
+  sama(o.legend.data, ['Emas', 'Perak', 'Perunggu']);
+  benar(o.xAxis.axisLabel.formatter('ITS', 1).startsWith('{kita|'), 'PT kita ditandai di sumbu');
 });

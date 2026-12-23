@@ -199,6 +199,24 @@ def _():
     assert o.skor_medali({"presentasi": {"emas": 1, "favorit": 4}, "poster": {"perak": 1}}) == 2.8
 
 
+@tes("rekap: subtotal bernomor (\"3 Total 99\") dan nomor halaman (\"~ 2 ~\") bukan data PT; nama mirip tidak ditebak")
+def _():
+    with tempfile.TemporaryDirectory() as t:
+        f = Path(t) / "r.pdf"
+        tulis([[(30, 100, "No"), (60, 100, "Perguruan"), (110, 100, "Tinggi"), (300, 100, "K"), (340, 100, "PM"), (380, 100, "RE"), (420, 100, "Judul"),
+                (30, 130, "1"), (60, 130, "Universitas Contoh Satu"), (300, 130, "2"), (420, 130, "2"),
+                (40, 150, "1"), (48, 150, "Total"), (420, 150, "2"),
+                (30, 170, "2"), (60, 170, "Universitas Contoh Dua"), (380, 170, "3"), (420, 170, "3"),
+                (290, 190, "~"), (300, 190, "2"), (308, 190, "~"),
+                (60, 230, "Grand"), (420, 234, "5"), (60, 240, "Total")]], f)
+        r, total = o.baca_rekap(f, [1], ["K", "PM", "RE", "Judul"])
+        assert [(x["nama"], x["nilai"]) for x in r] == [("Universitas Contoh Satu", {"K": 2, "Judul": 2}), ("Universitas Contoh Dua", {"RE": 3, "Judul": 3})], r
+        assert total == {"Judul": 5}, total
+    reg = o.DaftarPT()
+    reg.daftar("031044", "Universitas Al-Azhar Indonesia", 2025)
+    assert reg.cari("Universitas Al-azhar") is None and reg.cari("Universitas Al Azhar Indonesia") == "031044"
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     for n in LULUS:

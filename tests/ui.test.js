@@ -739,6 +739,7 @@ test('peringkat PT vertikal: sumbu kategori = PT, logo di ujung batang (atau ini
   const lab = o.series[0].label.formatter;
   benar(lab({ dataIndex: 0, value: 30 }).includes('{logo0|}') && lab({ dataIndex: 1, value: 20 }).includes('{inisial|ITS}'));
   sama(o.series[0].data[1].itemStyle.color, WARNA.emas);
+  sama([rich.nilai.align, rich.logo0.align, rich.inisial.align], ['center', 'center', 'center'], 'angka dan logo tepat di tengah batang');
 });
 test('logo PT: inisial dan pencarian logo berdasarkan kode atau nama', () => {
   sama([inisialPT('Institut Teknologi Sepuluh Nopember'), inisialPT('Universitas Gadjah Mada'), inisialPT('Universitas Negeri Jakarta dan Sekitarnya')], ['ITS', 'UGM', 'UNJS']);

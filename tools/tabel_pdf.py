@@ -123,7 +123,7 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
             if b["y"] <= mulai:
                 continue
             teks_kecil = b["teks"].lower()
-            if re.search(r"page \d+ of|halaman \d+ dari|^lampiran|^nomor|^tanggal|dokumen ini telah|balai besar sertifikasi", teks_kecil):
+            if re.search(r"page \d+ of|halaman \d+ dari|^~ *\d+ *~$|^lampiran|^nomor|^tanggal|dokumen ini telah|balai besar sertifikasi", teks_kecil):
                 continue
             nilai = {}
             batas = jarak_maks if jarak_maks is not None else 9999
@@ -146,6 +146,8 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
                 continue
             kiri = [w for w in b["kata"] if (w[0] + w[2]) / 2 < x_kiri]
             no = kiri[0][4].rstrip(".") if kiri and re.fullmatch(r"\d{1,4}\.?", kiri[0][4]) and kiri[0][0] < (x_nama if x_nama else 9999) - 20 else None
+            if no and len(kiri) > 1 and kiri[1][4].lower() == "total":
+                no = None  # "3 Total 99": subtotal per Kopertis, bukan PT nomor 3
             if jangkar_kode and not no and kiri and re.fullmatch(r"\d{6}", kiri[0][4]):
                 no = str(len(rekaman) + len(jangkar) + 1)  # tabel tanpa nomor urut: kode PT di awal baris = PT baru
             if not no and re.search(r"\btotal\b", teks_kecil):

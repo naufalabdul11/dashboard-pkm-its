@@ -270,7 +270,7 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 - **Pelaksanaan**: tim dengan capaian di bawah batas (awal 50%, bisa diubah 0–100); departemen dari prodi/NIM
   pengusul di tempelan Simbelmawa.
 
-## (m) Data nasional 2020–2026 (tahap 13)
+## (m) Data nasional 2018–2026 (tahap 13)
 
 - **Sumber**: 31 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
   dan SK pemenang PIMNAS 2021–2022, ditambah rekap awarding KSN (Excel) untuk medali 2025. Daftar dan tautannya ada di
@@ -306,6 +306,13 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
   - Diuji dengan peringkat yang diberitakan: juara umum UGM (2020, 2021, 2023), IPB (2022), Unhas (2024, 2025); ITS 4, 3, 3, 4, 3, 5
     untuk 2020–2025; Unhas ke-7 (2023); Undip ke-4 (2025). Pedoman 2025 belum ditemukan, jadi aturan 2025 disimpulkan dari
     peringkat yang diberitakan.
+- **2018–2019** (era Ristekdikti): berkas asli Belmawa sudah tidak tersedia, jadi dibaca dari salinan di situs UMS, UII, Unsrat,
+  dan arsip web (UMJ). Pendanaan 2018 4.183 judul/430 PT, insentif 2018 325/111, pendanaan 2019 3.621/550, PIMNAS 2019 460/126:
+  semua sama dengan Grand Total di dokumen. Grand Total pendanaan hanya untuk kolom Total; per baris jumlah skema wajib = Total.
+  Belum ditemukan: peserta dan medali PIMNAS 2018, insentif dan medali PIMNAS 2019.
+- **PKM ITS dalam Angka** (`data/statistik.js`): dibangun `tools/buat_statistik_its.py`. Didanai, insentif, PIMNAS, per bidang,
+  medali, dan peringkat dari data nasional; pendaftar, ≥300, akun, dan per fakultas dari berkas internal lokal (hanya jumlah).
+  Tim yang fakultasnya tidak dikenali tidak masuk grafik dan jumlahnya ditulis di bawah grafik.
 - **Medali 2020, 2023, 2024**: rekap staf KSN saat penganugerahan (arsip Drive KSN), disimpan per kelas di `data/sumber/` (hanya
   nama PT). Hitungan per PT sama dengan tabel peringkat buatan staf; tiga PT yang terlewat di tabel itu (Andalas dan UPI 2020,
   Al-Azhar Indonesia 2024) tetap dihitung. Medali 2024 ITS sama dengan Rekap Prestasi Kontingen PIMNAS 37. Dua sel medali 2020

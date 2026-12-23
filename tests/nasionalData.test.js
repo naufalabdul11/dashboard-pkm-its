@@ -73,3 +73,19 @@ test('data nasional 2026: 420 tim dari 100 PT; 10 besar sama persis dengan pengu
   const its = b.find((x) => x.kode === '002002');
   sama([its.emas, its.perak, its.perunggu, its.favorit], [4, 4, 4, 1], 'ITS News: 4 emas, 4 perak, 4 perunggu, 1 favorit');
 });
+
+test('data nasional 2018–2019 = Grand Total di suratnya; tahun tanpa medali tampil dengan keterangan', () => {
+  const t = (th, j) => { const x = totalNasional(NASIONAL, th)[j]; return x ? [x.judul, x.pt] : null; };
+  sama([t(2018, 'pendanaan'), t(2018, 'insentif'), t(2019, 'pendanaan'), t(2019, 'pimnas')], [[4183, 430], [325, 111], [3621, 550], [460, 126]]);
+  const its = (th) => ringkasPT(NASIONAL, th, '002002');
+  sama([its(2018).pendanaan.total, its(2018).insentif.total, its(2019).pendanaan.total, its(2019).pimnas.total], [148, 34, 78, 23]);
+  const d = document.createElement('div');
+  document.body.append(d);
+  renderNasional(d, NASIONAL);
+  for (const th of ['2018', '2019']) {
+    const b = [...d.querySelectorAll('.pilih-tahun button')].find((x) => x.textContent === th);
+    b.click();
+    benar(d.textContent.includes('menjadi PM') && !/undefined|NaN/.test(d.textContent), th);
+  }
+  d.remove();
+});

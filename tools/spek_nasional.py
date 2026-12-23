@@ -115,8 +115,30 @@ DOKUMEN += [
          url="https://pimnas39.undip.ac.id/malam-penutupan-pimnas-ke-39-umumkan-peraih-penghargaan/"),
 ]
 
+# Era Ristekdikti (2018-2019); berkas aslinya sudah tidak ada di Belmawa, diunduh dari salinan di situs kampus dan arsip web
+B5 = ["PKMK", "PKMKC", "PKMM", "PKMPE", "PKMPSH", "PKMT"]
+DOKUMEN += [
+    # surat 1020/B3.1/KM/2018; Grand Total hanya untuk kolom Total, per baris jumlah skema wajib = Total
+    dict(tahun=2018, jenis="pendanaan", jalur="gabung", berkas="2018 Pendanaan.pdf", cara="rekap", hal=3, hal_akhir=10,
+         kolom=B5 + ["Total"], tanpa_total_kolom=tuple(B5),
+         url="https://web.archive.org/web/20191012075202/http://pkm.umj.ac.id:80/wp-content/uploads/2018/04/PKM-2018-5-Bidang-Pendanaan-Surat-Lampiran.pdf"),
+    dict(tahun=2018, jenis="insentif", jalur="gabung", berkas="2018 Insentif.pdf", cara="rekap", hal=1, hal_akhir=2, rata="kanan", jarak_maks=25, kunci_total=("total",),
+         kolom=["PKMAI", "PKMGT", "Judul"], url="https://industri.ums.ac.id/wp-content/uploads/sites/27/2018/10/PKM-2018-KT-AI-GT-Publish-Peraih-Insentif-Lampiran.pdf"),
+    # surat B/81/B.B3/KM.02.01/2019; Grand Total hanya untuk kolom Total, per baris jumlah skema wajib = Total
+    dict(tahun=2019, jenis="pendanaan", jalur="gabung", berkas="2019 Pendanaan.pdf", cara="rekap", hal=3, hal_akhir=21, x_nama_tetap=115, kunci_total=("grand total",),
+         kolom=B5 + ["Total"], tanpa_total_kolom=tuple(B5),
+         url="https://kemahasiswaan.uii.ac.id/wp-content/uploads/2019/04/PKM-2019-5-Bidang-Publish-Pendanaan-gabung-1.pdf"),
+    dict(tahun=2019, jenis="pimnas", jalur="gabung", berkas="2019 PIMNAS Peserta.pdf", cara="rekap", hal=3, hal_akhir=5,
+         kolom=["PKMGFK", "PKMGT", "PKMK", "PKMKC", "PKMM", "PKMPE", "PKMPSH", "PKMT", "Total"],
+         url="https://kemahasiswaan.unsrat.ac.id/wp-content/uploads/2019/08/PKM-2019-PIMNAS-Publish-Pengumuman-full.pdf"),
+]
+
 # Keterbatasan sumber yang diketahui, ditampilkan di catatan tahun itu
 CATATAN_TAHUN = {
+    2018: ["Nama skema lama disamakan dengan skema sekarang: PKM-M menjadi PM, PKM-PE menjadi RE, PKM-PSH menjadi RSH, PKM-T menjadi PI.",
+           "Peserta dan medali PIMNAS 2018 belum ditemukan. Pengumuman 2018 tidak merinci dana pendanaan per PT."],
+    2019: ["Nama skema lama disamakan dengan skema sekarang: PKM-M menjadi PM, PKM-PE menjadi RE, PKM-PSH menjadi RSH, PKM-T menjadi PI.",
+           "Penerima insentif dan medali PIMNAS 2019 belum ditemukan. Pengumuman 2019 tidak merinci dana pendanaan per PT."],
     2022: ["Pengumuman pendanaan Vokasi 2022 tidak mencantumkan dana per PT; total dana 2022 hanya PT Dikti."],
     2023: ["Pendanaan Vokasi 2023 diambil dari salinan resmi surat 0598/D4/KM.01.00/2023 yang diunggah Politeknik Negeri Sriwijaya."],
 }

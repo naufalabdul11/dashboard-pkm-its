@@ -9,7 +9,7 @@ Berkas berstatus "DU-PemerintahIndonesia" adalah lambang lembaga pemerintah menu
 |---|---|---|---|
 | Institut Pertanian Bogor | `002003.png` | [Institut Pertanian Bogor](https://id.wikipedia.org/wiki/Berkas:Logo_IPB.png) | DU-PemerintahIndonesia |
 | Institut Teknologi Bandung | `002001.png` | [Institut Teknologi Bandung](https://id.wikipedia.org/wiki/Berkas:Logo_Institut_Teknologi_Bandung.png) | DU-PemerintahIndonesia |
-| Institut Teknologi Sepuluh Nopember | `002002.png` | situs resmi [www.its.ac.id](https://www.its.ac.id/) | logo resmi kampus (merek milik kampus) |
+| Institut Teknologi Sepuluh Nopember | `002002.png` | [File:Sepuluh Nopember Institute of Technology Logo.png](https://en.wikipedia.org/wiki/File:Sepuluh_Nopember_Institute_of_Technology_Logo.png) | lambang kampus (lisensi: lihat halaman berkas) |
 | Institut Teknologi Sumatera | `002014.png` | [Institut Teknologi Sumatera](https://commons.wikimedia.org/wiki/File:Logo_ITERA.png) | Public domain |
 | Politeknik Elektronika Negeri Surabaya | `005018.png` | [File:Logo PENS.png](https://id.wikipedia.org/wiki/File:Logo_PENS.png) | merek milik kampus (lihat halaman berkas) |
 | Politeknik Negeri Bandung | `005004.png` | [File:Logo_Politeknik_Negeri_Bandung.svg](https://id.wikipedia.org/wiki/File:Logo_Politeknik_Negeri_Bandung.svg) | merek milik kampus (lisensi: lihat halaman berkas) |
@@ -24,7 +24,7 @@ Berkas berstatus "DU-PemerintahIndonesia" adalah lambang lembaga pemerintah menu
 | Universitas Cenderawasih | `001018.png` | [File:Emblem_of_Cenderawasih_University.svg](https://id.wikipedia.org/wiki/File:Emblem_of_Cenderawasih_University.svg) | merek milik kampus (lisensi: lihat halaman berkas) |
 | Universitas Dian Nuswantoro | `061031.png` | [Universitas Dian Nuswantoro](https://commons.wikimedia.org/wiki/File:Logo_udinus1.jpg) | CC BY-SA 4.0 |
 | Universitas Diponegoro | `001008.png` | situs resmi [www.undip.ac.id](https://www.undip.ac.id) | logo resmi kampus (merek milik kampus) |
-| Universitas Gadjah Mada | `001001.png` | situs resmi [ugm.ac.id](https://ugm.ac.id/) | logo resmi kampus (merek milik kampus) |
+| Universitas Gadjah Mada | `001001.png` | [File:Universitas Gadjah Mada emblem.svg](https://commons.wikimedia.org/wiki/File:Universitas_Gadjah_Mada_emblem.svg) | lambang kampus (lisensi: lihat halaman berkas) |
 | Universitas Gunadarma | `031037.png` | situs resmi [www.gunadarma.ac.id](https://www.gunadarma.ac.id) | logo resmi kampus (merek milik kampus) |
 | Universitas Halmahera | `121015.png` | [File:Universitas_Halmahera.png](https://id.wikipedia.org/wiki/File:Universitas_Halmahera.png) | merek milik kampus (lisensi: lihat halaman berkas) |
 | Universitas Halu Oleo | `001029.png` | [File:Logo_Universitas_Halu_Oleo.png](https://id.wikipedia.org/wiki/File:Logo_Universitas_Halu_Oleo.png) | merek milik kampus (lisensi: lihat halaman berkas) |

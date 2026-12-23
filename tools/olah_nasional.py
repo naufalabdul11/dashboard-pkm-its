@@ -26,7 +26,7 @@ SINGKATAN = {"ipb university": "institut pertanian bogor", "telkom university": 
 
 
 # sama dengan POLA_LEMBAGA di js/core/nasional.js (pemeriksa halaman)
-POLA_LEMBAGA = re.compile(r"^((Universitas|Institut|Politeknik|Sekolah Tinggi|S\.T\.|Akademi|AMIK|STIKES|STIE|STMIK|STKIP|STIKI|STISIPOL|Stba|IKIP|IPB)"
+POLA_LEMBAGA = re.compile(r"^((Universitas|Institut|Politeknik|Sekolah Tinggi|S\.T\.|Akademi|AMIK|STIKES|STIE|STMIK|STKIP|STIKI|STISIPOL|STISIP|STIMIK|STIA|STIP|Stba|IKIP|IPB)"
                           r"(?![^\W\d_])[\w .,'`()&/-]{0,140}|[^\W\d_][\w .'-]{1,59} (University|Institute|Polytechnic))$")
 UMUM = {"universitas", "institut", "politeknik", "sekolah", "tinggi", "akademi", "negeri", "teknologi", "islam", "pendidikan",
         "muhammadiyah", "indonesia", "pertanian", "kesehatan", "ilmu", "dan", "sains", "seni", "nasional", "stikes", "stkip"}
@@ -53,6 +53,10 @@ def kunci_nama(n):
     for a, b in SINGKATAN.items():
         t = re.sub(rf"\b{a}\b", b, t)
     return t
+
+
+# nama lengkap yang mirip PT lain tetapi lembaganya berbeda/meragukan: jangan ditebak
+JANGAN_TEBAK = {"universitas al azhar", "sekolah tinggi farmasi indonesia perintis padang", "sekolah tinggi ilmu kesehatan bali"}
 
 
 class DaftarPT:
@@ -86,7 +90,7 @@ class DaftarPT:
         if k in self.indeks:
             return self.indeks[k]
         kata = set(k.split())
-        if kata <= UMUM:
+        if kata <= UMUM or k in JANGAN_TEBAK:
             return None  # potongan generik ("universitas", "negeri") cocok ke banyak PT: jangan ditebak
         # potongan nama ("gadjah", "teknologi nopember"): PT yang semua kata potongannya ada di namanya, harus unik
         calon = {kode for kk, kode in self.indeks.items() if kata <= set(kk.split())}

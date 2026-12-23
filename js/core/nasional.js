@@ -6,7 +6,7 @@ import { aturanPimnas, nilaiPimnas, peringkatkan } from './aturanPimnas.js';
 export const JENIS = ['pendanaan', 'insentif', 'pimnas'];
 const MEDALI = ['emas', 'perak', 'perunggu', 'favorit'];
 /** Nama lembaga pendidikan tinggi (data nasional memuat juga STKIP, IKIP, dsb.). */
-export const POLA_LEMBAGA = /^((Universitas|Institut|Politeknik|Sekolah Tinggi|S\.T\.|Akademi|AMIK|STIKES|STIE|STMIK|STKIP|STIKI|STISIPOL|Stba|IKIP|IPB)(?!\p{L})[\p{L}\p{N} .,'`()&/-]{0,140}|[\p{L} .'-]{2,60} (University|Institute|Polytechnic))$/u;
+export const POLA_LEMBAGA = /^((Universitas|Institut|Politeknik|Sekolah Tinggi|S\.T\.|Akademi|AMIK|STIKES|STIE|STMIK|STKIP|STIKI|STISIPOL|STISIP|STIMIK|STIA|STIP|Stba|IKIP|IPB)(?!\p{L})[\p{L}\p{N} .,'`()&/-]{0,140}|[\p{L} .'-]{2,60} (University|Institute|Polytechnic))$/u;
 const POLA_KODE = /^(\d{6}|NAMA:.+)$/;
 
 const angka = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;

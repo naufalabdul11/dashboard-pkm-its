@@ -48,6 +48,7 @@ function rincian(t, kunci, judul, label) {
   const urut = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
   const seri = ['didanai', 'pimnas'].filter((k) => data?.[k] && Object.keys(data[k]).length);
   if (!seri.length) return null;
+  const tanpa = kunci === 'perFakultas' ? seri.map((k) => [k, t.tahap[k] - Object.values(data[k]).reduce((a, b) => a + b, 0)]).filter(([, n]) => n > 0) : [];
   const kategori = [...new Set(seri.flatMap((k) => urut(data[k]).map(([x]) => x)))];
   return el('section', { class: 'panel bagian' }, el('h2', {}, judul),
     grafik({
@@ -57,7 +58,8 @@ function rincian(t, kunci, judul, label) {
       yAxis: { type: 'category', data: kategori.map(label).reverse(), axisLabel: { width: 260, overflow: 'break' } },
       series: seri.map((k) => ({ name: k === 'didanai' ? 'Didanai' : 'PIMNAS', type: 'bar', color: k === 'pimnas' ? WARNA.emas : WARNA.kesatria,
         data: kategori.map((x) => data[k][x] || 0).reverse() })),
-    }, { label: `${judul} ${t.tahun}`, tinggi: 90 + kategori.length * 34 }));
+    }, { label: `${judul} ${t.tahun}`, tinggi: 90 + kategori.length * 34 }),
+    tanpa.length ? el('p', { class: 'kecil' }, `Fakultas belum diketahui, tidak masuk grafik: ${tanpa.map(([k, n]) => `${n} tim ${k === 'didanai' ? 'didanai' : 'PIMNAS'}`).join(', ')}.`) : null);
 }
 
 function trenTahunan(stat) {
@@ -95,11 +97,11 @@ export function renderPublik(wadah, stat) {
   const tombol = tahunUrut.map((t) => el('button', { type: 'button', class: 'tombol kecil', 'aria-pressed': String(t === pilih),
     onclick: () => { pilih = t; tombol.forEach((b, i) => b.setAttribute('aria-pressed', String(tahunUrut[i] === pilih))); gambar(); } }, String(t.tahun)));
   const label = { bidang: (k) => NAMA_BIDANG[k] || k, fakultas: (k) => namaFakultas(k) };
-  const gambar = () => isiTahun.replaceChildren(pita(pilih, stat.pt),
-    rincian(pilih, 'perBidang', 'Per bidang', label.bidang), rincian(pilih, 'perFakultas', 'Per fakultas', label.fakultas));
+  const gambar = () => isiTahun.replaceChildren(...[pita(pilih, stat.pt), // replaceChildren(null) menulis teks "null"
+    rincian(pilih, 'perBidang', 'Per bidang', label.bidang), rincian(pilih, 'perFakultas', 'Per fakultas', label.fakultas)].filter(Boolean));
   gambar();
   wadah.replaceChildren(
-    stat.contoh ? el('div', { class: 'spanduk-contoh', role: 'status' }, el('strong', {}, 'DATA CONTOH: angka di halaman ini sintetis, bukan data asli.')) : null,
+    ...(stat.contoh ? [el('div', { class: 'spanduk-contoh', role: 'status' }, el('strong', {}, 'DATA CONTOH: angka di halaman ini sintetis, bukan data asli.'))] : []),
     el('header', { class: 'judul-halaman' }, el('div', {}, el('h1', {}, 'PKM ITS dalam Angka'),
       el('p', {}, `Program Kreativitas Mahasiswa di ${stat.pt}, dari Liga PKM ITS sampai PIMNAS.`))),
     el('div', { class: 'pilih-tahun', role: 'group', 'aria-label': 'Pilih tahun' }, el('span', { class: 'kecil' }, 'Tahun '), tombol),

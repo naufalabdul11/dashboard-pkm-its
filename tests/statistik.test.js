@@ -67,3 +67,15 @@ test('statistik: peringkat null bila PT kita bernilai 0; tanpa rincian pendaftar
   sama(s.tahun[2].peringkat.pendanaan, null);
   benar(!('pendaftar' in s.tahun[1].perBidang) && !('pendaftar' in s.tahun[1].perFakultas));
 });
+
+import { gabungStatistik } from '../js/core/statistik.js';
+test('statistik: menerbitkan satu tahun tidak menghapus tahun lain; angka baru menang; contoh tidak dicampur', () => {
+  const th = (tahun, didanai, pendaftar = null) => ({ tahun, tahap: { didanai, pendaftar }, perBidang: { didanai: null }, perFakultas: { didanai: null }, medali: null, peringkat: { pendanaan: null } });
+  const lama = { versi: 1, contoh: false, pt: 'Institut A', tahun: [th(2024, 5, 90), { ...th(2025, 7, 80), medali: { emas: 1, perak: 0, perunggu: 0 } }] };
+  const baru = { versi: 1, contoh: false, pt: 'Institut A', tahun: [th(2025, 8), th(2027, 3)] };
+  const g = gabungStatistik(lama, baru);
+  sama(g.tahun.map((t) => [t.tahun, t.tahap.didanai, t.tahap.pendaftar]), [[2024, 5, 90], [2025, 8, 80], [2027, 3, null]]);
+  sama(g.tahun[1].medali.emas, 1);
+  sama(gabungStatistik(lama, { ...baru, contoh: true }).tahun.length, 2);
+  sama(gabungStatistik({ ...lama, contoh: true }, baru).tahun.length, 2);
+});

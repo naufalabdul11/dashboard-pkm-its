@@ -56,3 +56,20 @@ test('publik: berkas yang tidak lolos pemeriksaan tidak dirender (keadaan kosong
   sama([...d.querySelectorAll('section h2')].filter((h) => h.textContent === 'Per bidang').length, 0);
   d.remove();
 });
+
+test('publik: bagian kosong tidak menulis "null"; tim tanpa fakultas disebut jumlahnya', () => {
+  const d = wadah();
+  const s = stat({ contoh: false });
+  const t = s.tahun[2];
+  t.tahap.didanai = 3;
+  t.perFakultas = { didanai: { INDSYS: 2 }, pimnas: null };
+  renderPublik(d, s);
+  benar(!/null|undefined/.test(d.textContent));
+  [...d.querySelectorAll('.pilih-tahun button')].find((b) => b.textContent === String(t.tahun)).click();
+  benar(d.textContent.includes('Fakultas belum diketahui, tidak masuk grafik: 1 tim didanai.'), [...d.querySelectorAll('.kecil')].map((e) => e.textContent).join(' / '));
+  t.perFakultas = { didanai: null, pimnas: null };
+  renderPublik(d, s);
+  [...d.querySelectorAll('.pilih-tahun button')].find((b) => b.textContent === String(t.tahun)).click();
+  benar(!/null|undefined/.test(d.textContent));
+  d.remove();
+});

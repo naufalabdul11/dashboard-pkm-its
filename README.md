@@ -25,7 +25,7 @@ dan hasilnya keluar sebagai rangkuman, grafik, dan tabel siap unduh.
 | **Perbandingan** | Jumlah tim per tahap dari tahun ke tahun, serta per bidang, fakultas, atau departemen. |
 | **Unggah Data** | Seret file (jenisnya dikenali otomatis), kotak tempel Simbelmawa, laporan pembersihan data, dan tombol simpan arsip tahunan. |
 | **Tentang** | Atribusi, privasi, panduan singkat, dan file contoh. |
-| **PKM Nasional dalam Angka** (`nasional.html`) | Halaman publik dari pengumuman resmi 2020–2026 seluruh perguruan tinggi: total nasional, 10 besar berlogo untuk pendanaan, insentif, dan PIMNAS, per bidang, klasemen medali 2020–2026, dan profil serta perbandingan PT antar-tahun. Hanya angka per PT. |
+| **PKM Nasional dalam Angka** (`nasional.html`) | Halaman publik dari pengumuman resmi 2018–2026 seluruh perguruan tinggi: total nasional, 10 besar berlogo untuk pendanaan, insentif, dan PIMNAS, per bidang, klasemen medali 2018–2026, dan profil serta perbandingan PT antar-tahun. Hanya angka per PT. |
 | **PKM ITS dalam Angka** (`publik.html`) | Halaman publik untuk mahasiswa: angka agregat per tahun, per bidang, dan per fakultas, serta tautan Linktree KSN. Diterbitkan pengurus dari halaman Database setelah lolos pemeriksaan privasi. |
 
 Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun bisa disimpan sebagai arsip Excel bertabel
@@ -45,7 +45,7 @@ Setiap tabel bisa diunduh ke Excel dan setiap grafik ke PNG. Data setiap tahun b
 2. **Excel pengumuman calon akun Simbelmawa** dari panitia Liga, dan **Data HMD** (templat dashboard atau ekspor Google Form).
 3. **PDF Kemdiktisaintek**: pengumuman skema pendanaan, skema insentif, dan peserta PIMNAS. Ditambah PDF Hasil Penilaian dari Simbelmawa.
 4. **Teks tempelan dari Simbelmawa** (salin tabel, lalu tempel). Dashboard tidak melakukan login otomatis atau *scraping*.
-5. **Data nasional** (`data/nasional.js`): angka per perguruan tinggi dari 31 PDF pengumuman resmi 2020–2026 dan rekap medali staf KSN, diolah sekali
+5. **Data nasional** (`data/nasional.js`): angka per perguruan tinggi dari 35 PDF pengumuman resmi 2018–2026 dan rekap medali staf KSN, diolah sekali
    dengan [`tools/olah_nasional.py`](tools/olah_nasional.py) dan dicocokkan dengan Grand Total tiap PDF. Logo PT dan sumbernya
    tercatat di [`assets/logo-pt/SUMBER.md`](assets/logo-pt/SUMBER.md).
 

@@ -117,15 +117,23 @@ test('perjalanan PKM: lima tahap dari data contoh; tahap tanpa data "belum diung
   kosongkan();
 });
 import { STATISTIK as statistikRepo } from '../data/statistik.js';
-import { bangunStatistik as bangunStat11, periksaStatistik as periksaStat11 } from '../js/core/statistik.js';
-import { pesertaDariState as peserta11 } from '../js/core/awarding.js';
-test('data/statistik.js di repo = statistik contoh yang dibangun ulang; lolos pemeriksaan privasi', async () => {
-  kosongkan();
-  await muatContoh({ tanpaKonfirmasi: true });
-  const s = ambil();
-  const st = bangunStat11(s.basisData, { ptKita: peserta11(s).kita, kodePT: s.kodePT, contoh: true, dibuat: statistikRepo.dibuat });
-  sama(statistikRepo, st);
-  sama(periksaStat11(statistikRepo).ok, true);
-  sama(statistikRepo.contoh, true);
-  kosongkan();
+import { NASIONAL as nasionalRepo } from '../data/nasional.js';
+import { periksaStatistik as periksaStat11 } from '../js/core/statistik.js';
+test('data/statistik.js di repo: angka asli agregat, lolos pemeriksaan privasi, sama dengan data nasional ITS', () => {
+  sama(periksaStat11(statistikRepo), { ok: true, masalah: [] });
+  sama(statistikRepo.contoh, false);
+  sama(statistikRepo.tahun.map((t) => String(t.tahun)), Object.keys(nasionalRepo.tahun).sort());
+  for (const t of statistikRepo.tahun) {
+    const n = nasionalRepo.tahun[t.tahun];
+    sama([t.tahap.didanai, t.tahap.insentif, t.tahap.pimnas], ['pendanaan', 'insentif', 'pimnas'].map((j) => n[j]?.['002002']?.total ?? null));
+    for (const k of ['didanai', 'pimnas']) {
+      if (t.tahap[k] !== null) sama(Object.values(t.perBidang[k]).reduce((a, b) => a + b, 0), t.tahap[k]);
+      if (t.perFakultas[k]) {
+        const n2 = Object.values(t.perFakultas[k]).reduce((a, b) => a + b, 0);
+        benar(n2 <= t.tahap[k] && n2 >= 0.85 * t.tahap[k], `${t.tahun} ${k}: fakultas dikenali ${n2} dari ${t.tahap[k]}`);
+      }
+    }
+  }
+  const p = Object.fromEntries(statistikRepo.tahun.map((t) => [t.tahun, t.tahap.pendaftar]));
+  sama([p[2024], p[2025], p[2026], p[2020]], [2491, 2169, 1696, null]);
 });
