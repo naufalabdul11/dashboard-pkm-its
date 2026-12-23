@@ -109,7 +109,7 @@ export function renderPublik(wadah, stat) {
     trenTahunan(stat),
     linktree(),
     el('footer', { class: 'kaki' }, `Sumber: pengumuman Kemdiktisaintek dan data Liga PKM ITS, diolah Kesatria Sepuluh Nopember. Diterbitkan ${stat.dibuat}. Hanya angka agregat, tanpa data pribadi. `,
-      el('a', { href: 'nasional.html' }, 'PKM Nasional dalam Angka'), '. ', el('a', { href: './' }, 'Untuk pengurus KSN')));
+      el('a', { href: 'nasional.html' }, 'PKM Nasional dalam Angka'), '. ', el('a', { href: './' }, 'Dashboard utama')));
 }
 
 // Jalan otomatis hanya di publik.html

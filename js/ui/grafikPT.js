@@ -77,3 +77,16 @@ export function opsiMedali(baris, kodePT, opsi = {}) {
     ],
   };
 }
+
+/**
+ * Rekap juara umum PIMNAS: satu batang per PT setinggi nilai juara umum, nomor juara di sumbu. Rincian medali ada di opsiMedali.
+ * @param {{kode, nama, peringkat, nilai, emas, perak, perunggu}[]} baris hasil klasemenMedali().baris
+ */
+export function opsiJuara(baris, kodePT, opsi = {}) {
+  const o = opsiTeratas(baris.map((b) => ({ ...b, kodePT: b.kode, total: b.nilai })), kodePT, opsi);
+  return { ...o,
+    tooltip: { ...o.tooltip, formatter: (p) => { const b = baris[p[0].dataIndex];
+      return `Juara ${b.peringkat}: ${escHtml(b.nama)}<br>Nilai: ${b.nilai.toLocaleString('id-ID')}<br>${b.emas} emas, ${b.perak} perak, ${b.perunggu} perunggu`; } },
+    xAxis: { ...o.xAxis, data: baris.map((b) => `${b.peringkat}\n${inisialPT(b.nama)}`), axisLabel: { ...o.xAxis.axisLabel, lineHeight: 17 } },
+    yAxis: { type: 'value' } };
+}

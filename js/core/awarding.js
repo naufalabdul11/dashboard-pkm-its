@@ -21,7 +21,7 @@ export const SINGKATAN = {
   UNSRI: 'Universitas Sriwijaya', UNRI: 'Universitas Riau', UNSOED: 'Universitas Jenderal Soedirman', USK: 'Universitas Syiah Kuala',
   USU: 'Universitas Sumatera Utara', UNUD: 'Universitas Udayana', UNM: 'Universitas Negeri Makassar', UNIMED: 'Universitas Negeri Medan', UNP: 'Universitas Negeri Padang',
   UMS: 'Universitas Muhammadiyah Surakarta', UMM: 'Universitas Muhammadiyah Malang', POLINEMA: 'Politeknik Negeri Malang', UHO: 'Universitas Halu Oleo',
-  PENS: 'Politeknik Elektronika Negeri Surabaya',
+  PENS: 'Politeknik Elektronika Negeri Surabaya', ITERA: 'Institut Teknologi Sumatera',
 };
 
 export const kunciEntri = (penilaian, bidang, kelas) => `${penilaian}|${bidang}|${kelas}`;

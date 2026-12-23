@@ -1,7 +1,7 @@
 // Halaman publik "PKM Nasional dalam Angka": pengumuman pendanaan, insentif, PIMNAS, dan medali seluruh perguruan tinggi
 // 2018–2026 dari data/nasional.js (hanya angka per PT). Semua teks lewat textContent.
 import { el, grafik, kartu, WARNA } from './ui/komponen.js';
-import { opsiTeratas, opsiMedali } from './ui/grafikPT.js';
+import { opsiTeratas, opsiMedali, opsiJuara } from './ui/grafikPT.js';
 import { inisialPT } from './ui/logo.js';
 import { BIDANG } from './core/bidang.js';
 import { teksAturan } from './core/aturanPimnas.js';
@@ -57,6 +57,10 @@ function bagianMedali(N, tahun, kodeKita) {
   const th = (t, kelas, atr) => el('th', { class: kelas, ...atr }, t);
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
     el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Peringkat memakai aturan juara umum ${tahun}: ${teksAturan(tahun)}. Favorit tidak dihitung.`),
+    el('h3', {}, `Rekap juara umum PIMNAS ${tahun}`),
+    grafik(opsiJuara(k.baris.slice(0, 10), kodeKita), { label: `10 besar juara umum PIMNAS ${tahun}`, tinggi: 340 }),
+    el('p', { class: 'kecil' }, `Angka di bawah batang: peringkat juara umum. Angka di atas batang: nilai menurut aturan tahun itu, jadi tidak bisa dibandingkan antartahun.${k.aturan === 'emas' ? ' Bila nilainya sama, peringkat ditentukan oleh perak, lalu perunggu.' : ''}`),
+    el('h3', {}, 'Rincian medali presentasi dan poster'),
     grafik(opsiMedali(k.baris.slice(0, 10), kodeKita), { label: `10 besar klasemen medali PIMNAS ${tahun}`, tinggi: 400 }),
     el('p', { class: 'kecil' }, 'Urutan batang mengikuti peringkat juara umum, bukan jumlah medali. Tiap perguruan tinggi punya dua batang: kiri presentasi, kanan (bergaris) poster. Angka di atasnya: jumlah medali.'),
     el('div', { class: 'gulir' }, el('table', { class: 'medali' },
@@ -145,7 +149,7 @@ export function renderNasional(wadah, N, opsi = {}) {
     isiTahun,
     bagianProfil(N, kodeKita),
     el('footer', { class: 'kaki' }, `Sumber: pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), diolah Kesatria Sepuluh Nopember ITS. Diperbarui ${N.dibuat}. Hanya angka per perguruan tinggi, tanpa nama mahasiswa atau judul. `,
-      el('a', { href: 'publik.html' }, 'PKM ITS dalam Angka'), '. ', el('a', { href: './' }, 'Untuk pengurus KSN')));
+      el('a', { href: 'publik.html' }, 'PKM ITS dalam Angka'), '. ', el('a', { href: './' }, 'Dashboard utama')));
 }
 
 const wadahNasional = document.getElementById('nasional');

@@ -2,8 +2,10 @@
 import { test, sama, benar } from './runner.js';
 import { tabel, grafik, opsiSempit, opsiGrafik } from '../js/ui/komponen.js';
 import { inisialPT } from '../js/ui/logo.js';
+import { SINGKATAN } from '../js/core/awarding.js';
+import { NASIONAL } from '../data/nasional.js';
 import { tahunAwal } from '../js/core/nasional.js';
-import { opsiTeratas, opsiMedali } from '../js/ui/grafikPT.js';
+import { opsiTeratas, opsiMedali, opsiJuara } from '../js/ui/grafikPT.js';
 
 test('tampilan: singkatan PT bernomor tetap bisa dibedakan', () => {
   sama(['Universitas Contoh 001', 'Universitas Contoh 015'].map(inisialPT), ['UC1', 'UC15']);
@@ -65,7 +67,27 @@ test('menu antarhalaman ada di kepala ketiga halaman; dari dashboard dibuka di t
     const doc = new DOMParser().parseFromString(await (await fetch(`../${h}`)).text(), 'text/html');
     const a = [...doc.querySelectorAll('.kepala nav.antar a')];
     sama(a.map((x) => x.getAttribute('href')), ['publik.html', 'nasional.html', './'], h);
+    sama(a[2].textContent, 'Dashboard utama', h);
     sama(a.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.getAttribute('href')), [kini], h);
     if (h === 'index.html') sama(a.slice(0, 2).map((x) => x.target), ['_blank', '_blank']);
   }
+});
+
+test('grafik rekap juara PIMNAS: satu batang per PT setinggi nilai juara umum, nomor juara di sumbu, PT kita emas', () => {
+  const b = [
+    { kode: '1', nama: 'Universitas A', peringkat: 1, nilai: 7.15, emas: 15, perak: 5, perunggu: 8 },
+    { kode: '002002', nama: 'Institut Teknologi Sepuluh Nopember', peringkat: 2, nilai: 2.7, emas: 4, perak: 4, perunggu: 4 }];
+  const o = opsiJuara(b, '002002', { logo: () => null });
+  sama(o.series.length, 1);
+  sama(o.series[0].data.map((x) => x.value), [7.15, 2.7]);
+  benar(o.series[0].data[0].itemStyle.color !== o.series[0].data[1].itemStyle.color);
+  sama(o.xAxis.data, ['1\nUA', '2\nITS']);
+  benar(o.series[0].label.formatter({ dataIndex: 0, value: 7.15 }).endsWith('{nilai|7,15}'));
+  benar(o.tooltip.formatter([{ dataIndex: 1 }]).includes('4 emas, 4 perak, 4 perunggu'));
+});
+
+test('singkatan PT: tidak ada PT lain yang tampil memakai singkatan resmi milik PT berbeda (ITERA bukan ITS)', () => {
+  sama(['Institut Teknologi Sepuluh Nopember', 'Institut Teknologi Sumatera'].map(inisialPT), ['ITS', 'ITERA']);
+  const salah = Object.values(NASIONAL.pt).map((p) => p.nama).filter((n) => { const s = inisialPT(n); return SINGKATAN[s] && SINGKATAN[s] !== n; });
+  sama(salah, []);
 });
