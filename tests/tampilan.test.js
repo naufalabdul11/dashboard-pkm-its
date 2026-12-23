@@ -41,13 +41,31 @@ test('tampilan: grafik digambar tanpa animasi (tidak kosong di tab latar)', () =
   sama(opsiGrafik({ series: [] }).animation, false);
 });
 
-test('grafik klasemen medali: urut peringkat resmi, tumpukan emas-perak-perunggu, total di atas batang', () => {
-  const b = [{ kode: '1', nama: 'Universitas A', peringkat: 1, emas: 2, perak: 0, perunggu: 0 }, { kode: '002002', nama: 'Institut Teknologi Sepuluh Nopember', peringkat: 2, emas: 1, perak: 3, perunggu: 2 }];
+test('grafik klasemen medali: dua batang per PT (presentasi, poster), jumlah di tiap batang, logo di atas batang tertinggi', () => {
+  const b = [
+    { kode: '1', nama: 'Universitas A', peringkat: 1, emasPresentasi: 2, perakPresentasi: 0, perungguPresentasi: 0, emasPoster: 0, perakPoster: 0, perungguPoster: 0 },
+    { kode: '002002', nama: 'Institut Teknologi Sepuluh Nopember', peringkat: 2, emasPresentasi: 1, perakPresentasi: 1, perungguPresentasi: 0, emasPoster: 0, perakPoster: 2, perungguPoster: 3 }];
   const o = opsiMedali(b, '002002', { logo: () => null });
   sama(o.xAxis.data, ['UA', 'ITS']);
-  sama(o.series.slice(0, 3).map((x) => [x.name, x.stack, x.data]), [['Emas', 'medali', [2, 1]], ['Perak', 'medali', [0, 3]], ['Perunggu', 'medali', [0, 2]]]);
-  sama(o.series[3].data, [2, 6]);
-  benar(o.series[3].label.formatter({ dataIndex: 1, value: 6 }).endsWith('{nilai|6}'));
-  sama(o.legend.data, ['Emas', 'Perak', 'Perunggu']);
+  const isi = (stack) => o.series.filter((x) => x.stack === stack && !x.label).map((x) => [x.name, x.data]);
+  sama(isi('presentasi'), [['Emas', [2, 1]], ['Perak', [0, 1]], ['Perunggu', [0, 0]]]);
+  sama(isi('poster'), [['Emas', [0, 0]], ['Perak', [0, 2]], ['Perunggu', [0, 3]]]);
+  benar(o.series.filter((x) => x.stack === 'poster' && !x.label).every((x) => x.itemStyle.decal), 'poster bergaris, tidak hanya dibedakan posisi');
+  const jumlah = (stack) => { const x = o.series.find((y) => y.stack === stack && y.label); return [0, 1].map((k) => x.label.formatter({ dataIndex: k })); };
+  sama([jumlah('presentasi'), jumlah('poster')], [['2', '2'], ['0', '5']]);
+  sama(o.series.find((x) => x.type === 'scatter').data, [2, 5]);
+  sama(o.legend.data.map((x) => x.name ?? x), ['Emas', 'Perak', 'Perunggu']);
+  sama(o.legend.left, 0, 'di ponsel legenda tetap terlihat tanpa menggeser grafik');
+  benar(o.tooltip.formatter([{ dataIndex: 1 }]).includes('Poster: 0 emas, 2 perak, 3 perunggu'));
   benar(o.xAxis.axisLabel.formatter('ITS', 1).startsWith('{kita|'), 'PT kita ditandai di sumbu');
+});
+
+test('menu antarhalaman ada di kepala ketiga halaman; dari dashboard dibuka di tab baru supaya data tidak hilang', async () => {
+  for (const [h, kini] of [['index.html', './'], ['publik.html', 'publik.html'], ['nasional.html', 'nasional.html']]) {
+    const doc = new DOMParser().parseFromString(await (await fetch(`../${h}`)).text(), 'text/html');
+    const a = [...doc.querySelectorAll('.kepala nav.antar a')];
+    sama(a.map((x) => x.getAttribute('href')), ['publik.html', 'nasional.html', './'], h);
+    sama(a.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.getAttribute('href')), [kini], h);
+    if (h === 'index.html') sama(a.slice(0, 2).map((x) => x.target), ['_blank', '_blank']);
+  }
 });

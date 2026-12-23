@@ -245,3 +245,15 @@ table.medali thead { position: sticky; top: 0; z-index: 1; }
 table.medali th { position: static; vertical-align: bottom; }
 table.medali th.kelompok { text-align: center; border-left: 1px solid var(--garis); }
 table.medali th.awal, table.medali td.awal { border-left: 1px solid var(--garis); }
+/* menu antarhalaman di kepala */
+.antar { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+.antar a { color: #DCE6F5; text-decoration: none; font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 7px; white-space: nowrap; }
+.antar a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.antar a[aria-current] { background: rgba(255, 255, 255, .16); color: #fff; }
+.antar + .tahun-data { margin-left: 12px; }
+@media (max-width: 860px) {
+  .kepala:has(.antar) { flex-wrap: wrap; row-gap: 6px; }
+  .antar { order: 3; flex: 1 0 100%; margin-left: 0; }
+  .antar a { padding: 8px 9px; font-size: 13px; }
+  .antar + .tahun-data { margin-left: auto; }
+}

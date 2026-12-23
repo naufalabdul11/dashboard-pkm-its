@@ -39,27 +39,41 @@ export function opsiTeratas(teratas, kodePT, opsi = {}) {
 
 const WARNA_MEDALI = { Emas: '#D9A62B', Perak: '#A9B4C2', Perunggu: '#B0703C' };
 
+const JENIS_MEDALI = [['Emas', 'emas'], ['Perak', 'perak'], ['Perunggu', 'perunggu']];
+const PENILAIAN = [['Presentasi', 'presentasi'], ['Poster', 'poster']];
+/** Garis miring putih penanda batang poster, supaya beda dari presentasi tanpa mengubah warna medali. */
+const GARIS_POSTER = { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [2, 4], rotation: -Math.PI / 4, color: 'rgba(255,255,255,.6)' };
+
 /**
- * Klasemen medali: batang bertumpuk emas-perak-perunggu per PT, urut peringkat juara umum (bukan jumlah medali).
- * @param {{kode, nama, peringkat, emas, perak, perunggu}[]} baris hasil klasemenMedali().baris
+ * Klasemen medali: dua batang bertumpuk per PT (kiri presentasi, kanan poster bergaris), urut peringkat juara umum (bukan jumlah medali).
+ * @param {{kode, nama, peringkat, emasPresentasi, perakPresentasi, perungguPresentasi, emasPoster, perakPoster, perungguPoster}[]} baris hasil klasemenMedali().baris
  */
 export function opsiMedali(baris, kodePT, opsi = {}) {
-  const total = baris.map((b) => b.emas + b.perak + b.perunggu);
-  const jenis = [['Emas', 'emas'], ['Perak', 'perak'], ['Perunggu', 'perunggu']];
+  const total = Object.fromEntries(PENILAIAN.map(([P, p]) => [p, baris.map((b) => JENIS_MEDALI.reduce((n, [, m]) => n + b[m + P], 0))]));
+  const logo = labelLogo(baris, opsi.logo || logoPT);
   return {
-    lebarMin: baris.length * 46 + 40,
-    legend: { top: 0, data: jenis.map(([n]) => n), selectedMode: false },
+    lebarMin: baris.length * 60 + 40,
+    legend: { top: 0, left: 0, data: JENIS_MEDALI.map(([n]) => ({ name: n, itemStyle: { color: WARNA_MEDALI[n], decal: { symbol: 'none' } } })), selectedMode: false },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
-      formatter: (p) => { const b = baris[p[0].dataIndex]; return `#${b.peringkat} ${escHtml(b.nama)}<br>${jenis.map(([n, k]) => `${n}: ${b[k]}`).join('<br>')}<br>Total: ${total[p[0].dataIndex]}`; } },
+      formatter: (p) => { const i = p[0].dataIndex, b = baris[i];
+        return `#${b.peringkat} ${escHtml(b.nama)}<br>${PENILAIAN.map(([P]) => `${P}: ${JENIS_MEDALI.map(([, m]) => `${b[m + P]} ${m}`).join(', ')}`).join('<br>')}<br>Total: ${total.presentasi[i] + total.poster[i]}`; } },
     grid: { left: 8, right: 8, top: 84, bottom: 8, containLabel: true },
     xAxis: { type: 'category', data: baris.map((b) => inisialPT(b.nama)),
       axisLabel: { interval: 0, fontWeight: 600, rich: { kita: { color: '#8A6412', fontWeight: 800 } },
         formatter: (v, i) => (baris[i].kode === kodePT ? `{kita|${v}}` : v) } },
     yAxis: { type: 'value', minInterval: 1 },
     series: [
-      ...jenis.map(([n, k]) => ({ name: n, type: 'bar', stack: 'medali', barMaxWidth: 44, itemStyle: { color: WARNA_MEDALI[n] }, data: baris.map((b) => b[k]) })),
-      // titik tak terlihat di puncak tumpukan, pembawa logo dan total
-      { name: 'Total', type: 'scatter', symbolSize: 1, silent: true, itemStyle: { color: 'transparent' }, label: labelLogo(baris, opsi.logo || logoPT), data: total },
+      ...PENILAIAN.flatMap(([P, p]) => [
+        ...JENIS_MEDALI.map(([n, m]) => ({ name: n, type: 'bar', stack: p, barMaxWidth: 26, barGap: '12%', barCategoryGap: '24%',
+          itemStyle: { color: WARNA_MEDALI[n], ...(p === 'poster' ? { decal: GARIS_POSTER } : {}) }, data: baris.map((b) => b[m + P]) })),
+        // batang setinggi nol di puncak tumpukan, pembawa jumlah medali
+        { name: `Jumlah ${p}`, type: 'bar', stack: p, silent: true, data: baris.map(() => 0),
+          label: { show: true, position: 'top', distance: 3, fontWeight: 700, fontSize: 12, color: '#14233B', formatter: (x) => String(total[p][x.dataIndex]) } },
+      ]),
+      // titik tak terlihat di atas batang tertinggi, pembawa logo
+      { name: 'Logo', type: 'scatter', symbolSize: 1, silent: true, itemStyle: { color: 'transparent' },
+        label: { ...logo, distance: 22, formatter: (x) => logo.formatter({ ...x, value: 0 }).split('\n')[0] },
+        data: baris.map((_, i) => Math.max(total.presentasi[i], total.poster[i])) },
     ],
   };
 }

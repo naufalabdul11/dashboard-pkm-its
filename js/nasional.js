@@ -58,7 +58,7 @@ function bagianMedali(N, tahun, kodeKita) {
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
     el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Peringkat memakai aturan juara umum ${tahun}: ${teksAturan(tahun)}. Favorit tidak dihitung.`),
     grafik(opsiMedali(k.baris.slice(0, 10), kodeKita), { label: `10 besar klasemen medali PIMNAS ${tahun}`, tinggi: 400 }),
-    el('p', { class: 'kecil' }, 'Urutan batang mengikuti peringkat juara umum, bukan jumlah medali. Angka di atas batang: total emas, perak, dan perunggu.'),
+    el('p', { class: 'kecil' }, 'Urutan batang mengikuti peringkat juara umum, bukan jumlah medali. Tiap perguruan tinggi punya dua batang: kiri presentasi, kanan (bergaris) poster. Angka di atasnya: jumlah medali.'),
     el('div', { class: 'gulir' }, el('table', { class: 'medali' },
       el('thead', {},
         el('tr', {}, th('#', 'angka', { rowspan: 2 }), th('Perguruan tinggi', '', { rowspan: 2 }), th('Presentasi', 'kelompok', { colspan: 3, scope: 'colgroup' }), th('Poster', 'kelompok', { colspan: 3, scope: 'colgroup' }),
