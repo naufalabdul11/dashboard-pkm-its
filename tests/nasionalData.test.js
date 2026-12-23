@@ -39,7 +39,7 @@ test('data nasional: peserta PIMNAS 2021 = 735 tim dari 108 PT; UGM 124 dan Undi
 
 test('halaman nasional: Favorit "—" untuk tahun yang sumbernya tidak mencatat Favorit', () => {
   const d = document.createElement('div'); renderNasional(d, NASIONAL);
-  const favorit = (th) => { [...d.querySelectorAll('.pilih-tahun button')].find((b) => b.textContent === th).click(); return d.querySelector('#nas-medali tbody tr').children[6].textContent; };
+  const favorit = (th) => { [...d.querySelectorAll('.pilih-tahun button')].find((b) => b.textContent === th).click(); return d.querySelector('#nas-medali tbody tr').children[8].textContent; };
   sama(favorit('2023'), '—');
   benar(favorit('2024') !== '—');
 });
@@ -86,6 +86,23 @@ test('data nasional 2018–2019 = Grand Total di suratnya; tahun tanpa medali ta
     const b = [...d.querySelectorAll('.pilih-tahun button')].find((x) => x.textContent === th);
     b.click();
     benar(d.textContent.includes('menjadi PM') && !/undefined|NaN/.test(d.textContent), th);
+  }
+  d.remove();
+});
+
+test('halaman nasional: tabel medali memisahkan emas, perak, perunggu presentasi dan poster; jumlahnya sama dengan total', () => {
+  const d = document.createElement('div');
+  document.body.append(d);
+  renderNasional(d, NASIONAL);
+  for (const th of [2026, 2025, 2022, 2020]) {
+    [...d.querySelectorAll('.pilih-tahun button')].find((x) => x.textContent === String(th)).click();
+    sama([...d.querySelectorAll('#nas-medali th[aria-label]')].map((x) => x.getAttribute('aria-label')),
+      ['Emas presentasi', 'Perak presentasi', 'Perunggu presentasi', 'Emas poster', 'Perak poster', 'Perunggu poster']);
+    const baris = [...d.querySelectorAll('#nas-medali tbody tr')].map((r) => [...r.cells].map((c) => c.textContent));
+    klasemenMedali(NASIONAL, th).baris.slice(0, 15).forEach((b, i) => {
+      const n = baris[i].slice(2, 8).map(Number);
+      sama([baris[i][1], n[0] + n[3], n[1] + n[4], n[2] + n[5]], [b.nama, b.emas, b.perak, b.perunggu]);
+    });
   }
   d.remove();
 });

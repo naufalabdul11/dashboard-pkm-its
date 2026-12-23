@@ -54,14 +54,18 @@ function bagianMedali(N, tahun, kodeKita) {
   if (!k) return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala, belum(`Klasemen medali nasional ${tahun} belum ada data.`));
   const adaFavorit = k.baris.some((b) => b.favorit > 0); // 2020, 2021, 2023: sumbernya tidak memuat Favorit
   const sel = (t, kelas) => el('td', { class: kelas ?? 'angka' }, t);
+  const th = (t, kelas, atr) => el('th', { class: kelas, ...atr }, t);
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
     el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Peringkat memakai aturan juara umum ${tahun}: ${teksAturan(tahun)}. Favorit tidak dihitung.`),
     grafik(opsiMedali(k.baris.slice(0, 10), kodeKita), { label: `10 besar klasemen medali PIMNAS ${tahun}`, tinggi: 400 }),
     el('p', { class: 'kecil' }, 'Urutan batang mengikuti peringkat juara umum, bukan jumlah medali. Angka di atas batang: total emas, perak, dan perunggu.'),
-    el('div', { class: 'gulir' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas presentasi', 'Emas poster', 'Perak', 'Perunggu', 'Favorit', 'Nilai'].map((h) => el('th', h === 'Perguruan tinggi' ? {} : { class: 'angka' }, h)))),
+    el('div', { class: 'gulir' }, el('table', { class: 'medali' },
+      el('thead', {},
+        el('tr', {}, th('#', 'angka', { rowspan: 2 }), th('Perguruan tinggi', '', { rowspan: 2 }), th('Presentasi', 'kelompok', { colspan: 3, scope: 'colgroup' }), th('Poster', 'kelompok', { colspan: 3, scope: 'colgroup' }),
+          th('Favorit', 'angka', { rowspan: 2 }), th('Nilai', 'angka', { rowspan: 2 })),
+        el('tr', {}, ['Presentasi', 'Poster'].flatMap((j) => ['Emas', 'Perak', 'Perunggu'].map((h) => th(h, h === 'Emas' ? 'angka awal' : 'angka', { 'aria-label': `${h} ${j.toLowerCase()}` }))))),
       el('tbody', {}, k.baris.slice(0, 15).map((b) => el('tr', { class: b.kode === kodeKita ? 'sorot' : '' },
-        sel(String(b.peringkat)), sel(b.nama, ''), sel(String(b.emasPresentasi)), sel(String(b.emasPoster)), sel(String(b.perak)), sel(String(b.perunggu)), sel(adaFavorit ? String(b.favorit) : '—'),
+        sel(String(b.peringkat)), sel(b.nama, ''), ...['Presentasi', 'Poster'].flatMap((j) => ['emas', 'perak', 'perunggu'].map((m) => sel(String(b[`${m}${j}`]), m === 'emas' ? 'angka awal' : 'angka'))), sel(adaFavorit ? String(b.favorit) : '—'),
         sel(b.nilai.toLocaleString('id-ID')))))),
     k.baris.length > 15 ? el('p', { class: 'kecil' }, `Ditampilkan 15 dari ${k.baris.length} PT peraih medali.`) : null));
 }

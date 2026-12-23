@@ -240,3 +240,8 @@ th.angka { text-align: right; }
   .kartu { padding: 10px 12px; }
   .kartu-nilai.teks { overflow-wrap: anywhere; }
 }
+/* klasemen medali: kepala dua baris (Presentasi | Poster) ikut menempel saat digulir */
+table.medali thead { position: sticky; top: 0; z-index: 1; }
+table.medali th { position: static; vertical-align: bottom; }
+table.medali th.kelompok { text-align: center; border-left: 1px solid var(--garis); }
+table.medali th.awal, table.medali td.awal { border-left: 1px solid var(--garis); }
