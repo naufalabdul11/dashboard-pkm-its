@@ -120,6 +120,18 @@ def _():
         assert per["Universitas Alfa"]["bidang"] == {"RE": 2}, per["Universitas Alfa"]
 
 
+@tes("rekap medali CSV: kategori/bidang diisi ke bawah, sel kosong dilewati tetapi dihitung, Favorit terpisah")
+def _():
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "m.csv"
+        f.write_text("Penilaian;Bidang;Kelas;Emas;Perak;Perunggu;Favorit\nPresentasi;K;1;Universitas Alfa;;Politeknik Beta;Universitas Gama\n;;2;Politeknik Beta;Universitas Alfa;Universitas Gama\nPoster;K;1;Universitas Gama;Universitas Alfa;Universitas Alfa\n", encoding="utf-8")
+        r = o.baca_medali_csv(f)
+        assert [x for x in r if x["pt"] == ""] == [{"pt": "", "penilaian": "presentasi", "raih": "perak"}], r
+        assert {"pt": "Politeknik Beta", "penilaian": "presentasi", "raih": "emas"} in r
+        assert {"pt": "Universitas Gama", "penilaian": "poster", "raih": "emas"} in r
+        assert sum(x["raih"] == "favorit" for x in r) == 1
+
+
 @tes("medali: tiap kategori wajib emas = perak = perunggu (yang dilewati ikut dihitung), selain itu GagalCocok")
 def _():
     import collections

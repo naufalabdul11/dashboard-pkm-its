@@ -198,6 +198,7 @@ def baca_rekap(pdf, halaman, kolom, label_nama=("Perguruan", "Nama"), min_cocok=
     return rekaman, total
 
 
+AWAL_PT = re.compile(r"^(Universitas|Institut|Politeknik|Sekolah|Akademi|STKIP|STIKES|STIE|STMIK|IKIP)$")  # kata pertama nama PT: selalu sel baru
 KATA_JUDUL = {"no", "no.", "nomor", "bidang", "skema", "nama", "ketua", "tim", "perguruan", "tinggi", "judul", "jenis", "pt", "kode",
               "kelas", "peraihan", "anggota", "pembimbing", "dosen", "proposal", "luaran", "nim"}
 
@@ -208,7 +209,7 @@ def judul_kolom(b):
 
 
 def baca_daftar(pdf, halaman, x_pt, x_jangkar=(0, 80), pola_jangkar=r"\d{1,4}\.?", kolom_extra=None, kunci_bagian=None,
-                mulai_setelah=None, token_jangkar=1, berhenti_pada=None, pita_bawah=False, pt_blok=False, debug=False):
+                mulai_setelah=None, token_jangkar=1, berhenti_pada=None, pita_bawah=False, pt_blok=False, jarak_blok=16, debug=False):
     """Baca daftar tim: satu baris jangkar per tim (nomor urut atau "Juara n"), sel PT/judul bisa terbungkus beberapa baris.
     Hanya teks kolom PT dan kolom tambahan pada baris jangkar yang diambil; nama ketua dan judul tidak disimpan.
     @param x_pt: (x_kiri, x_kanan) kolom perguruan tinggi (dari posisi kata di PDF)
@@ -267,7 +268,7 @@ def baca_daftar(pdf, halaman, x_pt, x_jangkar=(0, 80), pola_jangkar=r"\d{1,4}\.?
                 ws = [w for w in b["kata"] if xp[0] <= w[0] < xp[1]]
                 if not ws or judul_kolom(b) or any(w[4].startswith("Perguruan") for w in ws):
                     continue
-                if blok and b["y"] - blok[-1]["y1"] <= 16:
+                if blok and b["y"] - blok[-1]["y1"] <= jarak_blok and not AWAL_PT.match(ws[0][4]):
                     blok[-1]["kata"] += [w[4] for w in ws]; blok[-1]["y1"] = b["y"]
                 else:
                     blok.append({"y0": b["y"], "y1": b["y"], "kata": [w[4] for w in ws]})

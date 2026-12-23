@@ -185,7 +185,7 @@ def teks_repo():
 IZIN_ANGKA = {"320060000"}
 
 
-BERKAS_LEMBAGA = ("data/nasional.js", "assets/logo-pt/", "js/data/logoPt.js", "tools/unduh_logo_pt.py", "tools/spek_nasional.py")
+BERKAS_LEMBAGA = ("data/nasional.js", "data/sumber/", "assets/logo-pt/", "js/data/logoPt.js", "tools/unduh_logo_pt.py", "tools/spek_nasional.py")
 
 
 def nama_lembaga():

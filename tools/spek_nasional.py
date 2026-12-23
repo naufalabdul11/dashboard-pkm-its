@@ -97,6 +97,17 @@ DOKUMEN += [
          url="(rekap internal KSN saat penganugerahan PIMNAS 38)"),
 ]
 
+# Ditemukan di arsip Drive KSN dan situs Pusat Prestasi Nasional (23 Des 2026)
+DOKUMEN += [
+    # rekap per PT (hal. 55–59) sudah dicocokkan dengan daftar 735 tim di hal. 2–54: 108 PT, tanpa selisih
+    dict(tahun=2021, jenis="pimnas", jalur="gabung", berkas="2021 PIMNAS Peserta.pdf", cara="rekap", hal=55, hal_akhir=59,
+         kolom=["PKMGFK", "PKMGT", "PKMK", "PKMKC", "PKMKI", "PKMPI", "PKMPM", "PKMRE", "PKMRSH", "Total"], url=f"{P}/lampiran/Pengumuman-PIMNAS-ke%2034.pdf"),
+] + [
+    dict(tahun=th, jenis="medali", jalur="gabung", berkas=f"#medali-pimnas-{no}-{th}.csv", cara="rekap-csv", sumber_label="rekap staf KSN",
+         url=f"(rekap staf KSN saat penganugerahan PIMNAS {no}, arsip Drive KSN)")
+    for th, no in ((2020, 33), (2023, 36), (2024, 37))
+]
+
 # Keterbatasan sumber yang diketahui, ditampilkan di catatan tahun itu
 CATATAN_TAHUN = {
     2022: ["Pengumuman pendanaan Vokasi 2022 tidak mencantumkan dana per PT; total dana 2022 hanya PT Dikti."],

@@ -51,13 +51,14 @@ function bagianMedali(N, tahun, kodeKita) {
   const k = klasemenMedali(N, tahun);
   const kepala = el('h2', {}, `Klasemen medali PIMNAS ${tahun}`);
   if (!k) return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala, belum(`Klasemen medali nasional ${tahun} belum ada data.`));
+  const adaFavorit = k.baris.some((b) => b.favorit > 0); // 2020, 2021, 2023: sumbernya tidak memuat Favorit
   const sel = (t, kelas) => el('td', { class: kelas ?? 'angka' }, t);
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
     el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Skor = 80% presentasi + 20% poster (emas 3, perak 2, perunggu 1); favorit tidak dihitung.`),
     el('div', { class: 'gulir' }, el('table', {},
       el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas', 'Perak', 'Perunggu', 'Favorit', 'Skor'].map((h) => el('th', h === 'Perguruan tinggi' ? {} : { class: 'angka' }, h)))),
       el('tbody', {}, k.baris.slice(0, 15).map((b) => el('tr', { class: b.kode === kodeKita ? 'sorot' : '' },
-        sel(String(b.peringkat)), sel(b.nama, ''), sel(String(b.emas)), sel(String(b.perak)), sel(String(b.perunggu)), sel(String(b.favorit)),
+        sel(String(b.peringkat)), sel(b.nama, ''), sel(String(b.emas)), sel(String(b.perak)), sel(String(b.perunggu)), sel(adaFavorit ? String(b.favorit) : '—'),
         sel(b.skor.toLocaleString('id-ID')))))),
     k.baris.length > 15 ? el('p', { class: 'kecil' }, `Ditampilkan 15 dari ${k.baris.length} PT peraih medali.`) : null));
 }

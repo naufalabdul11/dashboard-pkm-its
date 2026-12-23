@@ -115,7 +115,7 @@ const KUNCI = { akar: ['versi', 'dibuat', 'sumber', 'pt', 'tahun'], tahun: ['pen
   entri: ['total', 'bidang', 'dana', 'tanpaRincian'], medali: ['presentasi', 'poster', 'skor'], sumber: ['tahun', 'jenis', 'jalur', 'berkas', 'url'] };
 const POLA_BIDANG = /^[A-Z]{1,4}$/;
 const POLA_CATATAN = /^[\p{L}\p{N} .,:;()'/+–-]{1,240}$/u;
-const POLA_BERKAS = /^[\p{L}\p{N} .,()_-]{1,120}\.(pdf|xlsx)$/u;
+const POLA_BERKAS = /^[\p{L}\p{N} .,()_-]{1,120}\.(pdf|xlsx|csv)$/u;
 const POLA_URL = /^https:\/\/[\w.-]+\/[^\s<>"']*$/;
 /** Deret 8 digit atau lebih (NIM, NRP, NIDN, nomor HP) tidak boleh ada di teks data publik. */
 const tanpaNomor = (t) => !/\d{8,}/.test(String(t));

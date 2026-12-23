@@ -9,4 +9,6 @@ local/
 *.ods
 *.pdf
 !demo/**
+# rekap medali per kelas: hanya nama perguruan tinggi, tanpa nama orang
+!data/sumber/medali-pimnas-*.csv
 __pycache__/

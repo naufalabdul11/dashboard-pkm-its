@@ -38,6 +38,53 @@ TOLAK_MANUAL = {
 SITUS = {"001001": "https://ugm.ac.id/", "001002": "https://www.ui.ac.id/", "002003": "https://www.ipb.ac.id/"}
 # logo yang dipilih manual setelah pemeriksaan visual: kode -> (url, keterangan sumber | lisensi)
 URL_LOGO = {
+    # gambar halaman Wikipedia yang tidak berlisensi bebas (disembunyikan API tanpa pilicense=any); dipakai sebagai penanda PT
+    "051013": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_UAD.png?width=256",
+               "[File:Logo_UAD.png](https://id.wikipedia.org/wiki/File:Logo_UAD.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "005023": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Politeknik_Negeri_Malang.png?width=256",
+               "[File:Logo_Politeknik_Negeri_Malang.png](https://id.wikipedia.org/wiki/File:Logo_Politeknik_Negeri_Malang.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "001029": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Universitas_Halu_Oleo.png?width=256",
+               "[File:Logo_Universitas_Halu_Oleo.png](https://id.wikipedia.org/wiki/File:Logo_Universitas_Halu_Oleo.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "061019": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Ump-logo.png?width=256",
+               "[File:Ump-logo.png](https://id.wikipedia.org/wiki/File:Ump-logo.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "061026": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo-Universitas-Muhammadiyah-Semarang.png?width=256",
+               "[File:Logo-Universitas-Muhammadiyah-Semarang.png](https://id.wikipedia.org/wiki/File:Logo-Universitas-Muhammadiyah-Semarang.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "005020": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Polipangkep.png?width=256",
+               "[File:Logo_Polipangkep.png](https://id.wikipedia.org/wiki/File:Logo_Polipangkep.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "001018": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Emblem_of_Cenderawasih_University.svg?width=256",
+               "[File:Emblem_of_Cenderawasih_University.svg](https://id.wikipedia.org/wiki/File:Emblem_of_Cenderawasih_University.svg) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "111033": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Emblem_of_Universitas_Muhammadiyah_sampit.png?width=256",
+               "[File:Emblem_of_Universitas_Muhammadiyah_sampit.png](https://id.wikipedia.org/wiki/File:Emblem_of_Universitas_Muhammadiyah_sampit.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "001012": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_unsrat.png?width=256",
+               "[File:Logo_unsrat.png](https://id.wikipedia.org/wiki/File:Logo_unsrat.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "005012": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Politeknik_UPG.png?width=256",
+               "[File:Logo_Politeknik_UPG.png](https://id.wikipedia.org/wiki/File:Logo_Politeknik_UPG.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "121015": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Universitas_Halmahera.png?width=256",
+               "[File:Universitas_Halmahera.png](https://id.wikipedia.org/wiki/File:Universitas_Halmahera.png) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "061008": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_resmi_UMS.svg?width=256",
+               "[File:Logo_resmi_UMS.svg](https://id.wikipedia.org/wiki/File:Logo_resmi_UMS.svg) | merek milik kampus (lisensi: lihat halaman berkas)", (11, 0, 99, 92)),
+    "051001": ("https://id.wikipedia.org/wiki/Special:Redirect/file/UII_LOGO.svg?width=256",
+               "[File:UII_LOGO.svg](https://id.wikipedia.org/wiki/File:UII_LOGO.svg) | merek milik kampus (lisensi: lihat halaman berkas)", "kiri"),
+    "005004": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Politeknik_Negeri_Bandung.svg?width=256",
+               "[File:Logo_Politeknik_Negeri_Bandung.svg](https://id.wikipedia.org/wiki/File:Logo_Politeknik_Negeri_Bandung.svg) | merek milik kampus (lisensi: lihat halaman berkas)"),
+    "001007": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Lambang_Universitas_Padjadjaran.svg?width=256",
+               "[File:Lambang Universitas Padjadjaran.svg](https://id.wikipedia.org/wiki/File:Lambang_Universitas_Padjadjaran.svg) | merek milik kampus (fair use)"),
+    "001034": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Almamater_UPI.svg?width=256",
+               "[File:Logo Almamater UPI.svg](https://id.wikipedia.org/wiki/File:Logo_Almamater_UPI.svg) | merek milik kampus (fair use)"),
+    "001036": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Universitas_Negeri_Makassar.png?width=256",
+               "[File:Logo Universitas Negeri Makassar.png](https://id.wikipedia.org/wiki/File:Logo_Universitas_Negeri_Makassar.png) | merek milik kampus (fair use)"),
+    "071024": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_UMM.svg?width=256",
+               "[File:Logo UMM.svg](https://id.wikipedia.org/wiki/File:Logo_UMM.svg) | merek milik kampus (CC0 menurut halaman berkas)"),
+    "001010": ("https://en.wikipedia.org/wiki/Special:Redirect/file/Lambung_Mangkurat_University_emblem.png?width=256",
+               "[File:Lambung Mangkurat University emblem.png](https://en.wikipedia.org/wiki/File:Lambung_Mangkurat_University_emblem.png) | merek milik kampus (fair use)"),
+    "005018": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_PENS.png?width=256",
+               "[File:Logo PENS.png](https://id.wikipedia.org/wiki/File:Logo_PENS.png) | merek milik kampus (lihat halaman berkas)"),
+    "051007": ("https://id.wikipedia.org/wiki/Special:Redirect/file/UMY_Logo.png?width=256",
+               "[File:UMY Logo.png](https://id.wikipedia.org/wiki/File:UMY_Logo.png) | merek milik kampus (CC BY 3.0 menurut halaman berkas)"),
+    "091069": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Logo_Unimbone.png?width=256",
+               "[File:Logo Unimbone.png](https://id.wikipedia.org/wiki/File:Logo_Unimbone.png) | merek milik kampus (CC0 menurut halaman berkas)"),
+    "001022": ("https://id.wikipedia.org/wiki/Special:Redirect/file/Lambang_Universitas_Tanjungpura.png?width=256",
+               "[File:Lambang Universitas Tanjungpura.png](https://id.wikipedia.org/wiki/File:Lambang_Universitas_Tanjungpura.png) | merek milik kampus (lihat halaman berkas)"),
     "001024": ("https://upr.ac.id/wp-content/uploads/2023/05/Logo-Header-3.png",
                "situs resmi [upr.ac.id](https://upr.ac.id) | logo resmi kampus (merek milik kampus)", "kiri"),
     "001061": ("https://www.upnvj.ac.id/id/files/thumb/de546d9109d385b22e7cdc3eda9f90be/310/80.html",
@@ -91,6 +138,9 @@ def daftar_pt(n_teratas=40):
         for k in sorted(t25.get(j) or {}, key=lambda k: -t25[j][k]["total"])[:n]:
             if k in nama:
                 pilih[k] = nama[k]
+    for k in URL_LOGO:
+        if k in nama:
+            pilih[k] = nama[k]
     for k in (t25.get("medali") or {}):
         if k in nama:
             pilih[k] = nama[k]
@@ -129,7 +179,7 @@ def api(wiki, **q):
 def cari_logo(nama):
     for wiki in ("id", "en"):
         for judul in (SINGKAT.get(nama, nama), nama):
-            d = api(wiki, action="query", titles=judul, redirects=1, prop="pageimages", piprop="original|name")
+            d = api(wiki, action="query", titles=judul, redirects=1, prop="pageimages", piprop="original|name", pilicense="any")  # termasuk logo yang tidak berlisensi bebas
             p = (d.get("query", {}).get("pages") or [{}])[0]
             if p.get("missing") or "original" not in p:
                 continue
@@ -255,7 +305,7 @@ def main():
             gagal.append((nama, TOLAK_MANUAL[kode]))
             continue
         if TANPA_UNDUH:
-            gagal.append((nama, "tidak ada logo dari Wikipedia/Wikidata, dan situs resmi menolak atau tidak memuat logo"))
+            gagal.append((nama, "tidak ada logo di Wikipedia/Wikidata maupun situs resmi yang bisa diambil"))
             continue
         alasan, wd = [], {}
         for cara in ("wikipedia", "wikidata", "situs"):
@@ -306,7 +356,7 @@ def main():
             gagal.append((nama, "; ".join(alasan)))
     (KELUAR / "SUMBER.md").write_text(
         "# Sumber logo perguruan tinggi\n\nDiunduh dari Wikipedia/Wikimedia Commons dengan `tools/unduh_logo_pt.py`, diubah ke PNG 64×64.\n"
-        "Logo adalah merek milik perguruan tinggi masing-masing dan dipakai hanya untuk menandai perguruan tinggi di grafik.\n"
+        "Logo adalah merek milik perguruan tinggi masing-masing dan dipakai hanya untuk menandai perguruan tinggi di grafik; sebagian tidak berlisensi bebas. Perguruan tinggi yang keberatan logonya dipakai dapat meminta penghapusan.\n"
         "Untuk berkas berlisensi CC BY-SA, penulis dan syarat lisensi tercantum di halaman berkas yang ditautkan; versi 64×64 di sini adalah turunan dengan lisensi yang sama.\n"
         "Berkas berstatus \"DU-PemerintahIndonesia\" adalah lambang lembaga pemerintah menurut halaman berkasnya.\n\n"
         "| Perguruan tinggi | Berkas | Sumber | Lisensi (menurut halaman berkas) |\n|---|---|---|---|\n" + "\n".join(sumber) + "\n\n"

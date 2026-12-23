@@ -40,6 +40,8 @@ class GagalCocok(Exception):
 
 
 def jalur_berkas(b):
+    if b.startswith("#"):
+        return AKAR / "data" / "sumber" / b[1:]  # rekap publik yang ikut di repo
     return UNDUHAN / b[1:] if b.startswith("@") else FOLDER / b
 
 
@@ -148,7 +150,7 @@ def olah_rekap(s, reg):
 
 
 def olah_daftar(s, reg, sk=False):
-    opsi = dict(x_pt=s["x_pt"], kolom_extra=s.get("kolom_extra"), pita_bawah=s.get("pita_bawah", False), pt_blok=s.get("pt_blok", False))
+    opsi = dict(x_pt=s["x_pt"], kolom_extra=s.get("kolom_extra"), pita_bawah=s.get("pita_bawah", False), pt_blok=s.get("pt_blok", False), jarak_blok=s.get("jarak_blok", 16))
     if s.get("bidang_dari_bagian"):
         opsi["kunci_bagian"] = lambda t: (m.group(1) if (m := re.match(r"^\d+\.\s*(PKM [A-Za-z ]+)$", t.strip())) else None)
     if sk:
@@ -184,6 +186,18 @@ def raih(x, cara):
         if k in t:
             return k
     return None
+
+
+def baca_medali_csv(f):
+    """Rekap medali per kelas (data/sumber/*.csv, hanya nama PT). Sel medali kosong dikembalikan dengan pt "" agar tercatat."""
+    hasil, pen = [], None
+    for baris in Path(f).read_text(encoding="utf-8").splitlines()[1:]:
+        k = [x.strip() for x in baris.split(";")] + [""] * 7
+        pen = (k[0] or pen or "").lower()
+        for i, med in ((3, "emas"), (4, "perak"), (5, "perunggu"), (6, "favorit")):
+            if k[i] or med != "favorit":
+                hasil.append({"pt": k[i], "penilaian": pen, "raih": med})
+    return hasil
 
 
 def olah_awarding(s):
@@ -227,11 +241,11 @@ def main():
     urut = sorted(DOKUMEN, key=lambda s: (s["cara"] != "rekap", s["tahun"]))
     tanpa_kode = []
     for s in urut:
-        sumber.append({"tahun": s["tahun"], "jenis": s["jenis"], "jalur": s["jalur"], "berkas": s["berkas"].lstrip("@"), "url": s["url"]})
+        sumber.append({"tahun": s["tahun"], "jenis": s["jenis"], "jalur": s["jalur"], "berkas": s["berkas"].lstrip("@#"), "url": s["url"]})
         if s["cara"] == "rekap":
             for x in olah_rekap(s, reg):
                 tanpa_kode.append((s, x)) if not x["kode"] else _tambah(data, s, x["kode"], x)
-            print(f"✓ {s['berkas'].lstrip('@'):48} cocok")
+            print(f"✓ {s['berkas'].lstrip('@#'):48} cocok")
     for s, x in tanpa_kode:
         kode = reg.cari(x["nama"])
         if not kode:
@@ -256,25 +270,29 @@ def main():
                     d["bidang"][b] = d["bidang"].get(b, 0) + 1
             its = data[s["tahun"]][s["jenis"]].get(ITS, {}).get("total")
             print(f"✓ {s['berkas']:48} {len(r)} tim, ITS {its}")
-        elif s["cara"] in ("sk-pemenang", "awarding"):
-            r = olah_daftar(s, reg, sk=True) if s["cara"] == "sk-pemenang" else olah_awarding(s)
+        elif s["cara"] in ("sk-pemenang", "awarding", "rekap-csv"):
+            r = olah_daftar(s, reg, sk=True) if s["cara"] == "sk-pemenang" else baca_medali_csv(jalur_berkas(s["berkas"])) if s["cara"] == "rekap-csv" else olah_awarding(s)
             n, lewat = collections.Counter(), collections.Counter()
             for x in r:
                 med = raih(x, s.get("raih_dari")) if s["cara"] == "sk-pemenang" else x["raih"]
                 pen = x["bagian"] if s["cara"] == "sk-pemenang" else x["penilaian"]
                 if not med or pen not in ("presentasi", "poster"):
-                    catatan[s["tahun"]].append(f"{s['berkas'].lstrip('@')}: satu baris pemenang tanpa peringkat/kategori terbaca")
+                    catatan[s["tahun"]].append(f"{s['berkas'].lstrip('@#')}: satu baris pemenang tanpa peringkat/kategori terbaca")
+                    continue
+                if not x["pt"]:
+                    catatan[s["tahun"]].append(f"Rekap medali {s['tahun']}: 1 medali {med} ({pen}) tidak terisi di sumbernya.")
+                    lewat[(pen, med)] += 1
                     continue
                 kode = reg.cari(x["pt"])
                 if not kode:  # nama terpotong/tergabung: jangan ditebak, catat saja
                     reg.tak_dikenal[x["pt"]] += 1
-                    catatan[s["tahun"]].append(f"{s['berkas'].lstrip('@')}: 1 medali {med} ({pen}) tidak dihitung karena nama PT-nya tidak terbaca utuh")
+                    catatan[s["tahun"]].append(f"{s['berkas'].lstrip('@#')}: 1 medali {med} ({pen}) tidak dihitung karena nama PT-nya tidak terbaca utuh")
                     lewat[(pen, med)] += 1
                     continue
                 medali[s["tahun"]][kode][pen][med] += 1
                 n[(pen, med)] += 1
-            cek_medali(n, lewat, s["berkas"].lstrip("@"))
-            print(f"✓ {s['berkas'].lstrip('@'):48} {dict(sorted(n.items()))}")
+            cek_medali(n, lewat, s["berkas"].lstrip("@#"))
+            print(f"✓ {s['berkas'].lstrip('@#'):48} {dict(sorted(n.items()))}")
     # 3) keluaran
     nama_pt = {k: {"nama": v[0], "alias": sorted(a for a in reg.alias[k] if kunci_nama(a) != kunci_nama(v[0]))} for k, v in reg.nama.items()}
     tahun = {}

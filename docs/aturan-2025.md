@@ -272,7 +272,7 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
 
 ## (m) Data nasional 2020–2026 (tahap 13)
 
-- **Sumber**: 29 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
+- **Sumber**: 30 PDF pengumuman resmi Kemdiktisaintek (Simbelmawa dan Pusat Prestasi Nasional), yaitu pendanaan, insentif, peserta PIMNAS,
   dan SK pemenang PIMNAS 2021–2022, ditambah rekap awarding KSN (Excel) untuk medali 2025. Daftar dan tautannya ada di
   `tools/spek_nasional.py` dan di kaki halaman `nasional.html`.
 - **Yang disimpan** (`data/nasional.js`): hanya angka per perguruan tinggi (total, per bidang, dana), kode PT, dan nama PT.
@@ -295,7 +295,13 @@ Ditemukan saat eksplorasi 13 Des 2026 (lihat `docs/superpowers/specs/2026-12-13-
   Di SK 2021 sel nama PT terpusat pada nomor juara, jadi baris-baris kolom PT digabung per sel lalu dipasangkan dengan nomor terdekat.
 - **Pencocokan nama tanpa kode** lewat potongan atau gabungan nama ditulis ke `local/cocok-nama-pt.txt` untuk ditinjau.
 - **Dana**: pendanaan Vokasi 2022 tidak mencantumkan dana per PT, jadi kartu dana 2022 diberi label "sebagian".
-- **Belum ada data**: peserta PIMNAS 2021; medali nasional 2020, 2023, 2024 (tautan resmi SK 2024 sudah tidak aktif);
-  dana pendanaan 2026 (PDF tidak mencantumkan).
+- **Medali 2020, 2023, 2024**: rekap staf KSN saat penganugerahan (arsip Drive KSN), disimpan per kelas di `data/sumber/` (hanya
+  nama PT). Hitungan per PT sama dengan tabel peringkat buatan staf; tiga PT yang terlewat di tabel itu (Andalas dan UPI 2020,
+  Al-Azhar Indonesia 2024) tetap dihitung. Medali 2024 ITS sama dengan Rekap Prestasi Kontingen PIMNAS 37. Dua sel medali 2020
+  (PKM-T kelas 1, perak dan perunggu presentasi) kosong di sumbernya dan tercatat di catatan 2020; Favorit 2020 tidak diimpor.
+- **Peserta PIMNAS 2021**: pengumuman 2200/J3/KM.02.13/2021; rekap per PT dicocokkan dengan daftar 735 tim di dokumen yang sama
+  (108 PT, tanpa selisih).
+- **Medali 2021** (SK resmi) sama dengan rekap staf, kecuali Undip: rekap staf kurang satu emas poster (34 dari 35 kelas); SK yang dipakai.
+- **Belum ada data**: peserta dan medali PIMNAS 2026; dana pendanaan 2026 (PDF tidak mencantumkan).
 - **Acuan**: 2025 = 1.590 judul didanai dari 357 PT, ITS 44 (peringkat 3); insentif ITS 13; PIMNAS ITS 12; medali
   Unhas 32,4 dan ITS 11,4. Peserta PIMNAS ITS: 33 (2020), 30 (2022), 35 (2023), 44 (2024). Diuji di `tests/nasionalData.test.js`.
