@@ -106,3 +106,13 @@ test('halaman nasional: tabel medali memisahkan emas, perak, perunggu presentasi
   }
   d.remove();
 });
+
+test('halaman nasional: dana 2018, 2019, 2026 disebut tidak dicantumkan di pengumuman, bukan data yang belum dicari', () => {
+  const d = document.createElement('div');
+  document.body.append(d);
+  renderNasional(d, NASIONAL);
+  const kartuDana = (th) => { [...d.querySelectorAll('.pilih-tahun button')].find((x) => x.textContent === th).click(); return [...d.querySelectorAll('.kartu')].find((k) => k.textContent.includes('Dana pendanaan')).textContent; };
+  for (const th of ['2026', '2019', '2018']) benar(kartuDana(th).includes('tidak dicantumkan di pengumuman'), th);
+  benar(kartuDana('2025').includes('Rp'));
+  d.remove();
+});

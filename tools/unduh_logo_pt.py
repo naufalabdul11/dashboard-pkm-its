@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 AKAR = Path(__file__).resolve().parent.parent
 KELUAR = AKAR / "assets" / "logo-pt"
@@ -101,6 +101,7 @@ URL_LOGO = {
                "situs resmi [uns.ac.id](https://uns.ac.id/id/) | logo resmi kampus (merek milik kampus)"),
 }
 TANPA_UNDUH = "--tanpa-unduh" in sys.argv
+ULANG = {k for a in sys.argv if a.startswith("--ulang=") for k in a[8:].split(",")}  # kode PT yang diunduh ulang walau sudah ada
 MANUAL = AKAR / "local" / "logo-pt"  # folder logo manual (gitignored)  # bangun ulang SUMBER.md dan logoPt.js dari cache saja
 
 
@@ -254,6 +255,23 @@ def lambang_kiri(im):
     return (x0, min(ys, default=0), x1, max(ys, default=h - 1) + 1)
 
 
+def hapus_latar(im):
+    """Latar polos terang (mis. dari JPG) dibuat transparan: hanya yang tersambung ke tepi gambar, putih di dalam lambang tetap."""
+    w, h = im.size
+    sudut = [im.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+    if min(s[3] for s in sudut) < 250 or min(min(s[:3]) for s in sudut) < 235:
+        return im  # sudah transparan, atau latarnya memang berwarna
+    tepi = Image.new("RGB", (w + 2, h + 2), sudut[0][:3])  # bingkai 1 piksel menyambungkan semua sisi latar
+    tepi.paste(im.convert("RGB"), (1, 1))
+    tanda = (255, 0, 255)
+    ImageDraw.floodfill(tepi, (0, 0), tanda, thresh=60)
+    alfa = Image.new("L", (w, h), 255)
+    alfa.putdata([0 if p == tanda else 255 for p in tepi.crop((1, 1, w + 1, h + 1)).getdata()])
+    hasil = im.copy()
+    hasil.putalpha(alfa)
+    return hasil
+
+
 def unduh_png(url, tujuan, potong=None):
     data = ambil(url)
     if url.lower().endswith(".svg"):
@@ -263,6 +281,8 @@ def unduh_png(url, tujuan, potong=None):
         im = im.crop(lambang_kiri(im))
     elif potong:  # (kiri, atas, kanan, bawah) dalam piksel: ambil lambang saja dari logo lebar
         im = im.crop(potong)
+    im = hapus_latar(im)
+    im = im.crop(im.getbbox())
     im.thumbnail((64, 64), Image.LANCZOS)
     kanvas = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     kanvas.paste(im, ((64 - im.width) // 2, (64 - im.height) // 2), im)
@@ -296,7 +316,7 @@ def main():
                 continue
             except Exception as e:  # noqa: BLE001
                 print("  manual gagal:", nama, str(e)[:60])
-        if kode in cache and (KELUAR / f"{kode}.png").exists() and (kode not in TOLAK_MANUAL or kode in URL_LOGO):  # sudah terunduh: lanjutkan dari jalan sebelumnya
+        if kode in cache and (KELUAR / f"{kode}.png").exists() and kode not in ULANG and (kode not in TOLAK_MANUAL or kode in URL_LOGO):  # sudah terunduh: lanjutkan dari jalan sebelumnya
             berhasil[kode] = nama
             sumber.append(cache[kode])
             continue
@@ -304,7 +324,7 @@ def main():
             (KELUAR / f"{kode}.png").unlink(missing_ok=True)
             gagal.append((nama, TOLAK_MANUAL[kode]))
             continue
-        if TANPA_UNDUH:
+        if TANPA_UNDUH and kode not in ULANG:
             gagal.append((nama, "tidak ada logo di Wikipedia/Wikidata maupun situs resmi yang bisa diambil"))
             continue
         alasan, wd = [], {}
