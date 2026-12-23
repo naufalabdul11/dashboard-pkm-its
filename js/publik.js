@@ -54,7 +54,7 @@ function rincian(t, kunci, judul, label) {
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
       grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
       xAxis: { type: 'value', minInterval: 1 },
-      yAxis: { type: 'category', data: kategori.map(label).reverse(), axisLabel: { width: 200, overflow: 'truncate' } },
+      yAxis: { type: 'category', data: kategori.map(label).reverse(), axisLabel: { width: 260, overflow: 'break' } },
       series: seri.map((k) => ({ name: k === 'didanai' ? 'Didanai' : 'PIMNAS', type: 'bar', color: k === 'pimnas' ? WARNA.emas : WARNA.kesatria,
         data: kategori.map((x) => data[k][x] || 0).reverse() })),
     }, { label: `${judul} ${t.tahun}`, tinggi: 90 + kategori.length * 34 }));

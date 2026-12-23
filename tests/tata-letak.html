@@ -32,6 +32,11 @@
           const lebarLayar = d.documentElement.clientWidth; // tanpa bilah gulir
           ok = lebarDok <= lebarLayar;
           pesan = `lebar dokumen ${lebarDok} px, layar ${lebarLayar} px`;
+          const nav = d.querySelector('.samping'); const aktif = nav?.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+          if (nav && lebar < 860) {
+            const terlihat = aktif && aktif.left >= -1 && aktif.right <= lebarLayar + 1;
+            if (!terlihat || nav.offsetHeight > 80) { ok = false; pesan += `; menu aktif terlihat: ${Boolean(terlihat)}, tinggi menu ${nav.offsetHeight} px`; }
+          }
           break;
         }
       }

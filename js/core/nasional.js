@@ -18,6 +18,12 @@ export function tahunTersedia(N) {
   return Object.keys(N.tahun).map(Number).sort((a, b) => b - a);
 }
 
+/** Tahun yang dibuka pertama: terbaru yang sudah punya data PIMNAS (musim lengkap), atau terbaru bila tidak ada. */
+export function tahunAwal(N) {
+  const t = tahunTersedia(N);
+  return t.find((th) => N.tahun[th].pimnas) ?? t[0];
+}
+
 /** Peringkat kompetisi: nilai sama berbagi peringkat (1, 2, 2, 4). */
 function beriPeringkat(baris, nilai) {
   baris.forEach((b) => { b.peringkat = 1 + baris.filter((x) => nilai(x) > nilai(b)).length; });

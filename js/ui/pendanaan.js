@@ -11,7 +11,7 @@ import { normTeks } from '../core/teks.js';
 import { opsiTeratas } from './grafikPT.js';
 import { inisialPT } from './logo.js';
 import { nasional } from './dataNasional.js';
-import { tahunTersedia, teratas, ringkasPT, bandingNasional, namaPT as namaPTNasional } from '../core/nasional.js';
+import { tahunTersedia, tahunAwal, teratas, ringkasPT, bandingNasional, namaPT as namaPTNasional } from '../core/nasional.js';
 
 export { opsiTeratas };
 
@@ -67,11 +67,12 @@ function bagianStrategi(s) {
 }
 
 /** Bila PDF belum diunggah: posisi PT kita dari data nasional (data/nasional.js) untuk tahun terpilih. */
-function bagianNasional(s) {
+let tahunPilih = null; // tahun data nasional yang dipilih di halaman ini
+function bagianNasional(s, gambarUlang) {
   const N = nasional();
   if (!N?.tahun) return null;
   const daftar = tahunTersedia(N);
-  const tahun = daftar.includes(s.tahun) ? s.tahun : daftar[0];
+  const tahun = daftar.includes(tahunPilih) ? tahunPilih : daftar.includes(s.tahun) ? s.tahun : tahunAwal(N);
   const r = ringkasPT(N, tahun, s.kodePT);
   const catat = (x) => (x === null ? 'belum ada data' : x.peringkat ? `peringkat ${x.peringkat} dari ${x.dari.toLocaleString('id-ID')} PT` : 'tidak muncul di pengumuman');
   const NAMA_JENIS = { pendanaan: 'Didanai', insentif: 'Insentif', pimnas: 'PIMNAS' };
@@ -88,8 +89,10 @@ function bagianNasional(s) {
   };
   return el('section', { id: 'pendanaan-nasional', class: 'panel bagian' },
     el('h2', {}, `${namaPTNasional(N, s.kodePT)}, dari data nasional ${tahun}`),
-    el('p', { class: 'kecil' }, `Angka dari pengumuman resmi Kemdiktisaintek yang sudah dirangkum di data nasional (tahun ${daftar.at(-1)}–${daftar[0]}). Ganti tahun lewat pemilih tahun di atas. `,
+    el('p', { class: 'kecil' }, `Angka dari pengumuman resmi Kemdiktisaintek yang sudah dirangkum di data nasional (tahun ${daftar.at(-1)}–${daftar[0]}). `,
       el('a', { href: 'nasional.html', target: '_blank', rel: 'noopener' }, 'Lihat PKM Nasional dalam Angka')),
+    el('div', { class: 'pilih-tahun', role: 'group', 'aria-label': 'Pilih tahun data nasional' }, el('span', { class: 'kecil' }, 'Tahun '),
+      daftar.map((t) => el('button', { type: 'button', class: 'tombol kecil', 'aria-pressed': String(t === tahun), onclick: () => { tahunPilih = t; gambarUlang(); } }, String(t)))),
     el('div', { class: 'kartu-baris' },
       kartu('Didanai (skema pendanaan)', r.pendanaan?.total ?? null, catat(r.pendanaan), { ikon: 'dana' }),
       kartu('Insentif (AI/GFT)', r.insentif?.total ?? null, catat(r.insentif), { ikon: 'dana' }),
@@ -114,7 +117,7 @@ export function render(wadah) {
   if (!ada.length) {
     isi(wadah, judulHalaman('Pendanaan nasional', 'Posisi perguruan tinggi kita di pengumuman pendanaan, insentif, dan PIMNAS.'),
       ajakan('Unggah PDF pengumuman skema pendanaan, skema insentif, dan/atau peserta PIMNAS dari Kemdiktisaintek untuk melihat daftar tim PT kita.', '#unggah', 'Buka halaman Unggah Data'),
-      bagianNasional(s));
+      bagianNasional(s, () => render(wadah)));
     return;
   }
   const kode = s.kodePT;

@@ -90,6 +90,8 @@ test('halaman nasional: pemilih tahun, "belum ada data" untuk PIMNAS/medali yang
   benar(d.querySelector('#nas-medali')?.textContent.includes('rekap awarding KSN'));
   const dana = [...d.querySelectorAll('.kartu')].find((k) => k.textContent.includes('Dana pendanaan'));
   benar(dana?.textContent.includes('sebagian'), `dana sebagian diberi label: ${dana?.textContent}`);
+  const td = d.querySelector('#nas-medali tbody tr').children;
+  sama([td[1].classList.contains('angka'), td[2].classList.contains('angka')], [false, true], 'nama PT rata kiri, angka rata kanan');
   tombol[1].click();
   benar(d.querySelector('#nas-pimnas')?.textContent.includes('belum ada data'));
   benar(d.querySelector('#nas-medali')?.textContent.includes('belum ada data'));
@@ -164,6 +166,10 @@ test('pendanaan: tanpa PDF memakai data nasional tahun terpilih, berlabel sumber
   sama(bag.querySelectorAll('.grafik').length, 3, '10 besar pendanaan, insentif, PIMNAS');
   benar(!bag.textContent.includes('[object'), 'tidak ada elemen yang berubah jadi teks');
   benar(d.querySelector('a[href="#unggah"]'));
+  const thn = () => [...d.querySelectorAll('#pendanaan-nasional .pilih-tahun button')];
+  sama(thn().map((b) => b.textContent), ['2025', '2023'], 'pemilih tahun ada di bagian ini');
+  thn()[1].click();
+  benar(d.querySelector('#pendanaan-nasional h2').textContent.includes('2023'), 'klik tahun mengganti data');
   setelTahun(2023);
   (await import('../js/ui/pendanaan.js')).render(d);
   benar(d.querySelector('#pendanaan-nasional').textContent.includes('2023'));

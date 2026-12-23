@@ -81,8 +81,8 @@ export function render(wadah) {
         { kunci: 'peringkat', label: 'Peringkat' }, { kunci: 'pt', label: 'Perguruan tinggi' },
         { kunci: 'emasPresentasi', label: 'Emas presentasi' }, { kunci: 'perakPresentasi', label: 'Perak presentasi' }, { kunci: 'perungguPresentasi', label: 'Perunggu presentasi' },
         { kunci: 'emasPoster', label: 'Emas poster' }, { kunci: 'perakPoster', label: 'Perak poster' }, { kunci: 'perungguPoster', label: 'Perunggu poster' },
-        { kunci: 'favorit', label: 'Favorit' }, { kunci: 'skorTeks', label: 'Skor' }, { kunci: 'catatan', label: 'Catatan' },
-      ], r.map((x) => ({ ...x, skorTeks: angka(x.skor), catatan: x.dikenal || !daftar.length ? '' : 'nama tidak ada di daftar peserta' })), { namaUnduh: 'peringkat-awarding-pimnas' })));
+        { kunci: 'favorit', label: 'Favorit' }, { kunci: 'skor', label: 'Skor' }, { kunci: 'catatan', label: 'Catatan' },
+      ], r.map((x) => ({ ...x, skor: Math.round(x.skor * 100) / 100, catatan: x.dikenal || !daftar.length ? '' : 'nama tidak ada di daftar peserta' })), { namaUnduh: 'peringkat-awarding-pimnas' })));
   }
 
   function barisKelas(pen, bid, k) {

@@ -40,7 +40,7 @@ svg.ikon { width: 18px; height: 18px; flex: none; }
 .samping a[aria-current] svg.ikon { color: var(--emas); }
 .kolom-isi { min-width: 0; display: flex; flex-direction: column; }
 @media (max-width: 860px) {
-  .kerangka { grid-template-columns: 1fr; }
+  .kerangka { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .samping { display: flex; overflow-x: auto; gap: 6px; padding: 8px; border-right: 0; border-bottom: 1px solid var(--garis); }
   .fase { display: contents; }
   .fase-nama { display: none; }
@@ -91,7 +91,7 @@ td.angka { text-align: right; font-variant-numeric: tabular-nums; }
 .isian-kecil, .baris-isian select { font: inherit; padding: .3rem .5rem; border: 1px solid var(--garis); border-radius: 6px; width: 6rem; }
 .baris-isian select { width: auto; min-width: 16rem; }
 .panel .aksi { display: flex; justify-content: flex-end; margin-bottom: .4rem; }
-p.kecil { font-size: .85rem; color: var(--kuning); margin: 0 0 .5rem; min-height: 1em; }
+p.kecil { font-size: .85rem; color: var(--teks-redup); margin: 0 0 .5rem; min-height: 1em; }
 p.catatan { color: var(--teks-redup); font-size: .9rem; margin: -.2rem 0 .8rem; }
 .kotak-tempel { width: 100%; font: inherit; padding: .8rem; border: 2px dashed var(--biru-muda); border-radius: 10px; background: #fff; resize: vertical; }
 .kotak-tempel:focus { outline: none; background: var(--biru-pucat); }
@@ -228,3 +228,15 @@ section.kategori { border-top: 1px solid var(--garis); }
 .nas-sumber ul { margin: 0; padding-left: 1.1rem; }
 .nas-sumber li { margin: 2px 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .kisi-dua { grid-template-columns: 1fr; } }
+/* audit akhir */
+.ajakan { margin-bottom: 14px; }
+th.angka { text-align: right; }
+.isian-waktu { width: auto; }
+.gulir-grafik { overflow-x: auto; }
+.kartu-baris + .tombol, .kartu-baris + p, .kartu-baris + .tabel-wadah, .kartu-baris + div:not(.kartu-baris), .panel + .tabel-wadah { margin-top: 14px; }
+.publik-isi > .spanduk-contoh { margin-bottom: 16px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .kartu-baris { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kartu { padding: 10px 12px; }
+  .kartu-nilai.teks { overflow-wrap: anywhere; }
+}

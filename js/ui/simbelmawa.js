@@ -71,7 +71,7 @@ export function render(wadah) {
       ajakan('Salin tabel daftar usulan (per bidang) atau halaman pelaporan dari Simbelmawa, lalu tempel di halaman Unggah Data.', '#unggah', 'Buka halaman Unggah Data'));
     return;
   }
-  const inputTenggat = el('input', { type: 'datetime-local', id: 'tenggat', value: s.tenggat || '', class: 'isian-kecil', 'aria-label': 'Tenggat unggah',
+  const inputTenggat = el('input', { type: 'datetime-local', id: 'tenggat', value: s.tenggat || '', class: 'isian-kecil isian-waktu', 'aria-label': 'Tenggat unggah',
     onchange: (e) => { setelTenggat(e.target.value); render(wadah); } });
   const bagian = [judulHalaman('Simbelmawa', 'Progres unggah usulan, pelaksanaan, pelaporan, dan registrasi PIMNAS.'), el('div', { class: 'baris-isian' }, el('label', {}, 'Tenggat unggah: ', inputTenggat))];
 

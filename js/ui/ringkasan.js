@@ -94,11 +94,11 @@ export function render(wadah) {
         hasil.map((h) => kartu(h.label, h.nilai, h.nilai === null ? 'PDF pengumuman belum diunggah' : h.dana ? rp(h.dana) : null,
           { ikon: h.kunci === 'pimnas' ? 'pimnas' : 'dana', kelas: h.kunci === 'pimnas' && h.nilai > 0 ? 'emas' : '' })))),
     bagian('Funnel lengkap Liga PKM', 'ringkasan', grafik(opsi, { namaUnduh: 'funnel-liga-pkm', label: 'Funnel tahap Liga PKM', tinggi: 360 })),
-    hasil.some((h) => h.nilai !== null) ? grafik({
+    hasil.some((h) => h.nilai !== null) ? bagian('Tim didanai, insentif, dan PIMNAS', 'pimnas', grafik({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       grid: { left: 8, right: 24, top: 16, bottom: 8, containLabel: true },
       xAxis: { type: 'category', data: hasil.map((h) => h.label) },
       yAxis: { type: 'value', minInterval: 1 },
       series: [{ type: 'bar', data: hasil.map((h, i) => ({ value: h.nilai ?? 0, itemStyle: { color: [WARNA.kesatria, WARNA.zirah, WARNA.emas][i] } })), label: { show: true, position: 'top' } }],
-    }, { namaUnduh: 'hasil-akhir-pkm', label: 'Grafik hasil akhir', tinggi: 300 }) : null);
+    }, { namaUnduh: 'hasil-akhir-pkm', label: 'Grafik hasil akhir', tinggi: 300 })) : null);
 }

@@ -4,7 +4,7 @@ import { el, grafik, kartu, WARNA } from './ui/komponen.js';
 import { opsiTeratas } from './ui/grafikPT.js';
 import { inisialPT } from './ui/logo.js';
 import { BIDANG } from './core/bidang.js';
-import { tahunTersedia, teratas, totalNasional, perBidang, klasemenMedali, profilPT, cariPT, periksaNasional, namaPT } from './core/nasional.js';
+import { tahunTersedia, tahunAwal, teratas, totalNasional, perBidang, klasemenMedali, profilPT, cariPT, periksaNasional, namaPT } from './core/nasional.js';
 
 const NAMA_BIDANG = Object.fromEntries(BIDANG.map((b) => [b.kode, b.nama]));
 const JUDUL = { pendanaan: '10 besar penerima pendanaan', insentif: '10 besar penerima insentif', pimnas: '10 besar peserta PIMNAS' };
@@ -41,7 +41,7 @@ function bagianBidang(N, tahun) {
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       grid: { left: 8, right: 40, top: 8, bottom: 8, containLabel: true },
       xAxis: { type: 'value', minInterval: 1 },
-      yAxis: { type: 'category', data: urut.map(([b]) => NAMA_BIDANG[b] || b).reverse(), axisLabel: { width: 220, overflow: 'truncate' } },
+      yAxis: { type: 'category', data: urut.map(([b]) => NAMA_BIDANG[b] || b).reverse(), axisLabel: { width: 220, overflow: 'break' } },
       series: [{ type: 'bar', color: WARNA.kesatria, label: { show: true, position: 'right' }, data: urut.map(([, n]) => n).reverse() }],
     }, { label: `Judul didanai per bidang ${tahun}`, tinggi: 70 + urut.length * 34 }) : null,
     p.tanpaRincian ? el('p', { class: 'kecil' }, `${fmt(p.tanpaRincian)} judul lain tidak dirinci per bidang di pengumumannya, jadi tidak masuk grafik ini.`) : null);
@@ -51,11 +51,11 @@ function bagianMedali(N, tahun, kodeKita) {
   const k = klasemenMedali(N, tahun);
   const kepala = el('h2', {}, `Klasemen medali PIMNAS ${tahun}`);
   if (!k) return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala, belum(`Klasemen medali nasional ${tahun} belum ada data.`));
-  const sel = (t, kelas) => el('td', { class: kelas || 'angka' }, t);
+  const sel = (t, kelas) => el('td', { class: kelas ?? 'angka' }, t);
   return el('section', { class: 'panel bagian', id: 'nas-medali' }, kepala,
     el('p', { class: 'kecil' }, `Sumber: ${k.sumber || '—'}. Skor = 80% presentasi + 20% poster (emas 3, perak 2, perunggu 1); favorit tidak dihitung.`),
     el('div', { class: 'gulir' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas', 'Perak', 'Perunggu', 'Favorit', 'Skor'].map((h) => el('th', {}, h)))),
+      el('thead', {}, el('tr', {}, ['#', 'Perguruan tinggi', 'Emas', 'Perak', 'Perunggu', 'Favorit', 'Skor'].map((h) => el('th', h === 'Perguruan tinggi' ? {} : { class: 'angka' }, h)))),
       el('tbody', {}, k.baris.slice(0, 15).map((b) => el('tr', { class: b.kode === kodeKita ? 'sorot' : '' },
         sel(String(b.peringkat)), sel(b.nama, ''), sel(String(b.emas)), sel(String(b.perak)), sel(String(b.perunggu)), sel(String(b.favorit)),
         sel(b.skor.toLocaleString('id-ID')))))),
@@ -79,7 +79,7 @@ function bagianProfil(N, kodeAwal) {
     hasil.replaceChildren(
       el('h3', {}, a.nama),
       el('div', { class: 'gulir' }, el('table', {},
-        el('thead', {}, el('tr', {}, ['Tahun', 'Didanai', 'Insentif', 'PIMNAS', 'Skor medali'].map((h) => el('th', {}, h)))),
+        el('thead', {}, el('tr', {}, ['Tahun', 'Didanai', 'Insentif', 'PIMNAS', 'Skor medali'].map((h) => el('th', h === 'Tahun' ? {} : { class: 'angka' }, h)))),
         el('tbody', {}, p.map((r) => el('tr', {}, el('td', {}, String(r.tahun)), ...['pendanaan', 'insentif', 'pimnas', 'medali'].map((j) => el('td', { class: 'angka' }, selProfil(r[j])))))))),
       grafik({
         tooltip: { trigger: 'axis' }, legend: { top: 0 },
@@ -118,7 +118,7 @@ export function renderNasional(wadah, N, opsi = {}) {
     return;
   }
   const daftarTahun = tahunTersedia(N);
-  let pilih = daftarTahun[0];
+  let pilih = tahunAwal(N);
   const isiTahun = el('div', {});
   const tombol = daftarTahun.map((t) => el('button', { type: 'button', class: 'tombol kecil', 'aria-pressed': String(t === pilih),
     onclick: () => { pilih = t; tombol.forEach((b, i) => b.setAttribute('aria-pressed', String(daftarTahun[i] === pilih))); gambar(); } }, String(t)));

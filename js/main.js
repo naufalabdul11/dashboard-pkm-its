@@ -24,11 +24,22 @@ const RUTE = {
 };
 const wadah = document.getElementById('isi');
 
+/** Ponsel: menu mendatar digulir supaya halaman aktif terlihat (tanpa menggulir dokumen). */
+function gulirMenu() {
+  const a = document.querySelector('.samping [aria-current]');
+  const nav = a?.closest('.samping');
+  if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += a.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - a.offsetWidth) / 2;
+}
+
 async function tampil() {
   const nama = location.hash.slice(1) in RUTE ? location.hash.slice(1) : 'ringkasan';
-  document.querySelectorAll('[data-rute]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.rute === nama));
+  document.querySelectorAll('[data-rute]').forEach((a) => {
+    if (a.dataset.rute === nama) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  gulirMenu();
   try {
     const modul = await RUTE[nama]();
+    if (nama !== (location.hash.slice(1) in RUTE ? location.hash.slice(1) : 'ringkasan')) return; // sudah pindah halaman selagi memuat
     modul.render(wadah);
   } catch (e) {
     wadah.textContent = `Halaman gagal dimuat: ${e.message}`;
@@ -36,7 +47,7 @@ async function tampil() {
   }
 }
 
-window.addEventListener('hashchange', tampil);
+window.addEventListener('hashchange', () => tampil().then(() => window.scrollTo(0, 0)));
 // Halaman selain Unggah digambar ulang saat data berubah (Unggah menggambar dirinya sendiri).
 const spanduk = document.getElementById('spanduk-contoh');
 const labelTahun = document.getElementById('label-tahun');
