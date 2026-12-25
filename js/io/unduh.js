@@ -1,7 +1,23 @@
 // Unduhan Excel dan PNG. Berkas dibuat di browser.
 
+/** Alamat dan hash SheetJS; sama dengan modulepreload di index.html (dijaga tes). */
+export const SHEETJS = { url: 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs', integrity: 'sha384-Z4EKe5a5DXkOl0inZS9gbLhWC3oWGsUGEe39GJ62+77NMKyfNjPWtP1Ilgb1Jzzy' };
+
+/** Halaman publik tidak memuat SheetJS sejak awal: saat pertama dipakai, berkasnya dimuat dengan pemeriksaan integritas. */
+function siapkanExcel() {
+  if (document.querySelector(`link[rel="modulepreload"][href="${SHEETJS.url}"]`)) return Promise.resolve();
+  return new Promise((ok, gagal) => {
+    const l = document.createElement('link');
+    l.rel = 'modulepreload'; l.integrity = SHEETJS.integrity; l.crossOrigin = 'anonymous'; l.href = SHEETJS.url;
+    l.onload = () => ok();
+    l.onerror = () => { l.remove(); gagal(new Error('Pustaka Excel gagal dimuat. Periksa koneksi internet, lalu coba lagi.')); };
+    document.head.append(l);
+  });
+}
+
 /** @param {string} namaBerkas  @param {{nama: string, kolom: {kunci: string, label: string}[], baris: object[]}[]} lembar */
 export async function unduhExcel(namaBerkas, lembar) {
+  await siapkanExcel();
   const { XLSX } = await import('../lib.js');
   const wb = XLSX.utils.book_new();
   for (const l of lembar) {

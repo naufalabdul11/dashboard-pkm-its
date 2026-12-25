@@ -257,3 +257,17 @@ table.medali th.awal, table.medali td.awal { border-left: 1px solid var(--garis)
   .antar a { padding: 8px 9px; font-size: 13px; }
   .antar + .tahun-data { margin-left: auto; }
 }
+/* sambutan pengunjung baru */
+.pilihan-baris { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.pilihan { display: flex; flex-direction: column; align-items: flex-start; background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 20px; }
+.pilihan > svg.ikon { width: 28px; height: 28px; color: var(--kesatria); }
+.pilihan h2 { font-size: 17px; margin: 10px 0 4px; }
+.pilihan p { margin: 0 0 14px; color: var(--baja); }
+.pilihan .tombol { margin-top: auto; }
+.judul-pengurus { margin: 28px 0 10px; }
+/* tabel dan grafik lebar */
+.tanda-geser { margin: 0 0 6px; font-size: 12.5px; color: var(--baja); }
+.tanda-geser[hidden] { display: none; }
+.id-ringkas { white-space: nowrap; }
+.baris-tahun { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0 16px; margin: 4px 0 16px; }
+.baris-tahun .pilih-tahun { margin: 0 0 8px; }

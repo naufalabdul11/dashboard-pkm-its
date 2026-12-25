@@ -80,8 +80,8 @@ export function render(wadah) {
     const urut = [...rekap].sort((a, b) => urutBidang(a.bidang) - urutBidang(b.bidang));
     bagian.push(
       el('h3', {}, 'Rekap tahapan resmi (Beranda operator)'),
-      el('div', { class: 'kartu-baris' }, kartu('Usulan', tot('usulan')), kartu('Isian identitas', tot('isian')), kartu('Unggah proposal', tot('unggah')),
-        kartu('Validasi dosen', tot('validasiDosen')), kartu('Validasi pimpinan', tot('validasiPimpinan'))),
+      el('div', { class: 'kartu-baris' }, kartu('Usulan', tot('usulan'), null, { ikon: 'orang' }), kartu('Isian identitas', tot('isian'), null, { ikon: 'review' }), kartu('Unggah proposal', tot('unggah'), null, { ikon: 'unggah' }),
+        kartu('Validasi dosen', tot('validasiDosen'), null, { ikon: 'nilai' }), kartu('Validasi pimpinan', tot('validasiPimpinan'), null, { ikon: 'penghargaan' })),
       el('div', { id: 'tabel-rekap-tahapan' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'usulan', label: 'Usulan' }, { kunci: 'isian', label: 'Isian identitas' },
         { kunci: 'unggah', label: 'Unggah proposal' }, { kunci: 'validasiDosen', label: 'Validasi dosen' }, { kunci: 'validasiPimpinan', label: 'Validasi pimpinan' }],
       urut.map((b) => ({ ...b, bidang: NAMA_BIDANG[b.bidang] || TIDAK_DIKENAL })), { namaUnduh: 'rekap-tahapan-simbelmawa', namaLembar: 'Rekap tahapan' })),
@@ -95,12 +95,12 @@ export function render(wadah) {
     const barisBidang = kode.map((k) => ({ bidang: NAMA_BIDANG[k] || TIDAK_DIKENAL, ...r.perBidang[k] }));
     bagian.push(
       el('div', { class: 'kartu-baris' },
-        kartu('Terdaftar', r.total, 'Tim di daftar usulan'),
-        kartu('Isian lengkap', jumlah('isian')),
-        kartu('Submit', jumlah('submit')),
-        kartu('Disetujui dosen', jumlah('validasiDosen')),
-        kartu('Disetujui pimpinan', jumlah('validasiPimpinan')),
-        kartu('Sisa waktu', teksSisa(s), s.tenggat ? null : 'Isi tenggat di atas')),
+        kartu('Terdaftar', r.total, 'Tim di daftar usulan', { ikon: 'orang' }),
+        kartu('Isian lengkap', jumlah('isian'), null, { ikon: 'review' }),
+        kartu('Submit', jumlah('submit'), null, { ikon: 'unggah' }),
+        kartu('Disetujui dosen', jumlah('validasiDosen'), null, { ikon: 'nilai' }),
+        kartu('Disetujui pimpinan', jumlah('validasiPimpinan'), null, { ikon: 'penghargaan' }),
+        kartu('Sisa waktu', teksSisa(s), s.tenggat ? null : 'Isi tenggat di atas', { ikon: 'waktu' })),
       el('h3', {}, 'Progres per bidang'),
       grafik({
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
@@ -124,8 +124,8 @@ export function render(wadah) {
     const kurang = pelaksanaan.filter((x) => (x.capaian ?? 0) < 100);
     bagian.push(
       el('h3', {}, 'Pelaksanaan kegiatan'),
-      el('div', { class: 'kartu-baris' }, kartu('Tim didanai', pelaksanaan.length), kartu('Rata-rata capaian', `${Math.round(rata)}%`),
-        kartu('Capaian < 100%', kurang.length), kartu('Total sisa dana', `Rp${pelaksanaan.reduce((n, x) => n + (x.sisaDana ?? 0), 0).toLocaleString('id-ID')}`)),
+      el('div', { class: 'kartu-baris' }, kartu('Tim didanai', pelaksanaan.length, null, { ikon: 'dana' }), kartu('Rata-rata capaian', `${Math.round(rata)}%`, null, { ikon: 'banding' }),
+        kartu('Capaian < 100%', kurang.length, null, { ikon: 'saring' }), kartu('Total sisa dana', `Rp${pelaksanaan.reduce((n, x) => n + (x.sisaDana ?? 0), 0).toLocaleString('id-ID')}`, null, { ikon: 'dana' })),
       el('div', { id: 'tabel-pelaksanaan' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' },
         { kunci: 'departemen', label: 'Departemen' }, { kunci: 'capaian', label: 'Capaian (%)' }, { kunci: 'sisaDana', label: 'Sisa dana (Rp)' }, { kunci: 'waktuMenit', label: 'Waktu kegiatan (menit)' }],
       [...pelaksanaan].sort((a, b) => (a.capaian ?? 0) - (b.capaian ?? 0)).map((x) => ({ ...x, bidang: NAMA_BIDANG[x.bidang] || TIDAK_DIKENAL, departemen: departemen(x) })),
@@ -139,7 +139,7 @@ export function render(wadah) {
     const ya = (b) => (b === null ? 'Tidak diketahui' : b ? 'Ada' : 'Belum');
     bagian.push(
       el('h3', {}, 'Pelaporan'),
-      el('div', { class: 'kartu-baris' }, kartu('Tim', p.total), kartu('Laporan kemajuan', p.kemajuan), kartu('Laporan akhir', p.akhir), kartu('Belum laporan akhir', p.belum)),
+      el('div', { class: 'kartu-baris' }, kartu('Tim', p.total, null, { ikon: 'orang' }), kartu('Laporan kemajuan', p.kemajuan, null, { ikon: 'review' }), kartu('Laporan akhir', p.akhir, null, { ikon: 'review' }), kartu('Belum laporan akhir', p.belum, null, { ikon: 'saring' })),
       el('h3', {}, 'Laporan belum lengkap'),
       el('div', { id: 'tabel-pelaporan-belum' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' },
         { kunci: 'departemen', label: 'Departemen' }, { kunci: 'kemajuanT', label: 'Laporan kemajuan' }, { kunci: 'akhirT', label: 'Laporan akhir' }],
@@ -151,7 +151,7 @@ export function render(wadah) {
     const kode = Object.keys(p.perBidang).sort((a, b) => urutBidang(a) - urutBidang(b));
     bagian.push(
       el('h3', {}, 'Pelaporan'),
-      el('div', { class: 'kartu-baris' }, kartu('Laporan terdaftar', p.total), kartu('Disetujui dosen pendamping', p.disetujui), kartu('Belum disetujui', p.belum)),
+      el('div', { class: 'kartu-baris' }, kartu('Laporan terdaftar', p.total, null, { ikon: 'review' }), kartu('Disetujui dosen pendamping', p.disetujui, null, { ikon: 'nilai' }), kartu('Belum disetujui', p.belum, null, { ikon: 'saring' })),
       tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'total', label: 'Tim' }, { kunci: 'disetujui', label: 'Disetujui' }],
         kode.map((k) => ({ bidang: NAMA_BIDANG[k] || TIDAK_DIKENAL, ...p.perBidang[k] })), { namaUnduh: 'pelaporan-per-bidang', namaLembar: 'Pelaporan' }),
       el('h3', {}, 'Laporan belum disetujui'),
@@ -167,8 +167,8 @@ export function render(wadah) {
     const anggota = pimnas.reduce((n, x) => n + (x.keanggotaan ?? 0), 0);
     bagian.push(
       el('h3', {}, 'Registrasi peserta PIMNAS'),
-      el('div', { class: 'kartu-baris' }, kartu('Tim PIMNAS', pimnas.length), kartu('Mahasiswa hadir / terdaftar', `${hadir} / ${anggota}`),
-        kartu('Tim belum lengkap hadir', pimnas.filter((x) => (x.kehadiran ?? 0) < (x.keanggotaan ?? 0)).length)),
+      el('div', { class: 'kartu-baris' }, kartu('Tim PIMNAS', pimnas.length, null, { ikon: 'pimnas' }), kartu('Mahasiswa hadir / terdaftar', `${hadir} / ${anggota}`, null, { ikon: 'orang' }),
+        kartu('Tim belum lengkap hadir', pimnas.filter((x) => (x.kehadiran ?? 0) < (x.keanggotaan ?? 0)).length, null, { ikon: 'saring' })),
       el('div', { id: 'tabel-pimnas' }, tabel([{ kunci: 'bidang', label: 'Bidang' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'ketua', label: 'Ketua' },
         { kunci: 'keanggotaan', label: 'Anggota' }, { kunci: 'kehadiran', label: 'Hadir' }, { kunci: 'pendamping', label: 'Pendamping' }],
       [...pimnas].sort((a, b) => ((a.kehadiran ?? 0) - (a.keanggotaan ?? 0)) - ((b.kehadiran ?? 0) - (b.keanggotaan ?? 0))).map((x) => ({ ...x, bidang: NAMA_BIDANG[x.bidang] || TIDAK_DIKENAL })),

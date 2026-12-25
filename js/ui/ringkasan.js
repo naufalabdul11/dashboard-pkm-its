@@ -35,20 +35,29 @@ function pitaPerjalanan(s) {
 }
 const fmt = (n) => n.toLocaleString('id-ID');
 
+/** Tombol muat data contoh, dengan keadaan memuat dan gagal. */
+function tombolContoh() {
+  return el('button', { id: 'tombol-contoh', class: 'tombol', type: 'button',
+    onclick: async (e) => {
+      const b = e.target;
+      b.disabled = true; b.textContent = 'Memuat data contoh…';
+      let ok = false;
+      try { ok = await muatContoh(); } catch (err) { console.error(err); }
+      if (!ok && b.isConnected) { b.disabled = false; b.textContent = 'Muat data contoh (gagal atau dibatalkan — coba lagi)'; }
+    } }, 'Muat data contoh');
+}
+
 export function render(wadah) {
   const s = ambil();
   if (!s.dataTim && !s.calonAkun && !s.pendanaan && !s.insentif && !s.pimnas && !s.simbelmawa) {
-    isi(wadah, judulHalaman('Ringkasan', 'Dari pendaftar Liga PKM ITS sampai peserta PIMNAS.'),
-      ajakan('Mulai dengan mengunggah Data Tim dari SIM Puspresnas. Semua pengolahan terjadi di browser Anda.', '#unggah', 'Buka halaman Unggah Data →'),
-      el('p', { class: 'catatan' }, 'Ingin melihat contohnya dulu? Muat data sintetis (nama, NRP, dan judul buatan):'),
-      el('button', { id: 'tombol-contoh', class: 'tombol', type: 'button',
-        onclick: async (e) => {
-          const b = e.target;
-          b.disabled = true; b.textContent = 'Memuat data contoh…';
-          let ok = false;
-          try { ok = await muatContoh(); } catch (err) { console.error(err); }
-          if (!ok && b.isConnected) { b.disabled = false; b.textContent = 'Muat data contoh (gagal atau dibatalkan — coba lagi)'; }
-        } }, 'Muat data contoh'));
+    const pilihan = (namaIkon, judul, teks, tombol) => el('section', { class: 'pilihan' }, ikon(namaIkon), el('h2', {}, judul), el('p', {}, teks), tombol);
+    isi(wadah, judulHalaman('Selamat datang di Dashboard PKM ITS', 'Data Program Kreativitas Mahasiswa, dari Liga PKM ITS sampai PIMNAS. Mau mulai dari mana?'),
+      el('div', { class: 'pilihan-baris' },
+        pilihan('pimnas', 'PKM ITS dalam Angka', 'Tim didanai, insentif, PIMNAS, dan medali ITS dari tahun ke tahun.', el('a', { class: 'tombol', href: 'publik.html' }, 'Lihat PKM ITS')),
+        pilihan('banding', 'PKM Nasional dalam Angka', 'Peringkat dan klasemen medali seluruh perguruan tinggi, 2018–2026.', el('a', { class: 'tombol', href: 'nasional.html' }, 'Lihat PKM Nasional')),
+        pilihan('ringkasan', 'Coba dashboard', 'Jelajahi semua fitur dengan data sintetis: nama, NRP, dan judul buatan.', tombolContoh())),
+      el('h2', { class: 'judul-pengurus' }, 'Untuk pengurus KSN'),
+      ajakan('Mulai dengan mengunggah Data Tim dari SIM Puspresnas. Semua pengolahan terjadi di browser Anda.', '#unggah', 'Buka halaman Unggah Data →'));
     return;
   }
   const f = hitungFunnel({ mentah: s.dataTim?.mentah ?? null, bersih: s.dataTim?.bersih ?? null, review: timReview(s), calon: s.calonAkun?.calon ?? null, akun: akunSimbelmawa(s) });

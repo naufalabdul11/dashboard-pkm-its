@@ -66,8 +66,8 @@ def main():
             "tahap": {"pendaftar": len(daftar) if daftar else None,
                       "minimal300": sum(x["Nilai ≥ 300"] == "Ya" for x in semua) if semua else None,
                       "akun": len(usulan) if usulan else None, **jml},
-            "perBidang": {k: dict(sorted(kita[k]["bidang"].items(), key=lambda x: -x[1])) if kita[k] else None for k in ("didanai", "pimnas")},
-            "perFakultas": {k: per_fakultas(tim(th, t), jml[k]) if jml[k] is not None else None for k, t in (("didanai", "5 "), ("pimnas", "7 "))},
+            "perBidang": {k: dict(sorted(kita[k]["bidang"].items(), key=lambda x: -x[1])) if kita[k] else None for k in ("didanai", "insentif", "pimnas")},
+            "perFakultas": {k: per_fakultas(tim(th, t), jml[k]) if jml[k] is not None else None for k, t in (("didanai", "5 "), ("insentif", "6 "), ("pimnas", "7 "))},
             "medali": {k: sum(m[j].get(k, 0) for j in ("presentasi", "poster") if j in m) if "presentasi" in m else m[k] for k in ("emas", "perak", "perunggu")} if m else None,
             "peringkat": {j: peringkat(n[j]) for j in ("pendanaan", "insentif", "pimnas")},
         })

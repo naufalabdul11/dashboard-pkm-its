@@ -8,7 +8,7 @@ export const VERSI_STATISTIK = 1;
 const TAHAP_KUNCI = ['pendaftar', 'minimal300', 'akun', 'didanai', 'insentif', 'pimnas'];
 const TAHAP_DB = { pendaftar: 'liga', minimal300: 'minimal300', akun: 'akun', didanai: 'didanai', insentif: 'insentif', pimnas: 'pimnas' };
 // rincian per bidang/fakultas hanya untuk hasil nasional (sudah publik); rincian pendaftar Liga tidak diterbitkan (sel sangat kecil)
-const RINCI = ['didanai', 'pimnas'];
+const RINCI = ['didanai', 'insentif', 'pimnas'];
 // nama PT kita: harus berbentuk nama lembaga pendidikan tinggi, hanya huruf/angka/tanda baca dasar
 const POLA_PT = /^(Universitas|Institut|Politeknik|Sekolah Tinggi|Akademi|STIKES|STIE|STMIK|IPB)\b[\p{L}\p{N} .,'()&-]{0,110}$/u;
 const JENIS = ['pendanaan', 'insentif', 'pimnas'];

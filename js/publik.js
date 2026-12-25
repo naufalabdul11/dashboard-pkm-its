@@ -1,6 +1,9 @@
 // Halaman publik "PKM ITS dalam Angka": statistik agregat dari data/statistik.js (diterbitkan pengurus KSN)
 // dan tautan Linktree KSN. Tidak ada data pribadi; semua teks lewat textContent.
-import { el, grafik, WARNA } from './ui/komponen.js';
+import { el, grafik, opsiTahunan, LABEL_UJUNG, WARNA } from './ui/komponen.js';
+import { unduhExcel } from './io/unduh.js';
+import { tombolExcel } from './ui/tombolExcel.js';
+import { lembarStatistik } from './core/lembarPublik.js';
 import { BIDANG } from './core/bidang.js';
 import { namaFakultas } from './core/rujukan.js';
 import { periksaStatistik } from './core/statistik.js';
@@ -43,36 +46,34 @@ function pita(t, pt) {
     pr ? el('p', { class: 'kecil' }, `Peringkat ${pr.peringkat} nasional dari ${pr.dari} perguruan tinggi penerima pendanaan PKM.`) : null);
 }
 
+const SERI = { didanai: ['Didanai', WARNA.kesatria], insentif: ['Insentif', WARNA.zirah], pimnas: ['PIMNAS', WARNA.emas] };
+
 function rincian(t, kunci, judul, label) {
   const data = t[kunci];
   const urut = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
-  const seri = ['didanai', 'pimnas'].filter((k) => data?.[k] && Object.keys(data[k]).length);
+  const seri = ['didanai', 'insentif', 'pimnas'].filter((k) => data?.[k] && Object.keys(data[k]).length);
   if (!seri.length) return null;
   const tanpa = kunci === 'perFakultas' ? seri.map((k) => [k, t.tahap[k] - Object.values(data[k]).reduce((a, b) => a + b, 0)]).filter(([, n]) => n > 0) : [];
+  // tiap bidang hanya masuk skema pendanaan ATAU insentif: keduanya berbagi satu baris supaya tidak ada celah kosong
+  const berbagi = !Object.keys(data.didanai || {}).some((k) => data.insentif?.[k]);
   const kategori = [...new Set(seri.flatMap((k) => urut(data[k]).map(([x]) => x)))];
   return el('section', { class: 'panel bagian' }, el('h2', {}, judul),
     grafik({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
-      grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
+      grid: { left: 8, right: 36, top: 36, bottom: 8, containLabel: true },
       xAxis: { type: 'value', minInterval: 1 },
       yAxis: { type: 'category', data: kategori.map(label).reverse(), axisLabel: { width: 260, overflow: 'break' } },
-      series: seri.map((k) => ({ name: k === 'didanai' ? 'Didanai' : 'PIMNAS', type: 'bar', color: k === 'pimnas' ? WARNA.emas : WARNA.kesatria,
-        data: kategori.map((x) => data[k][x] || 0).reverse() })),
-    }, { label: `${judul} ${t.tahun}`, tinggi: 90 + kategori.length * 34 }),
-    tanpa.length ? el('p', { class: 'kecil' }, `Fakultas belum diketahui, tidak masuk grafik: ${tanpa.map(([k, n]) => `${n} tim ${k === 'didanai' ? 'didanai' : 'PIMNAS'}`).join(', ')}.`) : null);
+      series: seri.map((k) => ({ name: SERI[k][0], type: 'bar', stack: berbagi && k !== 'pimnas' ? 'dana' : k, color: SERI[k][1], label: LABEL_UJUNG,
+        data: kategori.map((x) => data[k][x] || '-').reverse() })),
+    }, { namaUnduh: `pkm-its-${judul.toLowerCase().replace(' ', '-')}-${t.tahun}`, label: `${judul} ${t.tahun}`, tinggi: 90 + kategori.length * (12 + (seri.length - (berbagi && seri.length > 2 ? 1 : 0)) * 15) }),
+    tanpa.length ? el('p', { class: 'kecil' }, `Fakultas belum diketahui, tidak masuk grafik: ${tanpa.map(([k, n]) => `${n} tim ${k === 'pimnas' ? 'PIMNAS' : k}`).join(', ')}.`) : null);
 }
 
 function trenTahunan(stat) {
-  const th = stat.tahun.map((t) => String(t.tahun));
-  const seri = [['didanai', 'Didanai', WARNA.kesatria], ['insentif', 'Insentif', WARNA.zirah], ['pimnas', 'PIMNAS', WARNA.emas]];
   return el('section', { class: 'panel bagian' }, el('h2', {}, 'Dari tahun ke tahun'),
-    grafik({
-      tooltip: { trigger: 'axis' }, legend: { top: 0 },
-      grid: { left: 8, right: 24, top: 40, bottom: 8, containLabel: true },
-      xAxis: { type: 'category', data: th }, yAxis: { type: 'value', minInterval: 1 },
-      series: seri.map(([k, n, c]) => ({ name: n, type: 'line', color: c, symbolSize: 8, connectNulls: false, label: { show: true, position: 'top' },
-        data: stat.tahun.map((t) => t.tahap[k] ?? '-') })),
-    }, { label: 'Tim didanai, insentif, dan PIMNAS per tahun', tinggi: 320 }));
+    grafik(opsiTahunan(stat.tahun.map((t) => t.tahun), Object.entries(SERI).map(([k, [nama, warna]]) => ({ nama, warna, data: stat.tahun.map((t) => t.tahap[k]) }))),
+      { namaUnduh: 'pkm-its-per-tahun', label: 'Tim didanai, insentif, dan PIMNAS per tahun', tinggi: 340 }),
+    el('p', { class: 'kecil' }, 'Tahun tanpa batang: datanya belum tersedia.'));
 }
 
 function linktree() {
@@ -104,7 +105,8 @@ export function renderPublik(wadah, stat) {
     ...(stat.contoh ? [el('div', { class: 'spanduk-contoh', role: 'status' }, el('strong', {}, 'DATA CONTOH: angka di halaman ini sintetis, bukan data asli.'))] : []),
     el('header', { class: 'judul-halaman' }, el('div', {}, el('h1', {}, 'PKM ITS dalam Angka'),
       el('p', {}, `Program Kreativitas Mahasiswa di ${stat.pt}, dari Liga PKM ITS sampai PIMNAS.`))),
-    el('div', { class: 'pilih-tahun', role: 'group', 'aria-label': 'Pilih tahun' }, el('span', { class: 'kecil' }, 'Tahun '), tombol),
+    el('div', { class: 'baris-tahun' }, el('div', { class: 'pilih-tahun', role: 'group', 'aria-label': 'Pilih tahun' }, el('span', { class: 'kecil' }, 'Tahun '), tombol),
+      tombolExcel(() => unduhExcel('pkm-its-dalam-angka', lembarStatistik(stat)))),
     isiTahun,
     trenTahunan(stat),
     linktree(),

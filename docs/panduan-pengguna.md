@@ -90,7 +90,9 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
 
 ### 5. Laporan
 
-- **Unduh Excel** di setiap tabel dan **Unduh PNG** di setiap grafik.
+- **Unduh Excel** di setiap tabel dan **Unduh PNG** di setiap grafik. Halaman PKM ITS dan PKM Nasional juga punya
+  **Unduh Excel** di sebelah pilihan tahun: PKM ITS berisi semua tahun, PKM Nasional berisi tahun yang sedang dipilih.
+- ID tim yang panjang diringkas di layar. Arahkan kursor untuk melihat ID utuh; berkas Excel selalu memuat ID utuh.
 - **Unduh ringkasan PDF** di halaman Ringkasan membuka dialog cetak. Pilih printer **Simpan sebagai PDF**. Ringkasannya
   muat dalam satu halaman A4.
 
@@ -117,7 +119,8 @@ Panduan ini untuk pengurus KSN ITS. Tidak perlu pengetahuan pemrograman: cukup b
   Tekan **Terbitkan statistik** untuk mengunduh `statistik.js`. Tahun lain yang sudah terbit otomatis ikut di berkas itu.
 - Di GitHub: buka repositori dashboard → folder `data` → **Add file → Upload files** → pilih `statistik.js` →
   **Commit changes**. Halaman publik diperbarui dalam beberapa menit.
-- Bagikan alamat `…/publik.html` ke mahasiswa (misalnya lewat Linktree KSN). Alamat utama tetap untuk pengurus.
+- Bagikan alamat `…/publik.html` ke mahasiswa (misalnya lewat Linktree KSN). Alamat utama menyambut pengunjung baru dengan
+  pilihan PKM ITS, PKM Nasional, dan demo; bagian unggah data tetap untuk pengurus.
 
 ### 8. Memperbarui data nasional tahun berikutnya
 

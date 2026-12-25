@@ -3,7 +3,7 @@ import { ambil } from '../state.js';
 import { rincian, departemenTakDikenal } from '../core/agregasi.js';
 import { turunan, timReview } from './turunan.js';
 import { namaFakultas } from '../core/rujukan.js';
-import { el, tabel, grafik, ajakan, isi, judulHalaman, WARNA } from './komponen.js';
+import { LABEL_UJUNG, el, tabel, grafik, ajakan, isi, judulHalaman, WARNA } from './komponen.js';
 
 const BAGIAN = [
   { kunci: 'bidang', judul: 'Per bidang', kolom: 'Bidang', berkas: 'rincian-bidang' },
@@ -13,12 +13,12 @@ const BAGIAN = [
 
 function opsiBatang(baris, adaReview) {
   const nama = baris.map((b) => b.nama).reverse();
-  const seri = [{ name: 'Pendaftar (bersih)', type: 'bar', data: baris.map((b) => b.pendaftar).reverse(), itemStyle: { color: WARNA.kesatria } }];
-  if (adaReview) seri.push({ name: 'Nilai ≥ 300', type: 'bar', data: baris.map((b) => b.minimal300).reverse(), itemStyle: { color: WARNA.zirah } });
+  const seri = [{ name: 'Pendaftar (bersih)', type: 'bar', label: LABEL_UJUNG, data: baris.map((b) => b.pendaftar).reverse(), itemStyle: { color: WARNA.kesatria } }];
+  if (adaReview) seri.push({ name: 'Nilai ≥ 300', type: 'bar', label: LABEL_UJUNG, data: baris.map((b) => b.minimal300).reverse(), itemStyle: { color: WARNA.zirah } });
   return {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     legend: { top: 0 },
-    grid: { left: 8, right: 24, top: 32, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 36, top: 32, bottom: 8, containLabel: true },
     xAxis: { type: 'value' },
     yAxis: { type: 'category', data: nama, axisLabel: { width: 220, overflow: 'truncate' } },
     series: seri,
@@ -49,7 +49,7 @@ export function render(wadah) {
       const baris = rincian(tim, b.kunci).map((r) => (b.kunci === 'fakultas' ? { ...r, nama: namaFakultas(r.nama) } : r));
       return [
         el('h3', {}, b.judul),
-        grafik(opsiBatang(baris, adaReview), { namaUnduh: b.berkas, label: `Grafik ${b.judul.toLowerCase()}`, tinggi: Math.max(280, baris.length * 26 + 80) }),
+        grafik(opsiBatang(baris, adaReview), { namaUnduh: b.berkas, label: `Grafik ${b.judul.toLowerCase()}`, tinggi: Math.max(280, baris.length * 32 + 80) }),
         tabel([
           { kunci: 'nama', label: b.kolom }, { kunci: 'pendaftar', label: 'Pendaftar (bersih)' },
           { kunci: 'bernilai', label: 'Bernilai' }, { kunci: 'minimal300', label: 'Nilai ≥ 300' },

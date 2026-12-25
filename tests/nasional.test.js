@@ -59,7 +59,7 @@ test('nasional: profil PT tren semua tahun, 0 bila tidak muncul, null bila jenis
   sama(p[0].insentif, { total: 0, peringkat: null, dari: 1 });
   sama(p[0].pimnas, null);
   sama(p[0].medali, null);
-  sama(p[1].medali, { skor: 2.8, peringkat: 1, dari: 2 });
+  sama(p[1].medali, { skor: 2.8, emas: 1, perak: 1, perunggu: 0, peringkat: 1, dari: 2 });
 });
 
 test('nasional: cari PT lewat nama atau alias, tanpa membedakan huruf besar', () => {
@@ -107,6 +107,7 @@ test('halaman nasional: profil PT dari pencarian, tabel tren semua tahun dengan 
   const baris = [...d.querySelectorAll('#nas-profil tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent));
   sama(baris.map((b) => b[0]), ['2023', '2025']);
   benar(baris[1].join(' ').includes('10') && baris[1].join(' ').includes('#1'), baris[1].join('|'));
+  sama([baris[0][4], baris[1][4]], ['belum ada data', '0 emas, 0 perak, 1 perunggu (#2 dari 2)'], 'jumlah medali, bukan nilai yang aturannya berganti');
   d.remove();
 });
 

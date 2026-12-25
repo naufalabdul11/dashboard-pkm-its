@@ -30,18 +30,58 @@ export function el(tag, atribut = {}, ...anak) {
 
 const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('id-ID') : v ?? '');
 
-/** Tabel dengan tombol "Unduh Excel". */
+/** Petunjuk geser: muncul hanya bila isi `wadah` lebih lebar dari layarnya. Taruh tepat sebelum `wadah`. */
+export function tandaGeser(wadah) {
+  const tanda = el('p', { class: 'tanda-geser', hidden: '' }, 'Geser ke samping untuk melihat semuanya');
+  const ro = new ResizeObserver(() => {
+    if (!wadah.isConnected) { ro.disconnect(); return; }
+    tanda.hidden = wadah.scrollWidth <= wadah.clientWidth + 1;
+  });
+  ro.observe(wadah);
+  if (wadah.firstElementChild) ro.observe(wadah.firstElementChild);
+  return tanda;
+}
+
+/** ID panjang (UUID dari SIM) diringkas di layar; teks utuh ada di title dan di berkas Excel. */
+const ringkasId = (v) => (typeof v === 'string' && v.length > 12 ? el('span', { class: 'id-ringkas', title: v }, `${v.slice(0, 8)}…`) : v);
+
+/** Grafik batang per tahun, satu batang per seri. Dipakai untuk hasil nasional: garis membuat angkanya bertumpuk. */
+export function opsiTahunan(tahun, seri) {
+  return {
+    lebarMin: tahun.length * 72 + 48,
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
+    grid: { left: 8, right: 8, top: 44, bottom: 8, containLabel: true },
+    xAxis: { type: 'category', data: tahun.map(String) }, yAxis: { type: 'value', minInterval: 1 },
+    series: seri.map(({ nama, warna, data }) => ({ name: nama, type: 'bar', color: warna, barMaxWidth: 34, barGap: '8%', barCategoryGap: '22%',
+      label: { show: true, position: 'top', fontSize: 11 }, data: data.map((v) => v ?? '-') })),
+  };
+}
+
+/** Label angka di ujung batang mendatar. */
+export const LABEL_UJUNG = { show: true, position: 'right', fontSize: 11, color: '#14233B', formatter: (p) => (typeof p.value === 'number' ? p.value.toLocaleString('id-ID') : '') };
+
+/** Warna n tahun berurutan: tahun terbaru paling pekat. */
+export function warnaTahun(n) {
+  const [a, b] = [[0xB4, 0xCB, 0xEC], [0x0C, 0x2D, 0x5E]];
+  return Array.from({ length: n }, (_, i) => {
+    const t = n === 1 ? 1 : i / (n - 1);
+    return `#${a.map((x, k) => Math.round(x + (b[k] - x) * t).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+  });
+}
+
+/** Tabel dengan tombol "Unduh Excel". Kolom ber-`ringkas` menampilkan ID pendek. */
 export function tabel(kolom, baris, opsi = {}) {
   const angka = (v) => typeof v === 'number' || v === '—';
   const kolomAngka = (k) => baris.some((b) => typeof b[k.kunci] === 'number') && baris.every((b) => angka(b[k.kunci]) || b[k.kunci] === null || b[k.kunci] === undefined);
   const kepala = el('tr', {}, kolom.map((k) => el('th', kolomAngka(k) ? { class: 'angka' } : {}, k.label)));
-  const isi = baris.map((b) => el('tr', {}, kolom.map((k) => el('td', typeof b[k.kunci] === 'number' || b[k.kunci] === '—' ? { class: 'angka' } : {}, fmt(b[k.kunci])))));
+  const isi = baris.map((b) => el('tr', {}, kolom.map((k) => el('td', typeof b[k.kunci] === 'number' || b[k.kunci] === '—' ? { class: 'angka' } : {}, k.ringkas ? ringkasId(b[k.kunci]) : fmt(b[k.kunci])))));
   const tombol = opsi.namaUnduh
     ? el('button', { class: 'tombol kecil', type: 'button', onclick: () => unduhExcel(opsi.namaUnduh, [{ nama: opsi.namaLembar || 'Data', kolom, baris }]) }, 'Unduh Excel')
     : null;
+  const gulir = el('div', { class: 'gulir' }, el('table', {}, el('thead', {}, kepala), el('tbody', {}, isi)));
   return el('div', { class: 'tabel-wadah' },
     tombol ? el('div', { class: 'aksi' }, tombol) : null,
-    el('div', { class: 'gulir' }, el('table', {}, el('thead', {}, kepala), el('tbody', {}, isi))),
+    tandaGeser(gulir), gulir,
     baris.length ? null : el('p', { class: 'kosong' }, 'Tidak ada data.'));
 }
 
@@ -93,8 +133,8 @@ export function grafik(opsi, o = {}) {
     });
   });
   ro.observe(kanvas);
-  return el('div', { class: 'panel' }, tombol ? el('div', { class: 'aksi' }, tombol) : null,
-    lebarMin ? el('div', { class: 'gulir-grafik', tabindex: '0', role: 'group', 'aria-label': `${o.label || 'Grafik'}, bisa digulir ke samping` }, kanvas) : kanvas);
+  const gulir = lebarMin ? el('div', { class: 'gulir-grafik', tabindex: '0', role: 'group', 'aria-label': `${o.label || 'Grafik'}, bisa digulir ke samping` }, kanvas) : null;
+  return el('div', { class: 'panel' }, tombol ? el('div', { class: 'aksi' }, tombol) : null, gulir ? [tandaGeser(gulir), gulir] : kanvas);
 }
 
 /** Keadaan kosong: siluet lambang KSN, penjelasan, dan tautan tindakan (tanpa panah). */

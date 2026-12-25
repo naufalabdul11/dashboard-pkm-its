@@ -1,4 +1,5 @@
 // Halaman "Penghargaan": enam kategori penghargaan Liga PKM ITS (rumus panduan) dengan langkah hitung.
+import { tautanDok } from './tautanDok.js';
 import { ambil } from '../state.js';
 import { BIDANG } from '../core/bidang.js';
 import { TEMPLAT_KOLOM } from '../core/hmd.js';
@@ -87,7 +88,7 @@ export function render(wadah) {
 
   isi(wadah,
     judulHalaman('Penghargaan Liga', 'Enam kategori penghargaan Liga menurut Panduan Liga PKM ITS.'),
-    el('p', { class: 'catatan' }, 'Dihitung dengan rumus Panduan Liga PKM ITS. HMD sebuah tim mengikuti departemen ketuanya. Perbedaan dengan cara hitung manual 2025 dijelaskan di dokumen aturan (docs/aturan-2025.md).'),
+    el('p', { class: 'catatan' }, 'Dihitung dengan rumus Panduan Liga PKM ITS. HMD sebuah tim mengikuti departemen ketuanya. Perbedaan dengan cara hitung manual 2025 dijelaskan di ', tautanDok('aturan-2025.md', 'dokumen aturan'), '.'),
     el('h3', {}, 'Kelengkapan bahan'),
     kelengkapan(s),
     el('div', { class: 'aksi' }, el('button', { id: 'unduh-templat-hmd', class: 'tombol kecil', type: 'button',

@@ -33,7 +33,7 @@ function hasil(db) {
     tahun: String(t.tahun), id: t.id, judul: t.judul, bidang: NAMA_BIDANG[t.bidang] || t.bidang || '—', departemen: t.departemen,
     fakultas: namaFakultas(t.fakultas), ketua: ketua.get(`${t.tahun}|${t.id}`) || '—', tahap: tahapTertinggi(t),
   }));
-  const kolom = [{ kunci: 'tahun', label: 'Tahun' }, { kunci: 'id', label: 'ID' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
+  const kolom = [{ kunci: 'tahun', label: 'Tahun' }, { kunci: 'id', label: 'ID', ringkas: true }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
     { kunci: 'departemen', label: 'Departemen ketua' }, { kunci: 'fakultas', label: 'Fakultas' }, { kunci: 'ketua', label: 'Ketua' }, { kunci: 'tahap', label: 'Tahap tertinggi' }];
   const t = tabel(kolom, baris.slice(0, BATAS_TAMPIL), { namaUnduh: 'database-pkm-tersaring', namaLembar: 'Tim' });
   // tombol Unduh Excel mengunduh SEMUA hasil saringan, bukan hanya yang tampil

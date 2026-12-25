@@ -15,10 +15,10 @@ from jalankan_tes import pilih_browser  # noqa: E402
 HALAMAN = ["ringkasan", "liga", "review", "simbelmawa", "pendanaan", "awarding", "penghargaan", "perbandingan"]
 
 
-def tangkap(exe, keluar, nama, alamat):
+def tangkap(exe, keluar, nama, alamat, ukuran="1280,900"):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
         subprocess.run([exe, "--headless=new", "--disable-gpu", f"--user-data-dir={prof}", "--virtual-time-budget=120000",
-                        "--window-size=1280,900", "--hide-scrollbars", f"--screenshot={keluar / (nama + '.png')}",
+                        f"--window-size={ukuran}", "--hide-scrollbars", f"--screenshot={keluar / (nama + '.png')}",
                         f"http://127.0.0.1:8000/{alamat}"], capture_output=True, timeout=180)
     return nama, (keluar / f"{nama}.png").stat().st_size
 
@@ -31,6 +31,8 @@ def main():
     with ThreadPoolExecutor(3) as ex:  # tiga browser sekaligus: cepat tanpa membebani laptop
         for nama, ukuran in ex.map(lambda t: tangkap(exe, keluar, *t), tugas):
             print(nama, ukuran, flush=True)
+    # gambar pratinjau tautan (WhatsApp, LinkedIn): memakai nasional.png yang baru diambil
+    print(*tangkap(exe, AKAR / "assets", "pratinjau", "tools/pratinjau.html", "1200,630"))
 
 
 if __name__ == "__main__":

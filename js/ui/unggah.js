@@ -282,12 +282,12 @@ function laporanPembersihan(dt) {
     el('p', {}, `${dt.mentah.length.toLocaleString('id-ID')} pendaftar → ${nUji} entri uji coba dibuang → `,
       `${(dt.dibuang.length - nUji)} duplikat dibuang → `, el('strong', {}, `${dt.bersih.length.toLocaleString('id-ID')} tim bersih`), '.'),
     tabel([
-      { kunci: 'id', label: 'ID Tim' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
+      { kunci: 'id', label: 'ID Tim', ringkas: true }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
       { kunci: 'alasan', label: 'Alasan' }, { kunci: 'keterangan', label: 'Keterangan' },
     ], dibuang, { namaUnduh: 'laporan-pembersihan', namaLembar: 'Dibuang' }),
     el('h3', {}, 'Judul sama dengan bidang berbeda (tetap dihitung)'),
     tabel([
-      { kunci: 'grup', label: 'Grup' }, { kunci: 'id', label: 'ID Tim' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
+      { kunci: 'grup', label: 'Grup' }, { kunci: 'id', label: 'ID Tim', ringkas: true }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
     ], beda, { namaUnduh: 'judul-beda-bidang', namaLembar: 'Judul beda bidang' }));
 }
 

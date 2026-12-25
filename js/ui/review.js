@@ -34,7 +34,7 @@ function opsiProgres(dosen) {
 }
 
 const KOLOM_SELISIH = [
-  { kunci: 'id', label: 'ID Tim' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
+  { kunci: 'id', label: 'ID Tim', ringkas: true }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidang', label: 'Bidang' },
   { kunci: 'nilaiTeks', label: 'Nilai reviewer' }, { kunci: 'selisih', label: 'Selisih' }, { kunci: 'nilaiRata', label: 'Rata-rata' },
 ];
 const KOLOM_RANKING = [
@@ -100,7 +100,7 @@ export function render(wadah) {
     ], p.dosen, { namaUnduh: 'progres-review-dosen', namaLembar: 'Progres dosen' }),
     el('h3', {}, 'Proposal belum dinilai'),
     el('div', { id: 'tabel-belum-dinilai' }, tabel([
-      { kunci: 'id', label: 'ID Tim' }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidangNama', label: 'Bidang' },
+      { kunci: 'id', label: 'ID Tim', ringkas: true }, { kunci: 'judul', label: 'Judul' }, { kunci: 'bidangNama', label: 'Bidang' },
       { kunci: 'statusUpload', label: 'Status upload' }, { kunci: 'reviewer', label: 'Reviewer' }, { kunci: 'sudahMenilai', label: 'Sudah menilai' },
     ], belumDinilai(tim).map((t) => ({ ...t, bidangNama: NAMA_BIDANG[t.bidang] || 'Tidak dikenal' })),
     { namaUnduh: 'proposal-belum-dinilai', namaLembar: 'Belum dinilai' })),

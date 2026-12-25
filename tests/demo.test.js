@@ -126,7 +126,7 @@ test('data/statistik.js di repo: angka asli agregat, lolos pemeriksaan privasi, 
   for (const t of statistikRepo.tahun) {
     const n = nasionalRepo.tahun[t.tahun];
     sama([t.tahap.didanai, t.tahap.insentif, t.tahap.pimnas], ['pendanaan', 'insentif', 'pimnas'].map((j) => n[j]?.['002002']?.total ?? null));
-    for (const k of ['didanai', 'pimnas']) {
+    for (const k of ['didanai', 'insentif', 'pimnas']) {
       if (t.tahap[k] !== null) sama(Object.values(t.perBidang[k]).reduce((a, b) => a + b, 0), t.tahap[k]);
       if (t.perFakultas[k]) {
         const n2 = Object.values(t.perFakultas[k]).reduce((a, b) => a + b, 0);

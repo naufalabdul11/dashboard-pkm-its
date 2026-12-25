@@ -96,7 +96,7 @@ export function profilPT(N, kode) {
     }
     const k = klasemenMedali(N, tahun);
     const m = k?.baris.find((x) => x.kode === kode);
-    baris.medali = k ? { skor: m?.nilai ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
+    baris.medali = k ? { skor: m?.nilai ?? 0, emas: m?.emas ?? 0, perak: m?.perak ?? 0, perunggu: m?.perunggu ?? 0, peringkat: m?.peringkat ?? null, dari: k.baris.length } : null;
     return baris;
   });
 }

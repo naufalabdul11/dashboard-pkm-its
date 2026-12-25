@@ -97,7 +97,7 @@ function bagianNasional(s, gambarUlang) {
       kartu('Didanai (skema pendanaan)', r.pendanaan?.total ?? null, catat(r.pendanaan), { ikon: 'dana' }),
       kartu('Insentif (AI/GFT)', r.insentif?.total ?? null, catat(r.insentif), { ikon: 'dana' }),
       kartu('Peserta PIMNAS', r.pimnas?.total ?? null, catat(r.pimnas), { ikon: 'pimnas', kelas: r.pimnas?.total ? 'emas' : '' }),
-      kartu('Peringkat pendanaan', r.pendanaan?.peringkat ?? null, r.pendanaan ? `dari ${r.pendanaan.dari.toLocaleString('id-ID')} PT peraih pendanaan` : 'belum ada data')),
+      kartu('Peringkat pendanaan', r.pendanaan?.peringkat ?? null, r.pendanaan ? `dari ${r.pendanaan.dari.toLocaleString('id-ID')} PT peraih pendanaan` : 'belum ada data', { ikon: 'banding' })),
     ['pendanaan', 'insentif', 'pimnas'].map((j) => {
       const t = teratas(N, tahun, j, 10);
       return t?.length ? [el('h3', {}, `10 besar perguruan tinggi — ${NAMA_JENIS[j]} ${tahun}`),
@@ -172,7 +172,7 @@ export function render(wadah) {
       kartu('Insentif (AI/GFT)', nilai.insentif.nilai, nilai.insentif.dana ? rp(nilai.insentif.dana) : s.insentif ? null : 'PDF belum diunggah', { ikon: 'dana' }),
       kartu('Peserta PIMNAS', nilai.pimnas.nilai, s.pimnas ? null : 'PDF belum diunggah', { ikon: 'pimnas', kelas: nilai.pimnas.nilai > 0 ? 'emas' : '' }),
       kartu('Peringkat pendanaan', per.didanai?.total.peringkat ?? null,
-        per.didanai ? `dari ${per.didanai.total.dari.toLocaleString('id-ID')} PT peraih pendanaan` : 'PDF pendanaan belum diunggah')),
+        per.didanai ? `dari ${per.didanai.total.dari.toLocaleString('id-ID')} PT peraih pendanaan` : 'PDF pendanaan belum diunggah', { ikon: 'banding' })),
     el('h3', {}, 'Peringkat per bidang'),
     tabel([{ kunci: 'sumber', label: 'Pengumuman' }, { kunci: 'bidang', label: 'Bidang' }, { kunci: 'nilai', label: 'Judul PT kita' },
       { kunci: 'peringkat', label: 'Peringkat' }, { kunci: 'dari', label: 'Dari (PT)' }], barisPeringkat,

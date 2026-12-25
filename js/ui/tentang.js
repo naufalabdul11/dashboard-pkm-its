@@ -2,6 +2,8 @@
 import { el, isi, judulHalaman } from './komponen.js';
 import { muatContoh } from './contoh.js';
 
+import { tautanDok } from './tautanDok.js';
+
 export const ATRIBUSI = 'Dashboard ini dibuat pada Desember 2026 sebagai proyek mandiri untuk Kesatria Sepuluh Nopember (KSN) ITS, '
   + 'berdasarkan pengalaman penulis mengelola data PKM 2025 sebagai Kepala Divisi Database KSN ITS. '
   + 'Dashboard dibangun dengan bantuan AI (Claude Code); kebutuhan, aturan perhitungan, sumber data, dan pemeriksaan hasil ditentukan oleh penulis. '
@@ -47,7 +49,7 @@ export function render(wadah) {
       el('li', {}, 'Data contoh di situs ini sepenuhnya sintetis: nama, NRP, dan judul buatan.')),
     el('h3', {}, 'Panduan singkat'),
     el('ol', { class: 'langkah' }, LANGKAH.map(([j, t]) => el('li', {}, el('strong', {}, `${j}. `), t))),
-    el('p', {}, 'Panduan lengkap, arti setiap angka, dan aturan perhitungan ada di berkas docs/panduan-pengguna.md dan docs/aturan-2025.md di repositori proyek.'),
+    el('p', {}, 'Lebih lengkap: ', tautanDok('panduan-pengguna.md', 'panduan pengguna'), ' (langkah tiap tahap dan arti setiap angka), ', tautanDok('aturan-2025.md', 'aturan perhitungan'), ', dan ', tautanDok('google-sheets.md', 'cara memakai Google Sheets KSN'), '.'),
     el('h3', {}, 'Coba dengan data contoh'),
     el('p', {}, el('button', { id: 'tombol-contoh-tentang', class: 'tombol', type: 'button', onclick: async () => { if (await muatContoh()) location.hash = '#ringkasan'; } }, 'Muat data contoh'),
       ' atau unduh file contohnya untuk dicoba lewat halaman Unggah Data:'),
